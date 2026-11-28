@@ -46,6 +46,10 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 .logo canvas { height: 34px; width: auto; image-rendering: pixelated; }
 .logo .sep { width: 3px; height: 30px; background: var(--muted-on-frame); opacity: .5; }
 .bar-right { display: flex; align-items: center; gap: 14px; font-size: 1.2rem; font-weight: 600; }
+.tools { display: flex; gap: 8px; }
+.tool { font: 600 .9rem var(--font-pixel); background: var(--frame-deep); color: var(--on-frame); border: 2px solid var(--edge); clip-path: var(--notch); padding: 3px 10px; cursor: pointer; }
+.tool.off { opacity: .5; text-decoration: line-through; }
+.tool:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 .bar-right .sep { width: 3px; height: 24px; background: var(--muted-on-frame); opacity: .5; }
 
 /* Scene */
@@ -192,6 +196,7 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
   <header class="bar">
     <div class="logo"><canvas id="logoCv" width="34" height="32" aria-hidden="true"></canvas><span class="sep"></span>Typtijdreis</div>
     <div class="bar-right" id="barRight"></div>
+    <div class="tools"><button class="tool" id="musBtn" type="button" aria-pressed="true">♪ Muziek</button><button class="tool" id="sndBtn" type="button" aria-pressed="true">Geluid</button></div>
   </header>
 
   <div class="stage" id="stage">
@@ -935,7 +940,7 @@ function update(dt) {
   if (fishT <= 0) { fishT = rand(2, 5); fish.push({ x: rand(10, 300), y: WATER + 5, vx: rand(-14, 14), vy: -rand(42, 56), col: ERA.id === 'e5' ? '#FF4FD8' : pick(['#E8944A', '#C9D2DA', '#E8C04A']) }); }
   fish.forEach(f => {
     f.vy += 140 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
-    if (f.vy > 0 && f.y >= WATER + 5) { f.done = true; for (let i = 0; i < 8; i++) wparts.push({ x: f.x, y: WATER + 4, vx: rand(-20, 20), vy: rand(-40, -15), life: 0, max: .5 }); }
+    if (f.vy > 0 && f.y >= WATER + 5) { f.done = true; if (!G || G.over) SFX.plip(); for (let i = 0; i < 8; i++) wparts.push({ x: f.x, y: WATER + 4, vx: rand(-20, 20), vy: rand(-40, -15), life: 0, max: .5 }); }
   });
   fish = fish.filter(f => !f.done);
   wparts.forEach(p => { p.life += dt; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; });
@@ -945,7 +950,7 @@ function update(dt) {
     if (r.delay > 0) { r.delay -= dt; return; }
     r.y += r.vy * dt;
     parts.push({ x: r.x + rand(-.4, .4), y: r.y + 1, vx: 0, vy: 10, g: 0, life: 0, max: .3, col: '#FFE680', back: true });
-    if (r.y <= r.ex) { r.done = true; for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, sp = rand(30, 55); parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 30, life: 0, max: rand(.8, 1.3), col: i % 3 ? r.col : '#FFFFFF', back: true }); } }
+    if (r.y <= r.ex) { r.done = true; SFX.pop(); for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, sp = rand(30, 55); parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 30, life: 0, max: rand(.8, 1.3), col: i % 3 ? r.col : '#FFFFFF', back: true }); } }
   });
   rockets = rockets.filter(r => !r.done);
   // chimney smoke from finished buildings
@@ -991,6 +996,7 @@ function update(dt) {
       if (G && G.S === f.S) { G.placed[f.i] = true; G.inAir.delete(f.i); }
       const b = f.S.blocks[f.i];
       dust(f.x + 1, f.ty + b.h, 3); dust(f.x + b.w - 1, f.ty + b.h, 3);
+      SFX.land();
       for (let i = 0; i < 4; i++) parts.push({ x: f.x + rand(0, b.w), y: f.ty + b.h - 1, vx: rand(-30, 30), vy: rand(-40, -15), g: 120, life: 0, max: .35, col: '#FFF1A8' });
       shake(.8); renderProgress();
     }
@@ -1057,7 +1063,7 @@ function update(dt) {
   }
   if (G && !G.L.boss && !G.over && G.start) {
     G.tempo -= dt * G.drain;
-    if (G.tempo <= 0) { G.tempo = 60; toast('Te traag! Je lokt een aanvaller.', 'bad'); threatUp(); renderAll(); }
+    if (G.tempo <= 0) { G.tempo = 60; toast('Te traag! Je lokt een aanvaller.', 'bad'); SFX.warn(); threatUp(); renderAll(); }
     const low = G.tempo < 30;
     if (low !== G.lowShown) { G.lowShown = low; renderMsg(); }
     $('#tempoFill').style.width = Math.max(0, G.tempo) + '%';
@@ -1240,6 +1246,116 @@ function loop(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000));
 function fit() { const w = $('#stage').clientWidth, s = Math.floor(w / W); if (s >= 2) { cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; } else { cv.style.width = '100%'; cv.style.height = 'auto'; } }
 addEventListener('resize', fit);
 
+/* ================= geluid ================= */
+const AU = { ctx: null };
+const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+function audioInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try { AU.ctx = new C(); } catch (e) { return; }
+  const c = AU.ctx;
+  AU.master = c.createGain(); AU.master.gain.value = .8; AU.master.connect(c.destination);
+  AU.sfx = c.createGain(); AU.sfx.connect(AU.master);
+  AU.music = c.createGain(); AU.music.connect(AU.master);
+  const len = c.sampleRate; AU.noiseBuf = c.createBuffer(1, len, c.sampleRate);
+  const d = AU.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  applyVolumes();
+  AU.next = c.currentTime + .1; AU.step = 0;
+  setInterval(scheduleMusic, 25);
+}
+function applyVolumes() {
+  if (!AU.ctx) return;
+  AU.sfx.gain.value = save.sound === false ? 0 : .55;
+  AU.music.gain.value = save.music === false ? 0 : .16;
+}
+function tone(f, dur, type = 'square', vol = .2, slide = 0, when = 0, dest) {
+  if (!AU.ctx) return;
+  const c = AU.ctx, t = Math.max(c.currentTime, when || c.currentTime), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g); g.connect(dest || AU.sfx); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, vol = .2, freq = 1000, ftype = 'lowpass', when = 0, dest) {
+  if (!AU.ctx) return;
+  const c = AU.ctx, t = Math.max(c.currentTime, when || c.currentTime), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = AU.noiseBuf; f.type = ftype; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  src.connect(f); f.connect(g); g.connect(dest || AU.sfx); src.start(t, Math.random() * .5); src.stop(t + dur + .02);
+}
+const seq = (notes, step, type = 'square', vol = .15) => { if (!AU.ctx) return; const t0 = AU.ctx.currentTime; notes.forEach((n, i) => n && tone(midi(n), step * 1.6, type, vol, 0, t0 + i * step)); };
+const SFX = {
+  key: () => tone(1100 + Math.random() * 300, .03, 'square', .045),
+  err: () => { tone(150, .16, 'sawtooth', .16, .6); tone(110, .16, 'square', .08, .6); },
+  land: () => { tone(120, .12, 'triangle', .32, .45); noise(.07, .12, 900); },
+  crash: () => { noise(.45, .35, 1400); tone(90, .35, 'sawtooth', .22, .35); },
+  growl: () => {
+    const k = ERA.id;
+    if (k === 'e1') { tone(900, .28, 'sawtooth', .09, .45); tone(1300, .2, 'square', .04, .5); }
+    else if (k === 'e2') { tone(180, .3, 'sawtooth', .12, 1.3); noise(.25, .08, 600); }
+    else if (k === 'e3') { tone(520, .5, 'triangle', .12, 1.6); tone(260, .5, 'sine', .06, 1.4); }
+    else if (k === 'e4') { tone(70, .5, 'sawtooth', .14, 1.1); noise(.5, .1, 300); }
+    else { tone(1800, .25, 'square', .05, .3); tone(900, .25, 'square', .05, .3, AU.ctx && AU.ctx.currentTime + .12); }
+  },
+  rescue: () => seq([72, 76, 79, 84], .06),
+  combo: () => seq([79, 83, 86, 91], .05, 'square', .1),
+  win: () => seq([60, 64, 67, 72, 0, 67, 72, 76, 79], .09, 'square', .16),
+  lose: () => seq([67, 0, 63, 0, 60, 0, 55], .14, 'triangle', .22),
+  pop: () => { noise(.3, .18, 2500, 'highpass'); tone(200, .15, 'sine', .1, .5); },
+  shot: () => { const p = ERA.boss.proj; if (p === 'laser') tone(1600, .14, 'square', .07, .25); else noise(.18, .1, p === 'arrow' ? 3000 : 1800, 'bandpass'); },
+  roar: () => { noise(.9, .3, 420); tone(85, .9, 'sawtooth', .26, .55); },
+  stomp: () => { tone(70, .18, 'sine', .3, .5); noise(.12, .1, 300); },
+  warn: () => { tone(880, .07, 'square', .07); tone(880, .07, 'square', .07, 0, AU.ctx && AU.ctx.currentTime + .12); },
+  plip: () => tone(1700, .05, 'sine', .035, .5),
+  travel: () => { tone(200, .9, 'sawtooth', .08, 8); noise(.9, .08, 3000, 'bandpass'); },
+  click: () => tone(660, .04, 'square', .06),
+};
+
+/* muziek: per tijdperk een eigen sfeer, eindbaas = sneller en feller */
+const MEL_A = [0, -1, 2, -1, 4, -1, 2, 3, 4, -1, -1, 2, 1, -1, 0, -1, 0, -1, 2, -1, 4, -1, 5, 4, 3, -1, 2, -1, 1, -1, -1, -1];
+const MEL_B = [4, -1, 4, 5, 7, -1, 5, 4, 2, -1, -1, -1, 0, -1, 2, -1, 4, -1, 4, 5, 7, -1, 8, 7, 5, -1, 4, -1, 2, -1, -1, -1];
+const MEL_C = [0, 2, 4, 7, 4, 2, 0, 2, 0, 2, 4, 7, 9, 7, 4, 2, -2, 0, 2, 5, 2, 0, -2, 0, -1, 1, 3, 5, 7, 5, 3, 1];
+const SONGS = {
+  e1: { bpm: 96, scale: [0, 3, 5, 7, 10], root: 57, lead: 'triangle', bass: 'triangle', mel: MEL_A, prog: [0, 3, 2, 4], drums: 'tribal' },
+  e2: { bpm: 104, scale: [0, 2, 3, 5, 7, 9, 10], root: 62, lead: 'square', bass: 'triangle', mel: MEL_B, prog: [0, 5, 3, 4], drums: 'march' },
+  e3: { bpm: 88, scale: [0, 2, 3, 5, 7, 8, 10], root: 60, lead: 'triangle', bass: 'sawtooth', mel: MEL_A, prog: [0, 5, 6, 4], drums: 'tambour' },
+  e4: { bpm: 120, scale: [0, 2, 4, 5, 7, 9, 11], root: 60, lead: 'square', bass: 'square', mel: MEL_B, prog: [0, 5, 3, 4], drums: 'pop' },
+  e5: { bpm: 112, scale: [0, 2, 3, 5, 7, 8, 10], root: 57, lead: 'sawtooth', bass: 'sawtooth', mel: MEL_C, prog: [0, 5, 2, 6], drums: 'synth' },
+};
+const DRUMS = {
+  tribal: { k: [0, 3, 6], t: [2, 4, 7] }, march: { k: [0, 4], s: [2, 6, 7] }, tambour: { t: [0, 3], h: [6] },
+  pop: { k: [0, 4, 5], s: [2, 6], h: [0, 1, 2, 3, 4, 5, 6, 7] }, synth: { k: [0, 2, 4, 6], s: [2, 6], h: [1, 3, 5, 7] },
+};
+function deg(song, d) { const n = song.scale.length, o = Math.floor(d / n); return song.root + song.scale[((d % n) + n) % n] + 12 * o; }
+function scheduleMusic() {
+  const c = AU.ctx; if (!c) return;
+  const song = SONGS[ERA.id], intense = !!(G && G.L.boss && !G.over && view === 'play');
+  const bpm = song.bpm * (intense ? 1.25 : 1), stepDur = 60 / bpm / 2;
+  if (AU.next < c.currentTime - .2) AU.next = c.currentTime + .05;
+  while (AU.next < c.currentTime + .15) {
+    const t = AU.next, st = AU.step % 32, bar = Math.floor(st / 8), inBar = st % 8, out = AU.music;
+    if (save.music !== false) {
+      const m = song.mel[st];
+      if (m >= 0 || (song.mel === MEL_C && m !== -1)) tone(midi(deg(song, m) + (intense ? 12 : 0)), stepDur * 1.7, intense ? 'square' : song.lead, .14, 0, t, out);
+      const root = deg(song, song.prog[bar]) - 24;
+      if (song.drums === 'synth') tone(midi(root + (inBar % 2 ? 12 : 0)), stepDur * .9, song.bass, .1, 0, t, out);
+      else if (inBar % 4 === 0) tone(midi(root), stepDur * 3.5, song.bass, .16, 0, t, out);
+      if (intense && inBar % 2 === 1) tone(midi(root + 24 + song.scale[2]), stepDur * .8, 'square', .05, 0, t, out);
+      const dr = DRUMS[song.drums];
+      if (dr.k && dr.k.includes(inBar)) tone(150, .14, 'sine', .55, .25, t, out);
+      if (dr.t && dr.t.includes(inBar)) tone(110, .2, 'sine', .4, .6, t, out);
+      if (dr.s && dr.s.includes(inBar)) noise(.12, .22, 1800, 'highpass', t, out);
+      if ((dr.h && dr.h.includes(inBar)) || (intense && !dr.h)) noise(.03, .08, 7000, 'highpass', t, out);
+    }
+    AU.next += stepDur; AU.step++;
+  }
+}
+function renderAudioBtns() {
+  $('#musBtn').classList.toggle('off', save.music === false); $('#musBtn').setAttribute('aria-pressed', save.music !== false);
+  $('#sndBtn').classList.toggle('off', save.sound === false); $('#sndBtn').setAttribute('aria-pressed', save.sound !== false);
+}
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, audioInit, { passive: true }));
+
 /* ================= spel ================= */
 function toast(text, kind = '') {
   const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = text;
@@ -1312,12 +1428,12 @@ function typeChar(raw) {
   const key = G.L.cs ? raw : raw.toLowerCase();
   if (G.start === null) G.start = performance.now();
   if (key === exp) {
-    G.c++; G.correct++; G.combo++; G.errAt = false; G.tempo = Math.min(100, G.tempo + 10);
+    SFX.key(); G.c++; G.correct++; G.combo++; G.errAt = false; G.tempo = Math.min(100, G.tempo + 10);
     if (G.combo > G.best) G.best = G.combo;
-    if (G.combo % 30 === 0) { toast(`Combo ${G.combo}! Lekker bezig`, 'gold'); fireworks(2); }
+    if (G.combo % 30 === 0) { toast(`Combo ${G.combo}! Lekker bezig`, 'gold'); SFX.combo(); fireworks(2); }
     if (G.c >= tgt.length) completeItem();
   } else {
-    flashKey(raw);
+    flashKey(raw); SFX.err();
     if (!G.errAt) { G.errAt = true; G.errors++; G.combo = 0; onError(); }
   }
   if (G && !G.over) renderAll();
@@ -1325,7 +1441,7 @@ function typeChar(raw) {
 
 function completeItem() {
   const it = G.items[G.i];
-  if (it.r) { G.threat = 0; foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; toast(`${ERA.foe.name} is verjaagd!`, 'ok'); cheerUntil = T + 1; }
+  if (it.r) { G.threat = 0; foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; toast(`${ERA.foe.name} is verjaagd!`, 'ok'); SFX.rescue(); cheerUntil = T + 1; }
   else { G.words++; if (G.L.boss) fire(); else dropBlock(); }
   G.i++; G.c = 0; G.errAt = false;
   ensureItems();
@@ -1345,13 +1461,14 @@ function fire() {
   G.p = Math.min(100, G.p + 4.5);
   const v = pick(villagers), x0 = v ? v.x : 120, y0 = GROUND - 7, t = bossTarget(), kind = ERA.boss.proj;
   if (v) v.face = 1;
+  SFX.shot();
   if (kind === 'laser') { beams.push({ x0, y0, x1: t.x, y1: t.y, life: 0 }); for (let i = 0; i < 6; i++) parts.push({ x: t.x, y: t.y, vx: rand(-40, 40), vy: rand(-40, 10), g: 60, life: 0, max: .35, col: i % 2 ? '#FFFFFF' : '#2EF2E0' }); return; }
   const dur = kind === 'arrow' ? .45 : .7, g = kind === 'arrow' ? 60 : 175;
   shots.push({ kind, x: x0, y: y0, vx: (t.x - x0) / dur, vy: (t.y - y0 - .5 * g * dur * dur) / dur, g, t: 0, dur });
 }
 function onError() {
   if (G.L.boss) {
-    G.p = Math.max(0, G.p - 5); shake(1.5);
+    G.p = Math.max(0, G.p - 5); shake(1.5); SFX.err(); SFX.stomp();
     const k = ERA.boss.kind;
     if (k === 'dragon' && boss.mouth) for (let i = 0; i < 14; i++) parts.push({ x: boss.mouth.x, y: boss.mouth.y, vx: rand(-90, -50), vy: rand(-10, 15), g: -10, life: 0, max: rand(.3, .5), fire: true });
     else if (k === 'ufo') boss.beam = T + .4;
@@ -1365,7 +1482,7 @@ function threatUp() {
   if (G.over) return;
   G.threat++;
   if (G.threat >= 3) { attack(); return; }
-  foe.mode = 'stalk'; foe.speed = 45;
+  foe.mode = 'stalk'; foe.speed = 45; SFX.growl();
   if (foe.x > 340 || foe.x < 0) foe.x = 345;
   foe.tx = G.threat === 1 ? 296 : 270;
   if (!G.items.some((it, k) => k >= G.i && it.r)) G.items.splice(G.i + 1, 0, { t: G.L.rescue, r: true });
@@ -1374,7 +1491,7 @@ function attack() {
   G.threat = 0;
   G.items = G.items.filter((it, k) => !(k > G.i && it.r)); ensureItems();
   if (foe.mode === 'off' || foe.x > 340) foe.x = 345;
-  foe.mode = 'charge'; foe.speed = 150; foe.tx = G.S.bx + G.S.maxX + 6;
+  foe.mode = 'charge'; foe.speed = 150; SFX.growl(); SFX.warn(); foe.tx = G.S.bx + G.S.maxX + 6;
   G.hearts--;
   if (G.hearts <= 0) { G.fatal = true; G.over = true; G.end = performance.now(); toast(`${ERA.foe.name} gaat voor de genadeklap!`, 'bad'); }
   else toast(`${ERA.foe.name} valt aan! Nog ${G.hearts} ${G.hearts === 1 ? 'leven' : 'levens'}.`, 'bad');
@@ -1395,13 +1512,13 @@ function foeHit() {
   const idxs = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0).slice(-4);
   idxs.forEach(i => G.placed[i] = false);
   knockOff(G.S, idxs);
-  shake(3); dust(foe.x, GROUND, 10);
+  shake(3); dust(foe.x, GROUND, 10); SFX.crash();
   toast(idxs.length ? `Bam! ${idxs.length} blok${idxs.length > 1 ? 'ken' : ''} kapot.` : `${ERA.foe.name} rent dwars door je bouwplaats!`, 'bad');
   G.doneAt = 0; renderProgress(); renderAll();
 }
 function bossHit() {
   boss.mode = 'flee'; boss.tx = 350; boss.speed = 50;
-  shake(4); toast(ERA.boss.kind === 'storm' ? 'WHOOOSH!' : ERA.boss.kind === 'ufo' ? 'BZZZZZT!' : 'ROOOAAAR!', 'bad');
+  shake(4); SFX.roar(); setTimeout(SFX.crash, 200); setTimeout(SFX.lose, 700); toast(ERA.boss.kind === 'storm' ? 'WHOOOSH!' : ERA.boss.kind === 'ufo' ? 'BZZZZZT!' : 'ROOOAAAR!', 'bad');
   const L = [...ERA.L].reverse().find(l => !l.boss && save.done[l.id]);
   if (L) {
     const n = L.S.blocks.length, idxs = Array.from({ length: Math.min(6, n) }, (_, k) => n - 1 - k);
@@ -1426,18 +1543,19 @@ function finish(win) {
   renderAll();
   if (L.boss && win) {
     boss.mode = 'flee'; boss.tx = 360; boss.speed = 90;
-    toast(`${ERA.boss.name} is verslagen!`, 'ok');
+    toast(`${ERA.boss.name} is verslagen!`, 'ok'); SFX.win();
     setTimeout(() => { dust(214, GROUND, 16, '#A29D94'); confetti(214, GROUND - 20); shake(2); fireworks(8); }, 600);
     if (ERA.id === 'e5' && save.done['e5-l3']) { launchT = T + 1; toast('3, 2, 1... lancering!', 'gold'); }
     G.resultAt = T + (ERA.id === 'e5' ? 3.2 : 2);
   } else if (L.boss) {
     boss.mode = 'charge'; boss.tx = 150; boss.speed = 100;
   } else if (!win) {
+    SFX.lose();
     G.resultAt = T + 1.8;
   } else {
     const S = G.S;
     confetti(S.bx + (S.minX + S.maxX) / 2, GROUND - 30); fireworks(5);
-    toast(`${S.name} klaar!`, 'ok');
+    toast(`${S.name} klaar!`, 'ok'); SFX.win();
     G.resultAt = T + 1.6;
   }
   setupVillagers();
@@ -1616,7 +1734,7 @@ function showMenu() {
   $('#eraTitle').textContent = ERA.title; $('#eraStory').textContent = ERA.story; $('#eraAside').textContent = ERA.aside;
   renderEras(); renderLessons(); setupVillagers();
 }
-function switchEra(i) { setEra(i); prepSprites(); showMenu(); toast(`Welkom in ${ERAS[i].n.toLowerCase() === 'heden' ? 'het heden' : 'de ' + ERAS[i].n.toLowerCase()}!`, 'gold'); }
+function switchEra(i) { SFX.travel(); setEra(i); prepSprites(); showMenu(); toast(`Welkom in ${ERAS[i].n.toLowerCase() === 'heden' ? 'het heden' : 'de ' + ERAS[i].n.toLowerCase()}!`, 'gold'); }
 $('#eras').addEventListener('click', e => { const b = e.target.closest('[data-era]'); if (b && +b.dataset.era !== ERA.idx) switchEra(+b.dataset.era); });
 $('#lessons').addEventListener('click', e => { const b = e.target.closest('[data-start]'); if (b && !b.disabled) startLesson(b.dataset.start); });
 $('#unlockAll').addEventListener('click', () => { save.all = !save.all; persist(); $('#unlockAll').textContent = save.all ? 'Vergrendeling terugzetten' : 'Alles ontgrendelen (voor ouders en docenten)'; showMenu(); toast(save.all ? 'Alle tijdperken en lessen zijn open.' : 'De normale volgorde geldt weer.', 'gold'); });
@@ -1631,6 +1749,9 @@ $('#reset').addEventListener('click', () => {
 });
 
 (function () { const lc = $('#logoCv').getContext('2d'); lc.imageSmoothingEnabled = false; ERAS[0].S[0].blocks.forEach(b => lc.drawImage(b.c, 5 + b.x, 32 - b.y - b.h)); })();
+$('#musBtn').addEventListener('click', () => { save.music = save.music === false; persist(); audioInit(); applyVolumes(); renderAudioBtns(); });
+$('#sndBtn').addEventListener('click', () => { save.sound = save.sound === false; persist(); audioInit(); applyVolumes(); renderAudioBtns(); SFX.click(); });
+renderAudioBtns();
 if (save.all) $('#unlockAll').textContent = 'Vergrendeling terugzetten';
 setEra(Math.min(save.era || 0, ERAS.length - 1));
 prepSprites();
