@@ -696,6 +696,23 @@ const ERAS = [
   },
 ];
 
+const HBASE = GROUND - 7;
+function makeHouse(era, seed) {
+  const r = rng(seed), fl = 2 + Math.floor(r() * 3), w = 8 + 2 * Math.floor(r() * 3), out = [];
+  const wall = { e1: 'log', e2: 'plaster', e3: r() > .5 ? 'plaster' : 'brick', e4: ['brickR', 'brickD', 'white', 'brick'][Math.floor(r() * 4)], e5: r() > .5 ? 'metal' : 'metalD' }[era];
+  const fh = era === 'e1' ? 3 : 4;
+  for (let f = 0; f < fl; f++) out.push(B(0, f * fh, w, fh, wall));
+  out.push(B(Math.floor(w / 2) - 1, 0, 3, era === 'e1' ? 5 : 4, era === 'e5' ? 'neon' : era === 'e4' ? 'doorG' : 'dark'));
+  for (let f = 1; f < fl; f++) out.push(B(2, f * fh + 1, 2, 2, era === 'e5' ? 'neon' : era === 'e4' ? 'winW' : 'dark'), B(w - 4, f * fh + 1, 2, 2, era === 'e5' ? 'neon' : era === 'e4' ? 'winW' : 'dark'));
+  const top = fl * fh;
+  if (era === 'e1') out.push(B(-1, top, w + 2, 3, 'thatch'), B(1, top + 3, w - 2, 2, 'thatch'), B(3, top + 5, w - 6, 2, 'thatch'));
+  if (era === 'e2') out.push(B(-1, top, w + 2, 2, 'tile'), B(1, top + 2, w - 2, 2, 'tile'), B(3, top + 4, w - 6, 1, 'tile'));
+  if (era === 'e3') out.push(B(-1, top, w + 2, 2, 'slate'), B(1, top + 2, w - 2, 2, 'slate'), B(3, top + 4, w - 6, 2, 'slate'));
+  if (era === 'e4') out.push(B(0, top, w, 1, 'white'), B(2, top + 1, w - 4, 3, wall), B(4, top + 4, w - 8, 2, wall));
+  if (era === 'e5') out.push(B(1, top, w - 2, 3, 'glassF'), B(Math.floor(w / 2) - 1, top + 3, 2, 4, 'metal'), B(Math.floor(w / 2) - 1, top + 7, 2, 1, 'neon'));
+  out.forEach((b, i) => { if (b.w < 1) b.w = 1; b.c = makeBlock(b, seed * 13 + i); });
+  return out;
+}
 /* build lessons + structures */
 ERAS.forEach((E, ei) => {
   E.idx = ei;
@@ -709,6 +726,19 @@ ERAS.forEach((E, ei) => {
     cs: ei >= 3,
     pool: l.pool || (l.sentences ? null : poolFor(l.allowed, l.newKeys)),
   }));
+  E.L.forEach((L, li) => {
+    const S = L.S;
+    L.pieces = S.blocks.map(b => ({ c: b.c, x: S.bx + b.x, top: GROUND - b.y - b.h, w: b.w, h: b.h }));
+    L.units = [];
+    [...new Set(S.blocks.map(b => b.y))].sort((a, b) => a - b).forEach(y => L.units.push(S.blocks.map((b, i) => b.y === y ? i : -1).filter(i => i >= 0)));
+    L.floorCount = L.units.length;
+    L.houses = [];
+    for (let k = li; k < 30; k += 3) {
+      const hx = Math.round(2 + k * 10.6), house = makeHouse(E.id, 7000 * ei + 31 * k + 5), unit = [];
+      house.forEach(b => { unit.push(L.pieces.length); L.pieces.push({ c: b.c, x: hx + b.x, top: HBASE - b.y - b.h, w: b.w, h: b.h, house: true }); });
+      L.units.push(unit); L.houses.push(hx);
+    }
+  });
   const bossSent = ei >= 3 ? E.lessons.flatMap(l => l.sentences) : null;
   E.L.push({ id: `${E.id}-boss`, nr: 'Eindbaas', name: E.boss.name, boss: true, era: E, allowed: E.bossAllowed, cs: ei >= 3,
     target: E.lessons[2].target, count: E.boss.count, intro: E.bossIntro,
@@ -915,9 +945,10 @@ function structState(L) {
   if (save.done[L.id]) return 'done';
   return null;
 }
-function nextIndex() {
+const unitDone = u => G.L.units[u].every(i => G.placed[i]);
+function nextUnit() {
   if (!G || !G.S) return -1;
-  for (let i = 0; i < G.S.blocks.length; i++) if (!G.placed[i] && !G.inAir.has(i)) return i;
+  for (let u = 0; u < G.L.units.length; u++) if (!unitDone(u) && !G.inAir.has(u)) return u;
   return -1;
 }
 function dashRect(x, y, w, h, hi) {
@@ -990,15 +1021,21 @@ function update(dt) {
   parts = parts.filter(p => p.life < p.max && p.y < H && !(p.water && p.y > GROUND - 2));
 
   falling.forEach(f => {
-    f.vy += 420 * dt; f.y += f.vy * dt;
+    if (f.delay > 0) { f.delay -= dt; return; }
+    f.vy += 950 * dt; f.y += f.vy * dt;
     if (f.y >= f.ty) {
       f.y = f.ty; f.done = true;
-      if (G && G.S === f.S) { G.placed[f.i] = true; G.inAir.delete(f.i); }
-      const b = f.S.blocks[f.i];
-      dust(f.x + 1, f.ty + b.h, 3); dust(f.x + b.w - 1, f.ty + b.h, 3);
-      SFX.land();
-      for (let i = 0; i < 4; i++) parts.push({ x: f.x + rand(0, b.w), y: f.ty + b.h - 1, vx: rand(-30, 30), vy: rand(-40, -15), g: 120, life: 0, max: .35, col: '#FFF1A8' });
-      shake(.8); renderProgress();
+      const pc = f.L.pieces[f.pi];
+      dust(f.x + 1, f.ty + pc.h, 2); dust(f.x + pc.w - 1, f.ty + pc.h, 2);
+      if (G && G.L === f.L) {
+        G.placed[f.pi] = true;
+        if (unitDone(f.u) && G.inAir.has(f.u)) {
+          G.inAir.delete(f.u); SFX.land(); shake(pc.house ? .6 : 1.2);
+          for (let i = 0; i < 6; i++) parts.push({ x: f.x + rand(0, pc.w), y: f.ty + pc.h - 1, vx: rand(-30, 30), vy: rand(-40, -15), g: 120, life: 0, max: .35, col: '#FFF1A8' });
+          if (f.u === G.L.floorCount - 1 && G.L.units.slice(0, G.L.floorCount).every((_, k) => unitDone(k))) { toast(`${G.S.name} staat! Nu bouw je de wijk eromheen.`, 'ok'); fireworks(3); SFX.combo(); }
+          renderProgress();
+        }
+      }
     }
   });
   falling = falling.filter(f => !f.done);
@@ -1081,7 +1118,7 @@ function launchY() { return launchT && T > launchT ? Math.pow(T - launchT, 2) * 
 
 /* ================= draw ================= */
 function drawStruct(S, done, placed, L) {
-  const complete = done || placed.every(Boolean);
+  const complete = done || S.blocks.every((b, i) => placed[i]);
   const ly = launchY();
   S.blocks.forEach((b, i) => {
     if (!(done || placed[i])) return;
@@ -1167,11 +1204,22 @@ function draw() {
   const hint = view === 'menu' ? ERA.L.find((l, i) => !l.boss && !save.done[l.id] && lessonUnlocked(ERA, i)) : null;
   ERA.L.forEach(L => {
     if (L.boss) return;
+    const st = structState(L);
+    if (!st) return;
+    const nu = st === 'active' ? nextUnit() : -1, nextSet = nu >= 0 ? new Set(L.units[nu]) : null;
+    L.pieces.forEach((pc, i) => {
+      if (!pc.house) return;
+      if (st === 'done' || G.placed[i]) { if (!(G && G.knocked.has(L.id + ':' + i))) ctx.drawImage(pc.c, pc.x, pc.top); }
+      else if (nextSet && nextSet.has(i) && !G.inAir.has(nu)) dashRect(pc.x, pc.top, pc.w, pc.h, true);
+    });
+  });
+  ERA.L.forEach(L => {
+    if (L.boss) return;
     const st = structState(L), S = L.S;
     if (st === 'active') {
       drawStruct(S, false, G.placed, L);
-      const nx = nextIndex();
-      S.blocks.forEach((b, i) => { if (!G.placed[i] && !G.inAir.has(i)) dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, i === nx); });
+      const nu = nextUnit(), nextSet = nu >= 0 ? new Set(L.units[nu]) : new Set();
+      S.blocks.forEach((b, i) => { if (!G.placed[i] && !falling.some(f => f.pi === i)) dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, nextSet.has(i)); });
     } else if (st === 'done') drawStruct(S, true, null, L);
     else if (L === hint) { ctx.globalAlpha = .5 + .3 * Math.sin(T * 3); S.blocks.forEach(b => dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, false)); ctx.globalAlpha = 1; }
   });
@@ -1195,7 +1243,7 @@ function draw() {
   }
   if (boss.mode !== 'off') drawBoss();
 
-  falling.forEach(f => { const b = f.S.blocks[f.i]; ctx.drawImage(b.c, f.x, Math.round(f.y)); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(f.x + 1, Math.round(f.y) - 3, 1, 2); ctx.fillRect(f.x + b.w - 2, Math.round(f.y) - 4, 1, 3); });
+  falling.forEach(f => { if (f.delay > 0) return; const pc = f.L.pieces[f.pi]; ctx.drawImage(pc.c, f.x, Math.round(f.y)); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(f.x + 1, Math.round(f.y) - 4, 1, 3); ctx.fillRect(f.x + pc.w - 2, Math.round(f.y) - 5, 1, 4); });
   bodies.forEach(b => { ctx.globalAlpha = b.life > 2.4 ? Math.max(0, 1 - (b.life - 2.4) / .8) : 1; ctx.drawImage(b.c, Math.round(b.x), Math.round(b.y)); });
   ctx.globalAlpha = 1;
   shots.forEach(s => {
@@ -1382,7 +1430,7 @@ function startLesson(id) {
   const L = ERA.L.find(l => l.id === id);
   const S = L.boss ? null : L.S;
   G = { L, S, items: [], lastWord: '', i: 0, c: 0, errAt: false, correct: 0, errors: 0, combo: 0, best: 0, start: null, end: null,
-        threat: 0, hearts: 3, tempo: 100, drain: 10 * L.target * 5 / 60 * .6, lowShown: false, fatal: false, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(), placed: S ? S.blocks.map(() => false) : [], inAir: new Set() };
+        threat: 0, hearts: 3, tempo: 100, drain: 10 * L.target * 5 / 60 * .6, lowShown: false, fatal: false, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(), placed: S ? L.pieces.map(() => false) : [], inAir: new Set() };
   ensureItems();
   view = 'play'; falling = []; bodies = []; shots = []; beams = []; launchT = 0;
   foe.mode = 'off'; foe.x = 345;
@@ -1390,10 +1438,10 @@ function startLesson(id) {
   $('#menu').hidden = true; $('#play').hidden = false; $('#result').hidden = true;
   if (document.activeElement) document.activeElement.blur();
   $('#barRight').innerHTML = `<span>${ERA.n} · ${L.nr}</span><span class="sep"></span><span>${S ? S.verb : L.name}</span>`;
-  $('#projName').textContent = S ? S.name : ERA.boss.projName;
+  $('#projName').textContent = S ? S.name + ' + wijk' : ERA.boss.projName;
   $('#threatRow').hidden = $('#lifeRow').hidden = $('#tempoRow').hidden = !!L.boss;
   $('#seg').className = 'seg' + (L.boss ? ' boss' : '');
-  $('#seg').innerHTML = '<i></i>'.repeat(S ? S.blocks.length : L.count);
+  $('#seg').innerHTML = '<i></i>'.repeat(S ? L.units.length : L.count);
   buildKb(); renderAll(); renderProgress();
   scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1448,10 +1496,9 @@ function completeItem() {
   if (G.L.boss && G.words >= G.L.count) finish(true);
 }
 function dropBlock() {
-  const i = nextIndex(); if (i < 0) return;
-  const S = G.S, b = S.blocks[i];
-  G.inAir.add(i);
-  falling.push({ S, i, x: S.bx + b.x, y: -b.h - 2, vy: 0, ty: GROUND - b.y - b.h });
+  const u = nextUnit(); if (u < 0) return;
+  G.inAir.add(u);
+  G.L.units[u].forEach((pi, j) => { const pc = G.L.pieces[pi]; falling.push({ L: G.L, pi, u, x: pc.x, y: pc.top - 55, vy: 0, ty: pc.top, delay: j * .02 }); });
 }
 function bossTarget() {
   const k = ERA.boss.kind, x = 168 + G.p * 1.25;
@@ -1499,21 +1546,23 @@ function attack() {
 function knockOff(S, idxs, prefix) {
   idxs.forEach(i => { const b = S.blocks[i]; bodies.push({ c: b.c, x: S.bx + b.x, y: GROUND - b.y - b.h, w: b.w, h: b.h, vx: rand(-90, 10), vy: rand(-110, -50), life: 0, g: ERA.boss.kind === 'ufo' && prefix ? -120 : 320 }); });
 }
+function knockPieces(L, idxs) { idxs.forEach(i => { const pc = L.pieces[i]; bodies.push({ c: pc.c, x: pc.x, y: pc.top, w: pc.w, h: pc.h, vx: rand(-90, 10), vy: rand(-110, -50), life: 0 }); }); }
 function foeHit() {
   foe.mode = 'flee'; foe.tx = 345; foe.speed = 100;
   if (G && G.fatal && G.S) {
     const all = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0);
-    all.forEach(i => G.placed[i] = false); knockOff(G.S, all);
+    all.forEach(i => G.placed[i] = false); knockPieces(G.L, all);
     falling = []; shake(5); dust(foe.x, GROUND, 20);
     toast('Je bouwplaats is verwoest!', 'bad');
     G.over = false; finish(false); return;
   }
   if (!G || G.over || !G.S) return;
-  const idxs = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0).slice(-4);
+  const doneUnits = G.L.units.map((_, u) => u).filter(u => G.L.units[u].some(i => G.placed[i])).slice(-2);
+  const idxs = doneUnits.flatMap(u => G.L.units[u].filter(i => G.placed[i]));
   idxs.forEach(i => G.placed[i] = false);
-  knockOff(G.S, idxs);
+  knockPieces(G.L, idxs);
   shake(3); dust(foe.x, GROUND, 10); SFX.crash();
-  toast(idxs.length ? `Bam! ${idxs.length} blok${idxs.length > 1 ? 'ken' : ''} kapot.` : `${ERA.foe.name} rent dwars door je bouwplaats!`, 'bad');
+  toast(doneUnits.length ? `Bam! ${doneUnits.length === 1 ? 'Een verdieping' : 'Twee verdiepingen'} kapot.` : `${ERA.foe.name} rent dwars door je bouwplaats!`, 'bad');
   G.doneAt = 0; renderProgress(); renderAll();
 }
 function bossHit() {
@@ -1672,8 +1721,8 @@ function renderProgress() {
     for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < G.words);
     $('#projName').textContent = `${ERA.boss.projName} · afstand ${Math.round(G.p)}m`;
   } else {
-    const n = G.placed.filter(Boolean).length;
-    $('#projCount').textContent = `${n}/${G.placed.length}`;
+    const n = G.L.units.filter((_, u) => unitDone(u)).length;
+    $('#projCount').textContent = `${n}/${G.L.units.length}`;
     for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < n);
   }
 }
@@ -1716,7 +1765,7 @@ function renderLessons() {
         ? 'Nieuw: ' + [...L.newKeys].map(k => `<kbd>${k === ',' ? 'komma' : k === '.' ? 'punt' : k.toUpperCase()}</kbd>`).join('')
         : 'Nieuw: <kbd>' + ({ Shift: 'Shift', zinnen: 'hele zinnen', alles: 'alles samen' }[L.newKeys] || L.newKeys) + '</kbd>');
     const meta = L.boss ? (save.boss[ERA.id] ? 'Verslagen! Er staat een monument in je stad.' : `Houd ${L.name.toLowerCase()} ${L.count} woorden lang tegen.`)
-      : `${save.done[L.id] ? '✓ ' : ''}${L.S.verb} van ${L.S.blocks.length} blokken. ★★★ bij 95% en ${L.target} wpm.`;
+      : `${save.done[L.id] ? '✓ ' : ''}${L.S.verb} (${L.floorCount} verdiepingen) en een wijk van ${L.houses.length} huizen: elk woord bouwt mee. ★★★ bij 95% en ${L.target} wpm.`;
     const label = !ok ? 'Eerst ' + (i ? ERA.L[i - 1].nr : 'vorig tijdperk') : st ? 'Opnieuw spelen' : 'Start';
     return `<article class="px lc${L.boss ? ' boss' : ''}${ok ? '' : ' locked'}">
       <div class="lc-top"><span class="nr">${L.nr}</span><span class="stars" aria-label="${st} van 3 sterren">${starStr(st)}</span></div>
