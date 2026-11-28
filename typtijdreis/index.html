@@ -64,6 +64,9 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 .eras li.on { background: var(--cream); border-color: var(--edge); color: var(--muted); }
 .eras li.on b { color: var(--ink); }
 .eras li.lock { opacity: .6; }
+.eras button { all: unset; display: block; cursor: pointer; }
+.eras button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.eras li.cur { box-shadow: 0 0 0 3px var(--yellow); }
 .intro { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
 .intro h1 { font-size: 1.7rem; line-height: 1.1; }
 .intro p { max-width: 68ch; }
@@ -98,6 +101,7 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 .msg { font-size: .95rem; color: var(--muted); min-height: 2.8em; }
 .msg.alert { color: var(--red); font-weight: 700; }
 .strip { font-family: 'Press Start 2P', 'Courier New', monospace; font-weight: 400; font-size: clamp(1rem, 3.3vw, 1.9rem); line-height: 1.6; display: flex; align-items: center; overflow: hidden; white-space: pre; min-height: 1.5em; }
+.strip > * { flex-shrink: 0; }
 .w { display: inline-flex; }
 .w.done { opacity: .3; }
 .w.rescue { color: var(--red); }
@@ -123,9 +127,10 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 .mini b { font-size: 1.1rem; }
 .side .btn { margin-top: auto; font-size: .92rem; padding: 6px 10px; }
 
-.kb { --k: clamp(24px, 6.6vw, 56px); --g: clamp(3px, .8vw, 7px); display: flex; flex-direction: column; gap: var(--g); align-items: center; user-select: none; }
+.kb { --k: clamp(18px, 5.6vw, 54px); --g: clamp(3px, .8vw, 7px); display: flex; flex-direction: column; gap: var(--g); align-items: center; user-select: none; }
 .krow { display: flex; gap: var(--g); }
-.krow.r2 { margin-left: calc(var(--k) * .3); } .krow.r3 { margin-left: calc(var(--k) * .9); }
+.krow.r0 { margin-left: calc(var(--k) * -.6); } .krow.r2 { margin-left: calc(var(--k) * .3); }
+.key.wide { width: calc(var(--k) * 1.3); font-size: calc(var(--k) * .24); }
 .key { width: var(--k); height: var(--k); display: grid; place-items: center; position: relative; background: var(--cream); color: var(--ink); border: 3px solid var(--edge); clip-path: var(--notch); box-shadow: inset 0 calc(var(--k) * -.12) 0 var(--cream-2); font-weight: 700; font-size: calc(var(--k) * .42); line-height: 1; padding-bottom: calc(var(--k) * .08); }
 .key::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 14%; height: calc(var(--k) * .07); background: var(--fc, transparent); }
 .key.lp, .key.rp { --fc: var(--f-pink); } .key.lr, .key.rr { --fc: var(--f-ring); } .key.lm, .key.rm { --fc: var(--f-mid); } .key.li, .key.ri { --fc: var(--f-idx); } .key.th { --fc: var(--f-thumb); }
@@ -159,6 +164,7 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 }
 </style>
 
+
 <div class="app">
   <header class="bar">
     <div class="logo"><canvas id="logoCv" width="34" height="32" aria-hidden="true"></canvas><span class="sep"></span>Typtijdreis</div>
@@ -166,22 +172,26 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
   </header>
 
   <div class="stage" id="stage">
-    <canvas id="cv" width="320" height="128" role="img" aria-label="Je prehistorische dorp aan de rivier"></canvas>
+    <canvas id="cv" width="320" height="128" role="img" aria-label="Je stad in dit tijdperk"></canvas>
     <div class="toasts" id="toasts" aria-live="polite"></div>
   </div>
 
   <section class="menu" id="menu">
     <ol class="eras" id="eras" aria-label="Tijdperken"></ol>
     <div class="px intro">
-      <h1>Tijdperk 1: de oertijd</h1>
-      <p>Elke les bouw je één bouwwerk, blok voor blok. Elk goed getypt woord laat een blok op zijn plek vallen. Maak je fouten, dan sluipt er een raptor naar je dorp. Verjaag hem met het reddingswoord, anders ramt hij blokken van je bouwwerk.</p>
-      <p class="aside">Ja, eigenlijk waren de dino's al 66 miljoen jaar uitgestorven toen de eerste mensen kwamen. In Typtijdreis niet.</p>
+      <h1 id="eraTitle"></h1>
+      <p id="eraStory"></p>
+      <p class="aside" id="eraAside"></p>
     </div>
     <p class="px touch-note">Deze cursus werkt met een echt toetsenbord. Sluit er een aan of speel op een computer.</p>
     <div class="lessons" id="lessons"></div>
     <div class="foot">
       <span>Tip: druk tijdens een les op <kbd>Esc</kbd> om te stoppen.</span>
-      <button class="linkbtn" id="reset" type="button">Voortgang wissen</button>
+      <span>
+        <button class="linkbtn" id="unlockAll" type="button">Alles ontgrendelen (voor ouders en docenten)</button>
+        &nbsp;·&nbsp;
+        <button class="linkbtn" id="reset" type="button">Voortgang wissen</button>
+      </span>
     </div>
   </section>
 
@@ -226,7 +236,7 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 (() => {
 const $ = s => document.querySelector(s);
 const W = 320, H = 128, GROUND = 104, WATER = 114;
-const STORE = 'typtijdreis-v2';
+const STORE = 'typtijdreis-v3';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= helpers ================= */
@@ -234,7 +244,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const bay = (x, y) => (BAYER[y & 3][x & 3] + .5) / 16;
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
-function px(g, x, y, c) { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); }
+function px(g, x, y, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
 function sprite(rows, pal) {
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
   const [c, g] = mk(w, h);
@@ -243,71 +253,21 @@ function sprite(rows, pal) {
 }
 function flip(c) { const [f, g] = mk(c.width, c.height); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return f; }
 const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const B = (x, y, w, h, t, o) => Object.assign({ x, y, w, h, t }, o || {});
 
-/* ================= data ================= */
-const ERAS = [
-  { n: 'Oertijd', y: '± 10.000 v.Chr.' },
-  { n: 'Romeinen', y: '± 100 n.Chr.' },
-  { n: 'Middeleeuwen', y: '± 1300' },
-  { n: 'Heden', y: '2026' },
-  { n: 'Toekomst', y: '± 2300' },
-];
-const LESSONS = [
-  {
-    id: 'l1', nr: 'Les 1', name: 'Eerste vuur', newKeys: 'fjdk', keys: 'fjdk', target: 8,
-    intro: 'Leg je wijsvingers op F en J (voel de streepjes) en je middelvingers op D en K. Duimen op de spatiebalk.',
-    pool: ['ff', 'jj', 'dd', 'kk', 'fj', 'jf', 'dk', 'kd', 'fd', 'jk', 'df', 'kj', 'fjfj', 'dkdk', 'fdjk', 'kjdf', 'ffjj', 'ddkk', 'jfkd', 'dfjk'],
-    rescue: 'jfjf', rescueMsg: 'Gooi stenen!',
-  },
-  {
-    id: 'l2', nr: 'Les 2', name: 'De grot', newKeys: 'asl', keys: 'asdfjkl', target: 10,
-    intro: 'Nieuw: A met je linker pink, S met je linker ringvinger, L met je rechter ringvinger. Wijsvingers blijven op F en J.',
-    pool: ['als', 'las', 'sla', 'kas', 'das', 'dal', 'dak', 'lak', 'jas', 'kaal', 'kaas', 'kalf', 'laf', 'ja', 'al', 'af', 'sjaal', 'klas', 'alfa', 'jakkals', 'asdf', 'lkj'],
-    rescue: 'sla', rescueMsg: 'Sla hem weg!',
-  },
-  {
-    id: 'l3', nr: 'Les 3', name: 'De stam', newKeys: 'gh', keys: 'asdfghjkl', target: 12,
-    intro: 'Nieuw: G (linker wijsvinger schuift naar rechts) en H (rechter wijsvinger schuift naar links). Daarna meteen terug naar F en J.',
-    pool: ['dag', 'gas', 'gal', 'hak', 'hal', 'hals', 'half', 'glas', 'slag', 'slak', 'laag', 'haal', 'haas', 'jaag', 'gaaf', 'had', 'haha', 'sjaal', 'fgf', 'jhj', 'fgjh', 'kaas', 'jakkals'],
-    rescue: 'jaag', rescueMsg: 'Jaag hem weg!',
-  },
-  {
-    id: 'boss', nr: 'Eindbaas', name: 'De T-rex', boss: true, keys: 'asdfghjkl', target: 12, count: 20,
-    intro: 'De T-rex stampt op je dorp af! Elk goed woord is een speer die hem terugdrijft. Elke fout brengt hem dichterbij. Typ 20 woorden voordat hij het dorp bereikt.',
-    pool: ['kaas', 'sjaal', 'jakkals', 'glas', 'slag', 'slak', 'haas', 'half', 'hals', 'kalf', 'laag', 'haal', 'jaag', 'gaaf', 'klas', 'alfa', 'dag', 'gas', 'hak', 'dak', 'das', 'kaal', 'lak', 'jas'],
-  },
-];
+/* ================= woorden ================= */
+const WORDS = `aap appel arm auto avond baby bad bak bakker bal bank bed beer been berg beter bij bijl blad blauw blij bloem boek boer boom boos boot bord bos boter bouw brand brief bril broek brood brug bus dag dak dal dans das deel deur dier dijk dik ding dit doe doel dom donker doos dorp draak droog duif duim duur echt eend eet ei eik eis eten ezel fee feest fiets fijn film fles fluit fout fris gang gas geel geld geit gek gezond glas goed goud graag gras grijs groen grond groot haar haas hal half hals hand hard haven heel held helm hemel hert hier hij hoed hoek hok hond hoog hoorn huis hut ijs idee ijzer jaar jas jij jong juf kaas kade kalf kam kamer kap kast kat keel kei kerk kers kies kijk kind kip klas klein klok knie koe koek koken komen koning kop kort kous kraan krant kroon kruk kuil kus laag lamp land lang laat las leeuw leeg lees leger lekker les licht lief lijf lijn lip lucht maan maand maken man mand markt mast mat meer mes mier mijn molen mond muis muur naam nacht neus niet nieuw noord nu oog oom oor oost open oud over paard pad pan papa park pen pijl pijp plan plas plein pop poort post pot prins raam rad regen reis rek riet rij rijk ring rivier robot rok rood rook rots rug ruit schaap schip school schild sla slak slang sleutel slot smid sneeuw snel soep spel speer staal stad stal ster steen stoel stok storm straat strand stuk suiker taart tafel tak tas tent thee tijd toren tram trap trein troon tuin twee uil uur vaas vader vak val vis vlag vlees vlot voet vogel vos vrij vuur wagen wal wand water week weg wiel wijk wind winter wolf wolk woord worst zak zand zee zeil zeep zes zilver zoet zomer zon zout zuid zus zwaard zwart ruiter ridder kasteel burcht keizer tempel zuil wijn olijf druif arena gladiator senaat dorst kaars taxi extra mix luxe examen code club cel circus computer cent yoga pony hobby type quiz aqua dief diep jeep pief tip top hoop roep wip pup pet put rups duw trek riep hiep hoera oeps tros tuit tegel straat stoep tijger pauw spuit witte wereld weide woest dweil zwijn bever duivel verf vork vest vuist veer mantel munt bezem boog bijbel cijfer pracht kist mijter monnik bisschop`.split(/\s+/);
 
-/* Structures: blocks in build order, x from structure origin, y = height above ground */
-const L1 = [];
-for (let r = 0; r < 4; r++) { L1.push({ x: 0, y: 3 * r, w: 12, h: 3, t: 'log' }, { x: 12, y: 3 * r, w: 12, h: 3, t: 'log' }); }
-L1.push({ x: 8, y: 0, w: 8, h: 9, t: 'hide' });
-L1.push({ x: -3, y: 12, w: 15, h: 3, t: 'thatch' }, { x: 12, y: 12, w: 15, h: 3, t: 'thatch' },
-  { x: 0, y: 15, w: 12, h: 3, t: 'thatch' }, { x: 12, y: 15, w: 12, h: 3, t: 'thatch' },
-  { x: 3, y: 18, w: 9, h: 3, t: 'thatch' }, { x: 12, y: 18, w: 9, h: 3, t: 'thatch' },
-  { x: 6, y: 21, w: 12, h: 3, t: 'thatch' }, { x: 9, y: 24, w: 6, h: 3, t: 'thatch' },
-  { x: 10, y: 27, w: 4, h: 3, t: 'bone' });
-const L2 = [{ x: 15, y: 0, w: 8, h: 10, t: 'dark' }];
-[[0, 0, 9], [9, 0, 6], [23, 0, 6], [29, 0, 7], [0, 5, 8], [8, 5, 7], [23, 5, 6], [29, 5, 7],
- [2, 10, 8], [10, 10, 6], [16, 10, 6], [22, 10, 6], [28, 10, 6], [4, 15, 8], [12, 15, 7], [19, 15, 7], [26, 15, 6]]
-  .forEach(([x, y, w]) => L2.push({ x, y, w, h: 5, t: 'stone' }));
-[[8, 20, 8], [16, 20, 8], [24, 20, 5]].forEach(([x, y, w]) => L2.push({ x, y, w, h: 4, t: 'stone' }));
-L2.push({ x: 11, y: 24, w: 12, h: 2, t: 'leaf' });
-const L3 = [];
-for (let i = 0; i < 5; i++) L3.push({ x: i * 8, y: 0, w: 8, h: 3, t: 'stone' });
-for (let r = 0; r < 3; r++) L3.push({ x: 0, y: 3 + 3 * r, w: 20, h: 3, t: 'log' }, { x: 20, y: 3 + 3 * r, w: 20, h: 3, t: 'log' });
-L3.push({ x: 15, y: 3, w: 10, h: 9, t: 'dark' });
-L3.push({ x: -3, y: 12, w: 23, h: 3, t: 'thatch' }, { x: 20, y: 12, w: 23, h: 3, t: 'thatch' },
-  { x: 1, y: 15, w: 19, h: 3, t: 'thatch' }, { x: 20, y: 15, w: 19, h: 3, t: 'thatch' },
-  { x: 5, y: 18, w: 15, h: 3, t: 'thatch' }, { x: 20, y: 18, w: 15, h: 3, t: 'thatch' },
-  { x: 9, y: 21, w: 22, h: 3, t: 'thatch' }, { x: 14, y: 24, w: 12, h: 3, t: 'thatch' });
-L3.push({ x: 46, y: 0, w: 6, h: 7, t: 'totem' }, { x: 46, y: 7, w: 6, h: 7, t: 'totem' }, { x: 46, y: 14, w: 6, h: 7, t: 'totem' }, { x: 43, y: 21, w: 12, h: 3, t: 'wing' });
+function poolFor(allowed, newKeys) {
+  const ok = WORDS.filter(w => [...w].every(c => allowed.includes(c)));
+  const fresh = ok.filter(w => [...newKeys].some(c => w.includes(c)));
+  const drills = [...newKeys].filter(k => /[a-z]/.test(k)).flatMap(k => [k + k + k, 'f' + k + 'j', k + 'a' + k]);
+  const old = ok.filter(w => !fresh.includes(w)).slice(0, Math.ceil(fresh.length / 3));
+  return [...fresh, ...fresh, ...old, ...drills];
+}
 
-const STRUCTS = {
-  l1: { name: 'Hut', verb: 'Bouw een hut', bx: 26, blocks: L1 },
-  l2: { name: 'Grot', verb: 'Bouw een grot', bx: 76, blocks: L2 },
-  l3: { name: 'Stamhuis', verb: 'Bouw een stamhuis', bx: 124, blocks: L3 },
-};
+/* ================= blokken ================= */
 const BT = {
   log:    { base: '#8A5A33', dark: '#6A4224', light: '#A9733F' },
   thatch: { base: '#DDB257', dark: '#B98B36', light: '#F0CE78' },
@@ -318,215 +278,543 @@ const BT = {
   leaf:   { base: '#4E9A3E', dark: '#3A7A2E', light: '#6CBF4E' },
   totem:  { base: '#B5653A', dark: '#8E4A26', light: '#D2844F' },
   wing:   { base: '#C8432E', dark: '#9A2F1E', light: '#F2C230' },
+  marble: { base: '#E9E4D8', dark: '#C9C2B2', light: '#FFFFFF' },
+  plaster:{ base: '#E8D2A8', dark: '#CDB384', light: '#F4E2BE' },
+  tile:   { base: '#B8452E', dark: '#8E3220', light: '#D2603E' },
+  column: { base: '#EDE8DC', dark: '#C9C2B2', light: '#FFFFFF' },
+  arch:   { base: '#C9B48A', dark: '#A8946C', light: '#DDCBA4' },
+  gold:   { base: '#F2C230', dark: '#C89A1A', light: '#FFE680' },
+  water:  { base: '#3E9AD8', dark: '#2C78B5', light: '#9FD8F5' },
+  brick:  { base: '#A8553A', dark: '#8E4630', light: '#C26A4A', mortar: '#D9C8A8' },
+  brickR: { base: '#B5533A', dark: '#9A4430', light: '#C86A4E', mortar: '#E8D2B0' },
+  brickD: { base: '#6E3A2A', dark: '#5A2E20', light: '#844A36', mortar: '#B8A890' },
+  castle: { base: '#9A9A92', dark: '#77776F', light: '#B8B8AE' },
+  slate:  { base: '#4A5568', dark: '#36404F', light: '#64718A' },
+  glass:  { base: '#2E6FB5', dark: '#2A2420', light: '#F2C230' },
+  doorW:  { base: '#7A4E2C', dark: '#5A3820', light: '#94613A' },
+  flag:   { base: '#C8432E', dark: '#9A2F1E', light: '#F2C230' },
+  wood:   { base: '#7A5532', dark: '#5E3F25', light: '#946A42' },
+  shop:   { base: '#F2D79A', dark: '#1F5A44', light: '#FFF0C0' },
+  doorG:  { base: '#1F6A4A', dark: '#164E36', light: '#F6EBD1' },
+  awning: { base: '#C8432E', dark: '#9A2F1E', light: '#F6EBD1' },
+  sign:   { base: '#F6EBD1', dark: '#8B6A3F', light: '#FFFFFF' },
+  roofT:  { base: '#7A3A2A', dark: '#5E2A1E', light: '#94503A' },
+  winW:   { base: '#2A4A5E', dark: '#1E3646', light: '#F2F2EE' },
+  white:  { base: '#F2F2EE', dark: '#D6D6D0', light: '#FFFFFF' },
+  glassT: { base: '#5BA3D8', dark: '#3E82B8', light: '#A9D8F5' },
+  metal:  { base: '#B8C0CC', dark: '#8E96A3', light: '#DDE3EA' },
+  metalD: { base: '#5A6274', dark: '#454C5C', light: '#6E7788' },
+  glassF: { base: '#7FE3F0', dark: '#4FB9CC', light: '#C8F6FF' },
+  neon:   { base: '#2EF2E0', dark: '#1BB8AA', light: '#9FFFF6' },
+  leafN:  { base: '#3FD47A', dark: '#2AA85A', light: '#7FF0A8' },
+  gear:   { base: '#F2C230', dark: '#C89A1A', light: '#FFE680' },
+  girder: { base: '#E05A2A', dark: '#B8401A', light: '#F27A4A' },
+  rocketW:{ base: '#EDEDE8', dark: '#C8C8C4', light: '#FFFFFF' },
+  rocketR:{ base: '#D8352A', dark: '#A8281E', light: '#F06A5A' },
 };
 function makeBlock(b, seed) {
-  const r = rng(seed), T = BT[b.t];
-  const [c, g] = mk(b.w, b.h);
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+  const r = rng(seed), P = BT[b.t] || BT.stone, w = b.w, h = b.h;
+  const [c, g] = mk(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const n = r();
-    let col = n < .16 ? T.dark : n > .9 ? T.light : T.base;
-    const edgeX = x === 0 || x === b.w - 1, edgeY = y === 0 || y === b.h - 1;
+    let col = n < .16 ? P.dark : n > .9 ? P.light : P.base;
+    const ex = x === 0 || x === w - 1, ey = y === 0 || y === h - 1;
     switch (b.t) {
-      case 'log':
-        if (y === 0) col = T.light; else if (y === b.h - 1) col = T.dark;
-        if (edgeX) col = y === 1 ? '#6A4224' : '#C99A62';
+      case 'log': if (y === 0) col = P.light; else if (y === h - 1) col = P.dark; if (ex) col = y === 1 ? '#6A4224' : '#C99A62'; break;
+      case 'thatch': col = (x + (y & 1)) % 3 === 0 ? P.dark : (n > .85 ? P.light : P.base); if (y === 0) col = P.light; break;
+      case 'stone': case 'castle':
+        if (ex && ey) continue;
+        if (y === 0) col = P.light; else if (y === h - 1) col = P.dark;
+        if (b.t === 'castle' && y > 0 && (x + (y > 2 ? 4 : 0)) % 8 === 0) col = P.dark;
         break;
-      case 'thatch':
-        col = (x + (y & 1)) % 3 === 0 ? T.dark : (n > .85 ? T.light : T.base);
-        if (y === 0) col = T.light;
-        break;
-      case 'stone':
-        if (edgeX && edgeY) continue;
-        if (y === 0) col = T.light; else if (y === b.h - 1) col = T.dark;
-        break;
-      case 'hide':
-        if ((x === 1 || x === b.w - 2) && y % 2 === 0) col = '#D9B07A';
-        if (y === 0) col = T.dark;
-        break;
-      case 'bone':
-        if (edgeX) col = T.dark;
-        break;
-      case 'leaf':
-        if (n > .6) col = T.light;
-        break;
+      case 'hide': if ((x === 1 || x === w - 2) && y % 2 === 0) col = '#D9B07A'; if (y === 0) col = P.dark; break;
+      case 'bone': if (ex) col = P.dark; break;
+      case 'leaf': if (n > .6) col = P.light; break;
       case 'totem':
-        col = T.base;
-        if (y === 0) col = T.light;
-        if (y === 2 && (x === 1 || x === b.w - 2)) col = '#F2D16B';
-        if (y === 2 && (x === 2 || x === b.w - 3)) col = '#1C1410';
-        if (y === b.h - 2 && x > 0 && x < b.w - 1) col = '#3A2012';
-        if (edgeX) col = T.dark;
+        col = P.base; if (y === 0) col = P.light;
+        if (y === 2 && (x === 1 || x === w - 2)) col = '#F2D16B';
+        if (y === 2 && (x === 2 || x === w - 3)) col = '#1C1410';
+        if (y === h - 2 && x > 0 && x < w - 1) col = '#3A2012';
+        if (ex) col = P.dark; break;
+      case 'wing': col = x % 3 === 0 ? P.light : (y === 1 ? P.base : P.dark); break;
+      case 'marble': col = n < .08 ? P.dark : n > .85 ? P.light : P.base; if (y === 0) col = P.light; if (y === h - 1) col = P.dark; break;
+      case 'plaster': if (y === h - 1) col = P.dark; else col = n < .1 ? P.dark : P.base; break;
+      case 'tile': case 'roofT': col = ((x + (y % 2) * 2) % 4 === 0) ? P.dark : (y === 0 ? P.light : P.base); break;
+      case 'column': col = x % 2 === 1 ? P.dark : P.base; if (ex) col = P.dark; if (y === 0 && b.cap) col = P.light; break;
+      case 'arch': {
+        const cx = b.ax, rr = b.ar, dx = x + .5 - cx, dy = h - y - .5;
+        if (dx * dx + dy * dy < rr * rr) continue;
+        col = y === 0 ? P.light : (n < .15 ? P.dark : P.base); break;
+      }
+      case 'gold': if (y === 0 || x === 0) col = P.light; break;
+      case 'water': col = (x + y * 3 + seed) % 5 === 0 ? P.light : P.base; if (y === 0) col = P.light; break;
+      case 'brick': case 'brickR': case 'brickD': {
+        const course = Math.floor(y / 2);
+        col = (y % 2 === 1 || (x + course * 3) % 6 === 0) ? P.mortar : (n < .2 ? P.dark : P.base); break;
+      }
+      case 'slate': col = ((x + Math.floor(y / 2) * 2) % 4 === 0) ? P.dark : P.base; if (y === 0) col = P.light; break;
+      case 'glass': {
+        const cell = (Math.floor(x / 2) + Math.floor(y / 2) * 3) % 4;
+        col = (ex || ey || (x % 2 === 0 && y % 2 === 0)) ? '#2A2420' : ['#C8432E', '#2E6FB5', '#F2C230', '#3E9A4A'][cell]; break;
+      }
+      case 'doorW': col = x % 3 === 0 ? P.dark : P.base; if (y === 2 || y === h - 3) col = '#3A3A3A'; if (ey) col = P.dark; break;
+      case 'flag':
+        if (x === 0) col = '#5A4A3A';
+        else col = y === Math.floor(h / 2) ? '#F2C230' : (n < .1 ? '#9A2F1E' : '#C8432E');
+        if (x === w - 1 && (y === 0 || y === h - 1)) continue; break;
+      case 'wood': if (y === 0) col = P.light; break;
+      case 'shop':
+        if (ex || ey) col = '#1F5A44';
+        else { col = '#F2D79A'; if (y >= h - 3 && x % 3 !== 0) col = '#C8822E'; if (y === h - 3 && x % 3 === 1) col = '#E8A04A'; if (y === 2 && x % 4 === 2) col = '#E8A04A'; }
         break;
-      case 'wing':
-        col = x % 3 === 0 ? T.light : (y === 1 ? T.base : T.dark);
-        break;
+      case 'doorG':
+        col = (ex || y === 0) ? '#F6EBD1' : '#1F6A4A';
+        if (y > 0 && y < 3 && !ex) col = '#9FD3F0';
+        if (x === w - 2 && y === Math.floor(h / 2)) col = '#F2C230'; break;
+      case 'awning': col = (x % 4 < 2) ? '#C8432E' : '#F6EBD1'; if (y === h - 1 && x % 2 === 1) continue; break;
+      case 'sign':
+        col = (ex || ey) ? '#8B6A3F' : '#F6EBD1';
+        if (!ex && !ey && x >= 3 && x <= w - 4) col = y === 1 ? '#E8A04A' : '#C8822E'; break;
+      case 'winW': col = (ex || ey || x === Math.floor(w / 2) || y === Math.floor(h / 2)) ? '#F2F2EE' : '#2A4A5E'; if (x === 1 && y === 1) col = '#6A8AA0'; break;
+      case 'white': col = y === h - 1 ? P.dark : P.base; break;
+      case 'glassT': col = (x % 4 === 0 || y % 5 === 0) ? '#2A4A6A' : ((x + y) % 7 < 2 ? P.light : P.base); break;
+      case 'metal': col = y === 0 ? P.light : (y === h - 1 ? P.dark : P.base); if ((x === 1 || x === w - 2) && (y === 1 || y === h - 2)) col = '#5A6274'; break;
+      case 'metalD': col = y === 0 ? P.light : (n < .2 ? P.dark : P.base); break;
+      case 'glassF': col = (x + y) % 6 === 0 ? P.light : P.base; if (y === 0) col = P.light; if (ex) col = P.dark; break;
+      case 'neon': col = x % 2 ? P.base : P.light; break;
+      case 'leafN': col = n > .5 ? P.base : P.dark; break;
+      case 'gear': { const cx = (w - 1) / 2, cy = (h - 1) / 2, d = Math.hypot(x - cx, y - cy); if (d > cx + .3 && (x + y) % 2) continue; col = d < 1.3 ? '#1E2236' : P.base; break; }
+      case 'girder': if (!(ex || ey || x === y % w || x === w - 1 - (y % w))) continue; col = n < .2 ? P.dark : P.base; break;
+      case 'rocketW': col = x < 2 ? P.light : (x > w - 3 ? P.dark : P.base); if (b.band && y === 0) col = '#D8352A'; break;
+      case 'rocketR': col = x < 2 ? P.light : P.base; break;
     }
     px(g, x, y, col);
   }
   return c;
 }
-Object.entries(STRUCTS).forEach(([id, S], si) => {
-  S.blocks.forEach((b, i) => { b.c = makeBlock(b, 100 * si + i + 1); });
-  S.minX = Math.min(...S.blocks.map(b => b.x)); S.maxX = Math.max(...S.blocks.map(b => b.x + b.w));
-});
 
-/* Sprites */
-const RAPTOR_TOP = [
-  '...ggg..........',
-  '..gkggg.........',
-  '.ggggggg.....ddd',
-  '.wwggggggg..dd..',
-  '...yyggggggggd..',
-  '.....yggggggggg.',
-  '.....d.ygggggg..',
-];
-const RAPTOR_PAL = { g: '#5E9E3A', d: '#3D6B25', y: '#CFD685', k: '#111111', w: '#FFFFFF' };
+/* ================= sprites ================= */
+const RAPTOR_TOP = ['...ggg..........', '..gkggg.........', '.ggggggg.....ddd', '.wwggggggg..dd..', '...yyggggggggd..', '.....yggggggggg.', '.....d.ygggggg..'];
 const RAPTOR = [
-  sprite([...RAPTOR_TOP, '.......gg..gg...', '......gg....gg..', '.....dd......dd.'], RAPTOR_PAL),
-  sprite([...RAPTOR_TOP, '.......gg.gg....', '........g..g....', '.......dd.dd....'], RAPTOR_PAL),
+  sprite([...RAPTOR_TOP, '.......gg..gg...', '......gg....gg..', '.....dd......dd.'], { g: '#5E9E3A', d: '#3D6B25', y: '#CFD685', k: '#111', w: '#FFF' }),
+  sprite([...RAPTOR_TOP, '.......gg.gg....', '........g..g....', '.......dd.dd....'], { g: '#5E9E3A', d: '#3D6B25', y: '#CFD685', k: '#111', w: '#FFF' }),
 ];
-const RAPTOR_R = RAPTOR.map(flip);
-const TREX_TOP = [
-  '.gggggggggg...................',
-  'gggkgggggggg..................',
-  'gggggggggggggg................',
-  'ggggggggggggggg...............',
-  'gwwwwwwgggggggg...............',
-  '........gggggggg..............',
-  'wwwwwwwggggggggg..............',
-  '.gggggggggggggggg.............',
-  '..........gddgdddgggg.........',
-  '..........gggdddgggdddg.......',
-  '.......gg.ygggggggggggggggd...',
-  '........g.yggggggggggggggggdd.',
-  '...........yggggggggggggg...dd',
-  '............ygggggggggg.......',
-  '.............gggggggg.........',
-];
-const TREX_LEGS = [
-  ['.............ggg...ggg........', '............ggg.....ggg.......', '............gg......gg........', '...........gg.......gg........', '..........ddd......ddd........'],
-  ['.............gggg.ggg.........', '..............ggg.ggg.........', '..............gg..gg..........', '.............gg...gg..........', '............ddd..ddd..........'],
-];
-const TREX_PAL = { g: '#8C5B38', d: '#5C3A22', y: '#D7AE70', k: '#111111', w: '#FFFFFF' };
-const STONE_PAL = { g: '#A29D94', d: '#7A756D', y: '#C4BFB5', k: '#4E4A45', w: '#C4BFB5' };
-const TREX = TREX_LEGS.map(l => sprite([...TREX_TOP, ...l], TREX_PAL));
-const TREX_R = TREX.map(flip);
-const STATUE = sprite([...TREX_TOP, ...TREX_LEGS[0]], STONE_PAL);
+const BARB_PAL = { w: '#EDE3C8', m: '#8A8F96', s: '#E0A070', e: '#1C1410', b: '#C8742E', r: '#5A6B3A', a: '#6A4224', x: '#C9CED6', d: '#3A2A1A' };
+const BARB_TOP = ['..w....w.', '..wmmmmw.', '...mmmm..', '...sess..', '...ssss..', '...bbbb..', 'xx.rrrrr.', 'xas.rrrrs', '.a..rrrr.'];
+const BARB = [sprite([...BARB_TOP, '.a..rr.rr', '...ss...s', '..dd....dd'], BARB_PAL), sprite([...BARB_TOP, '.a...rrr.', '.....ss..', '....ddd..'], BARB_PAL)];
+const WOLF_PAL = { g: '#8C8C94', n: '#222', e: '#F2C230', t: '#6E6E76', d: '#4A4A52', w: '#E8E8EE' };
+const WOLF_TOP = ['.gg............', 'gegg...........', 'ggggggggggg..t.', 'nwgggggggggggtt', '..gggggggggg...'];
+const WOLF = [sprite([...WOLF_TOP, '..g.g....g.g...', '.g...g..g...g..', '.d...d..d...d..'], WOLF_PAL), sprite([...WOLF_TOP, '...gg....gg....', '...g.g...g.g...', '...d.d...d.d...'], WOLF_PAL)];
+const DOZER_PAL = { y: '#F2B71E', c: '#3A3A3A', w: '#9FD3F0', b: '#8A8F96', a: '#5A5A5A', k: '#2A2A2A', t: '#2A2A2A', T: '#7A7A7A', o: '#E8941A' };
+const DOZER_TOP = ['........ccccc.......', '........cwwwc.......', '........cwwwc.......', '...yyyyyyyyyyyyy.o..', 'b..yyyyyyyyyyyyyyy..', 'bb.yyyykyyyyyyyyyy..', 'bbaayyyyyyyyyyyyyyy.', 'bb..tttttttttttttt..'];
+const DOZER = [sprite([...DOZER_TOP, 'b..tTtTtTtTtTtTtTt..', '...tttttttttttttt...'], DOZER_PAL), sprite([...DOZER_TOP, 'b..ttTtTtTtTtTtTtT..', '...tttttttttttttt...'], DOZER_PAL)];
+const DRONE_PAL = { p: '#BFE9FF', a: '#444', m: '#B8C0CC', r: '#FF3B3B', d: '#6E7686' };
+const DRONE_BODY = ['..a.....a....', '..aaaaaaa....', '.mmmmmmmmm...', 'mmrmmmmmmmm..', '.ddddddddd...', '..m.....m....', '.mm.....mm...'];
+const DRONE = [sprite(['pp.......pp..', ...DRONE_BODY], DRONE_PAL), sprite(['..pp.....pp..', ...DRONE_BODY], DRONE_PAL)];
+
+const TREX_TOP = ['.gggggggggg...................', 'gggkgggggggg..................', 'gggggggggggggg................', 'ggggggggggggggg...............', 'gwwwwwwgggggggg...............', '........gggggggg..............', 'wwwwwwwggggggggg..............', '.gggggggggggggggg.............', '..........gddgdddgggg.........', '..........gggdddgggdddg.......', '.......gg.ygggggggggggggggd...', '........g.yggggggggggggggggdd.', '...........yggggggggggggg...dd', '............ygggggggggg.......', '.............gggggggg.........'];
+const TREX_LEGS = [['.............ggg...ggg........', '............ggg.....ggg.......', '............gg......gg........', '...........gg.......gg........', '..........ddd......ddd........'],
+  ['.............gggg.ggg.........', '..............ggg.ggg.........', '..............gg..gg..........', '.............gg...gg..........', '............ddd..ddd..........']];
+const TREX_PAL = { g: '#8C5B38', d: '#5C3A22', y: '#D7AE70', k: '#111', w: '#FFF' };
+const STONE_PAL = { g: '#A29D94', d: '#7A756D', y: '#C4BFB5', k: '#4E4A45', w: '#C4BFB5', e: '#8C877F', c: '#8C877F', r: '#8C877F', s: '#8C877F', t: '#7A756D' };
+const ELE_TOP = ['..........rrr.................', '..........sss.................', '.........rrrrr................', '.......ccccccccccccc..........', '....ggggggggggggggggggggg.....', '..gggggggggggggggggggggggg....', '.ggekgggggggggggggggggggggg...', '.gggggggggggggggggggggggggg...', 'wggeeegggggggggggggggggggggt..', 'ww.geeegggggggggggggggggggg.t.', '.g..eegggggggggggggggggggg....', '.g...gggggggggggggggggggg.....', '..g..ggggggggggggggggggg......'];
+const ELE_LEGS = [['..g..ggg...gggg....ggg.......', '.....ggg...gggg....ggg.......', '.....ggg...gggg....ggg.......', '.....ggg....ggg.....gg.......', '.....ddd....ddd.....ddd......'],
+  ['..g...ggg...ggg...ggg........', '......ggg...ggg...ggg........', '.....ggg....ggg....ggg.......', '.....ggg....ggg....ggg.......', '.....ddd....ddd....ddd.......']];
+const ELE_PAL = { g: '#8E8E96', e: '#6E6E76', k: '#111', w: '#F2EBD9', c: '#B0282E', r: '#B0282E', s: '#E0A070', d: '#5A5A62', t: '#5A5A62' };
+const DRAGON_A = ['..............w.....w............', '.............ww....ww............', '............www...www............', '...........wwww..wwww............', '...rr.....wwwww.wwwww............', '..rrrr...wwwwwwwwwwww............', '.rkrrrr.rrrrrrrrrrrrrrr..........', 'rrrrrrrrrrrrrrrrrrrrrrrrrr.......', 'ttrrr..rrryyyyyyyyyrrrrrrrrr.....', '......rrryyyyyyyyyyyrrrr..rrrr...', '......rr.rr......rr.rr......rrr..', '.....rr..r.......r..r.........rr.', '.....dd..dd......dd.dd.........r.'];
+const DRAGON_B = ['.................................', '.................................', '.................................', '.................................', '...rr............................', '..rrrr...........................', '.rkrrrr.rrrrrrrrrrrrrrr..........', 'rrrrrrrrrrwwwwwwwwwwwrrrr........', 'ttrrr..rrrwwwwwwwwwwwwrrrrrr.....', '......rrryywwwwwwwwwwwwrr..rrrr..', '......rr.rr....wwwwww.rr......rrr', '.....rr..r.......www.r.........rr', '.....dd..dd......dd.dd..........r'];
+const DRAGON_PAL = { r: '#B8322A', k: '#F2C230', t: '#FFF', w: '#7A1E1A', y: '#E8A040', d: '#3A1A14' };
+const UFO_A = ['...........ggggggg............', '.........ggcccccccgg..........', '........gcccckcckcccg.........', '....mmmmmmmmmmmmmmmmmmmmmm....', '.mmmmmmmmmmmmmmmmmmmmmmmmmmmm.', 'mmmlmmmmmmlmmmmmmlmmmmmmlmmmmm', '.dddddddddddddddddddddddddddd.', '....dddddddddddddddddddddd....'];
+const UFO_B = UFO_A.map((r, i) => i === 5 ? 'mmmmmmlmmmmmmlmmmmmmlmmmmmmlmm' : r);
+const UFO_PAL = { g: '#9FE8FF', c: '#6BE36B', k: '#111', m: '#B8C0CC', l: '#FFE45C', d: '#6E7686' };
+const CUP = sprite(['.yyyyyyyyyy.', 'yyYyyyyyyyyy', 'y.yYyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.', '..yyyyyyyy..', '...yyyyyy...', '....yyyy....', '.....yy.....', '.....yy.....', '....yyyy....', '...dddddd...', '..dddddddd..', '..dddddddd..'], { y: '#F2C230', Y: '#FFF1A0', d: '#6A4224' });
+const CYCLIST = sprite(['.....hh....', '.....ss....', '....cc.....', '...cccs....', '....cc.....', '...l..l....', '.ooo..ooo..', 'o.x.xx.x.o.', '.ooo..ooo..'], { h: '#3A2414', s: '#E0A070', c: '#C8432E', l: '#2A3A5A', o: '#1C1C1C', x: '#2E6FB5' });
+const CYCLIST2 = sprite(['.....hh....', '.....ss....', '....cc.....', '...cccs....', '....cc.....', '...l..l....', '.ooo..ooo..', 'o.x.xx.x.o.', '.ooo..ooo..'], { h: '#F2C230', s: '#F0C09A', c: '#2E6FB5', l: '#3A3A3A', o: '#1C1C1C', x: '#3E9A4A' });
+const BOAT = sprite(['........m.............', '........m.............', '.......mmwww..........', 'bbbbbbbbbbbbbbbbbbbbbb', '.bbbbbbbbbbbbbbbbbbbb.', '..BBBBBBBBBBBBBBBBBB..'], { m: '#5A4A3A', w: '#F6EBD1', b: '#2E6FB5', B: '#1E4A80' });
+
 const VIL_ROWS = [['.hh.', 'hssh', '.ss.', 'bbbb', 'sbbs', '.bb.', '.bb.', 's..s'], ['.hh.', 'hssh', '.ss.', 'bbbb', 'sbbs', '.bb.', '.bb.', '.ss.']];
-const VIL_PALS = [
-  { h: '#3A2414', s: '#E0A070', b: '#8A5A33' },
-  { h: '#B5652A', s: '#C98552', b: '#6B7A3A' },
-  { h: '#1E1410', s: '#A86A40', b: '#B98B36' },
-  { h: '#5A3A22', s: '#E8B282', b: '#9A4A36' },
+const ROBOT_ROWS = [['.mm.', 'mccm', '.mm.', 'mmmm', 'mddm', '.mm.', '.mm.', 'm..m'], ['.mm.', 'mccm', '.mm.', 'mmmm', 'mddm', '.mm.', '.mm.', '.mm.']];
+function vilSet(rows, pals) { return pals.map(p => { const a = rows.map(r => sprite(r, p)); return { L: a, R: a.map(flip) }; }); }
+
+/* ================= tijdperken ================= */
+const HOME = 'asdfghjkl';
+const E2ALL = HOME + 'eirutowqyp';
+const LOWER = 'abcdefghijklmnopqrstuvwxyz';
+const UPPER = LOWER.toUpperCase();
+
+const ERAS = [
+  {
+    id: 'e1', n: 'Oertijd', y: '± 10.000 v.Chr.', title: 'Tijdperk 1: de oertijd',
+    story: 'Bouw een dorp aan de rivier met de thuisrij van je toetsenbord. Elk goed woord laat een blok op zijn plek vallen. Maak je fouten, dan sluipt er een raptor naar je bouwplaats.',
+    aside: 'Ja, eigenlijk waren de dino\'s al 66 miljoen jaar uitgestorven toen de eerste mensen kwamen. In Typtijdreis niet.',
+    foe: { frames: RAPTOR, name: 'Een raptor', hover: 0 },
+    boss: { kind: 'trex', name: 'De T-rex', count: 20, proj: 'spear', projName: 'Speren' },
+    prop: 'fire',
+    vils: vilSet(VIL_ROWS, [{ h: '#3A2414', s: '#E0A070', b: '#8A5A33' }, { h: '#B5652A', s: '#C98552', b: '#6B7A3A' }, { h: '#1E1410', s: '#A86A40', b: '#B98B36' }, { h: '#5A3A22', s: '#E8B282', b: '#9A4A36' }]),
+    lessons: [
+      { name: 'Eerste vuur', newKeys: 'fjdk', allowed: 'fjdk', target: 8,
+        intro: 'Leg je wijsvingers op F en J (voel de streepjes) en je middelvingers op D en K. Duimen op de spatiebalk.',
+        pool: ['ff', 'jj', 'dd', 'kk', 'fj', 'jf', 'dk', 'kd', 'fd', 'jk', 'df', 'kj', 'fjfj', 'dkdk', 'fdjk', 'kjdf', 'ffjj', 'ddkk', 'jfkd', 'dfjk'],
+        rescue: 'jfjf', rescueMsg: 'Gooi stenen!' },
+      { name: 'De grot', newKeys: 'asl', allowed: 'fjdkasl', target: 10,
+        intro: 'Nieuw: A met je linker pink, S met je linker ringvinger, L met je rechter ringvinger. Wijsvingers blijven op F en J.',
+        pool: ['als', 'las', 'sla', 'kas', 'das', 'dal', 'dak', 'lak', 'jas', 'kaal', 'kaas', 'kalf', 'laf', 'ja', 'al', 'af', 'sjaal', 'klas', 'alfa', 'jakkals', 'asdf', 'lkj'],
+        rescue: 'sla', rescueMsg: 'Sla hem weg!' },
+      { name: 'De stam', newKeys: 'gh', allowed: HOME, target: 12,
+        intro: 'Nieuw: G (linker wijsvinger schuift naar rechts) en H (rechter wijsvinger schuift naar links). Daarna meteen terug naar F en J.',
+        pool: ['dag', 'gas', 'gal', 'hak', 'hal', 'hals', 'half', 'glas', 'slag', 'slak', 'laag', 'haal', 'haas', 'jaag', 'gaaf', 'had', 'haha', 'sjaal', 'fgf', 'jhj', 'fgjh', 'kaas', 'jakkals'],
+        rescue: 'jaag', rescueMsg: 'Jaag hem weg!' },
+    ],
+    bossIntro: 'De T-rex stampt op je dorp af! Elk goed woord is een speer die hem terugdrijft. Elke fout brengt hem dichterbij.',
+    bossPool: ['kaas', 'sjaal', 'jakkals', 'glas', 'slag', 'slak', 'haas', 'half', 'hals', 'kalf', 'laag', 'haal', 'jaag', 'gaaf', 'klas', 'alfa', 'dag', 'gas', 'hak', 'dak', 'das', 'kaal', 'lak', 'jas'],
+    bossAllowed: HOME,
+    structs: () => {
+      const a = [];
+      for (let r = 0; r < 4; r++) a.push(B(0, 3 * r, 12, 3, 'log'), B(12, 3 * r, 12, 3, 'log'));
+      a.push(B(8, 0, 8, 9, 'hide'));
+      a.push(B(-3, 12, 15, 3, 'thatch'), B(12, 12, 15, 3, 'thatch'), B(0, 15, 12, 3, 'thatch'), B(12, 15, 12, 3, 'thatch'), B(3, 18, 9, 3, 'thatch'), B(12, 18, 9, 3, 'thatch'), B(6, 21, 12, 3, 'thatch'), B(9, 24, 6, 3, 'thatch'), B(10, 27, 4, 3, 'bone'));
+      const b = [B(15, 0, 8, 10, 'dark')];
+      [[0, 0, 9], [9, 0, 6], [23, 0, 6], [29, 0, 7], [0, 5, 8], [8, 5, 7], [23, 5, 6], [29, 5, 7], [2, 10, 8], [10, 10, 6], [16, 10, 6], [22, 10, 6], [28, 10, 6], [4, 15, 8], [12, 15, 7], [19, 15, 7], [26, 15, 6]].forEach(([x, y, w]) => b.push(B(x, y, w, 5, 'stone')));
+      [[8, 20, 8], [16, 20, 8], [24, 20, 5]].forEach(([x, y, w]) => b.push(B(x, y, w, 4, 'stone')));
+      b.push(B(11, 24, 12, 2, 'leaf'));
+      const c = [];
+      for (let i = 0; i < 5; i++) c.push(B(i * 8, 0, 8, 3, 'stone'));
+      for (let r = 0; r < 3; r++) c.push(B(0, 3 + 3 * r, 20, 3, 'log'), B(20, 3 + 3 * r, 20, 3, 'log'));
+      c.push(B(15, 3, 10, 9, 'dark'));
+      c.push(B(-3, 12, 23, 3, 'thatch'), B(20, 12, 23, 3, 'thatch'), B(1, 15, 19, 3, 'thatch'), B(20, 15, 19, 3, 'thatch'), B(5, 18, 15, 3, 'thatch'), B(20, 18, 15, 3, 'thatch'), B(9, 21, 22, 3, 'thatch'), B(14, 24, 12, 3, 'thatch'));
+      c.push(B(46, 0, 6, 7, 'totem'), B(46, 7, 6, 7, 'totem'), B(46, 14, 6, 7, 'totem'), B(43, 21, 12, 3, 'wing'));
+      return [{ name: 'Hut', verb: 'Bouw een hut', bx: 26, blocks: a }, { name: 'Grot', verb: 'Bouw een grot', bx: 76, blocks: b }, { name: 'Stamhuis', verb: 'Bouw een stamhuis', bx: 124, blocks: c }];
+    },
+  },
+  {
+    id: 'e2', n: 'Romeinen', y: '± 100 n.Chr.', title: 'Tijdperk 2: de Romeinen',
+    story: 'Je reist naar het Romeinse Rijk. Met de bovenste rij letters bouw je een villa, een tempel en een aquaduct. Pas op voor barbaren die je bouwplaats willen plunderen.',
+    aside: 'Wist je dat de Romeinen ook in Nederland woonden? Utrecht heette toen Traiectum.',
+    foe: { frames: BARB, name: 'Een barbaar', hover: 0 },
+    boss: { kind: 'ele', name: 'De olifant van Hannibal', count: 22, proj: 'spear', projName: 'Speren' },
+    prop: 'fountain',
+    vils: vilSet(VIL_ROWS, [{ h: '#2A1E14', s: '#D8A070', b: '#EEE8DA' }, { h: '#B0282E', s: '#C98552', b: '#B0282E' }, { h: '#5A3A22', s: '#E0A878', b: '#D8C9A8' }, { h: '#1E1410', s: '#B07A50', b: '#6A4E8A' }]),
+    lessons: [
+      { name: 'De villa', newKeys: 'ei', allowed: HOME + 'ei', target: 12,
+        intro: 'Nieuw: E met je linker middelvinger (schuif omhoog vanaf D) en I met je rechter middelvinger (vanaf K). Ga daarna terug naar de thuisrij.',
+        rescue: 'hek', rescueMsg: 'Sluit het hek!' },
+      { name: 'De tempel', newKeys: 'rut', allowed: HOME + 'eirut', target: 14,
+        intro: 'Nieuw: R en T met je linker wijsvinger, U met je rechter wijsvinger. Elke vinger keert na de aanslag terug naar F of J.',
+        rescue: 'ruiter', rescueMsg: 'Roep de ruiter!' },
+      { name: 'Het aquaduct', newKeys: 'owqyp', allowed: E2ALL, target: 16,
+        intro: 'Nieuw: O (rechter ringvinger), P (rechter pink), Y (rechter wijsvinger), W (linker ringvinger) en Q (linker pink). Nu ken je de hele bovenste rij.',
+        rescue: 'speer', rescueMsg: 'Gooi een speer!' },
+    ],
+    bossIntro: 'Hannibal stuurt zijn oorlogsolifant op je stad af! Elk goed woord is een speer die hem terugdrijft. Elke fout brengt hem dichterbij.',
+    bossAllowed: E2ALL,
+    structs: () => {
+      const a = [];
+      [0, 9, 18, 27].forEach(x => a.push(B(x, 0, 9, 3, 'marble')));
+      [3, 7, 11].forEach(y => a.push(B(0, y, 18, 4, 'plaster'), B(18, y, 18, 4, 'plaster')));
+      a.push(B(14, 3, 8, 8, 'dark'), B(4, 8, 4, 3, 'dark'), B(28, 8, 4, 3, 'dark'));
+      a.push(B(-2, 15, 20, 3, 'tile'), B(18, 15, 20, 3, 'tile'), B(2, 18, 16, 3, 'tile'), B(18, 18, 16, 3, 'tile'), B(8, 21, 20, 3, 'tile'));
+      const b = [B(0, 0, 21, 2, 'marble'), B(21, 0, 21, 2, 'marble'), B(2, 2, 19, 2, 'marble'), B(21, 2, 19, 2, 'marble'), B(6, 4, 30, 10, 'dark')];
+      [4, 9].forEach(y => [4, 13, 25, 34].forEach(x => b.push(B(x, y, 4, 5, 'column', { cap: y === 9 }))));
+      b.push(B(1, 14, 20, 3, 'marble'), B(21, 14, 20, 3, 'marble'), B(3, 17, 18, 3, 'marble'), B(21, 17, 18, 3, 'marble'), B(8, 20, 13, 3, 'marble'), B(21, 20, 13, 3, 'marble'), B(14, 23, 14, 3, 'marble'), B(19, 26, 4, 4, 'gold'));
+      const c = [];
+      [0, 5, 10].forEach(y => [0, 18, 36, 54].forEach(x => c.push(B(x, y, 6, 5, 'stone'))));
+      [0, 18, 36].forEach(x => c.push(B(x, 15, 18, 7, 'arch', { ax: 12, ar: 6 })));
+      c.push(B(54, 15, 6, 7, 'stone'));
+      c.push(B(0, 22, 20, 3, 'stone'), B(20, 22, 20, 3, 'stone'), B(40, 22, 20, 3, 'stone'));
+      c.push(B(1, 25, 19, 2, 'water'), B(20, 25, 20, 2, 'water'), B(40, 25, 19, 2, 'water'));
+      return [{ name: 'Villa', verb: 'Bouw een villa', bx: 22, blocks: a }, { name: 'Tempel', verb: 'Bouw een tempel', bx: 72, blocks: b }, { name: 'Aquaduct', verb: 'Bouw een aquaduct', bx: 124, blocks: c }];
+    },
+  },
+  {
+    id: 'e3', n: 'Middeleeuwen', y: '± 1300', title: 'Tijdperk 3: de middeleeuwen',
+    story: 'Op naar de middeleeuwen. Met de onderste rij bouw je een molen, een kerk en een kasteel. \'s Nachts sluipen er wolven rond, en in de verte cirkelt een draak.',
+    aside: 'In de middeleeuwen konden de meeste mensen niet lezen of schrijven. Jij typt al!',
+    foe: { frames: WOLF, name: 'Een wolf', hover: 0 },
+    boss: { kind: 'dragon', name: 'De draak', count: 24, proj: 'arrow', projName: 'Pijlen' },
+    prop: 'forge',
+    vils: vilSet(VIL_ROWS, [{ h: '#5A3A22', s: '#E0A070', b: '#6B5A3A' }, { h: '#8A8F96', s: '#E0A878', b: '#8A8F96' }, { h: '#C8822E', s: '#E8B282', b: '#3E6B3A' }, { h: '#2A1E14', s: '#C98552', b: '#7A2E2E' }]),
+    lessons: [
+      { name: 'De molen', newKeys: 'nmv', allowed: E2ALL + 'nmv', target: 16,
+        intro: 'Nieuw: N en M met je rechter wijsvinger (schuif omlaag vanaf J), V met je linker wijsvinger (omlaag vanaf F).',
+        rescue: 'wapen', rescueMsg: 'Pak je wapen!' },
+      { name: 'De kerk', newKeys: 'bc', allowed: E2ALL + 'nmvbc', target: 18,
+        intro: 'Nieuw: B met je linker wijsvinger (een flinke stap omlaag naar rechts) en C met je linker middelvinger.',
+        rescue: 'boog', rescueMsg: 'Span de boog!' },
+      { name: 'Het kasteel', newKeys: 'zx,.', allowed: LOWER + ',.', target: 20,
+        intro: 'Nieuw: Z (linker pink), X (linker ringvinger), de komma (rechter middelvinger) en de punt (rechter ringvinger). Nu ken je alle letters!',
+        rescue: 'zwaard', rescueMsg: 'Trek je zwaard!', punct: true },
+    ],
+    bossIntro: 'Een vuurspuwende draak vliegt op je kasteel af! Elk goed woord is een pijl die hem terugdrijft. Elke fout brengt hem dichterbij.',
+    bossAllowed: LOWER,
+    structs: () => {
+      const a = [B(0, 0, 10, 4, 'brick'), B(10, 0, 10, 4, 'brick'), B(1, 4, 9, 4, 'brick'), B(10, 4, 9, 4, 'brick'), B(2, 8, 8, 4, 'brick'), B(10, 8, 8, 4, 'brick'), B(3, 12, 7, 4, 'brick'), B(10, 12, 7, 4, 'brick'), B(4, 16, 12, 4, 'brick'),
+        B(7, 0, 6, 7, 'doorW'), B(9, 10, 3, 3, 'dark'), B(2, 20, 16, 3, 'wood'), B(5, 23, 10, 3, 'wood'),
+        B(9, 26, 2, 12, 'wood', { rot: 1 }), B(9, 10, 2, 12, 'wood', { rot: 1 }), B(-4, 23, 13, 2, 'wood', { rot: 1 }), B(11, 23, 13, 2, 'wood', { rot: 1 }), B(8, 22, 4, 4, 'wood')];
+      const b = [];
+      [0, 4, 8].forEach(y => b.push(B(0, y, 12, 4, 'castle'), B(12, y, 12, 4, 'castle')));
+      b.push(B(4, 0, 6, 8, 'doorW'), B(15, 3, 5, 7, 'glass'));
+      b.push(B(-2, 12, 14, 3, 'slate'), B(12, 12, 14, 3, 'slate'), B(2, 15, 10, 3, 'slate'), B(12, 15, 10, 3, 'slate'), B(6, 18, 12, 3, 'slate'));
+      [0, 5, 10, 15, 20].forEach(y => b.push(B(24, y, 10, 5, 'castle')));
+      b.push(B(25, 25, 8, 4, 'slate'), B(27, 29, 4, 4, 'slate'), B(28, 33, 2, 3, 'slate'), B(28, 36, 2, 4, 'gold'));
+      const c = [];
+      [0, 5, 10].forEach(y => { c.push(B(0, y, 12, 5, 'castle'), B(12, y, 16, 5, 'castle'), B(28, y, 16, 5, 'castle'), B(44, y, 12, 5, 'castle')); });
+      c.push(B(22, 0, 12, 10, 'dark'));
+      c.push(B(0, 15, 12, 5, 'castle'), B(44, 15, 12, 5, 'castle'));
+      [14, 22, 30, 38].forEach(x => c.push(B(x, 15, 4, 3, 'castle')));
+      [0, 8, 44, 52].forEach(x => c.push(B(x, 20, 4, 3, 'castle')));
+      c.push(B(5, 23, 6, 5, 'flag'), B(49, 23, 6, 5, 'flag'));
+      return [{ name: 'Molen', verb: 'Bouw een molen', bx: 28, blocks: a, rotor: { cx: 10, cy: 24, r: 13 } }, { name: 'Kerk', verb: 'Bouw een kerk', bx: 72, blocks: b }, { name: 'Kasteel', verb: 'Bouw een kasteel', bx: 124, blocks: c }];
+    },
+  },
+  {
+    id: 'e4', n: 'Heden', y: '2026', title: 'Tijdperk 4: het heden',
+    story: 'Welkom in een Hollandse grachtenstad. Nu typ je hoofdletters met Shift, leestekens en hele zinnen. Bouw een bakkerij, een grachtenpand en een wolkenkrabber, maar let op de sloopmachines.',
+    aside: 'Nederland heeft meer fietsen dan inwoners: zo\'n 23 miljoen.',
+    foe: { frames: DOZER, name: 'Een sloopmachine', hover: 0 },
+    boss: { kind: 'storm', name: 'De storm', count: 24, proj: 'bag', projName: 'Zandzakken' },
+    prop: 'lamp',
+    vils: vilSet(VIL_ROWS, [{ h: '#3A2414', s: '#E0A070', b: '#2E6FB5' }, { h: '#F2C230', s: '#F0C09A', b: '#D04A3A' }, { h: '#1E1410', s: '#8A5A3A', b: '#F2C230' }, { h: '#B5652A', s: '#E8B282', b: '#3E9A4A' }]),
+    lessons: [
+      { name: 'De bakkerij', newKeys: 'Shift', allowed: LOWER + UPPER, target: 18,
+        intro: 'Hoofdletters typ je met Shift. Gebruik de Shift aan de andere kant: voor de A (links) houd je de rechter Shift in met je rechter pink.',
+        sentences: ['Anna woont in Delft', 'Sem fietst naar Utrecht', 'De Maas stroomt door Maastricht', 'Lotte bakt brood in Gouda', 'Daan zwemt in de Noordzee', 'Emma speelt in Leiden', 'Noah werkt in Rotterdam', 'Julia leest over Rembrandt', 'Op Schiphol landt een vliegtuig', 'Den Haag ligt aan zee', 'Lucas kijkt naar de Domtoren', 'In Groningen regent het', 'Fien woont in Zwolle', 'De Rijn is lang', 'Mila eet een stroopwafel in Breda'],
+        rescue: 'Stop', rescueMsg: 'Houd hem tegen!' },
+      { name: 'Het grachtenpand', newKeys: '.,?!', allowed: LOWER + UPPER + '.,?!', target: 20,
+        intro: 'Nieuw: het vraagteken (Shift + /) en het uitroepteken (Shift + 1). De punt en komma ken je al.',
+        sentences: ['Waar is Sem?', 'Wat een mooie dag!', 'Ja, dat klopt.', 'Kom je ook?', 'Pas op, een fiets!', 'Hoe laat is het?', 'Help, de brug gaat open!', 'Nee, dank je.', 'Goed zo!', 'Wie bakt het brood?', 'Stop, rood licht!', 'Dag, tot morgen.', 'Zie je de boot?', 'Hoera, het is weekend!'],
+        rescue: 'Stop!', rescueMsg: 'Roep hem een halt toe!' },
+      { name: 'De wolkenkrabber', newKeys: 'zinnen', allowed: LOWER + UPPER + '.,?!', target: 22,
+        intro: 'Nu typ je hele zinnen met hoofdletters en leestekens. Blijf rustig, kijk naar het scherm en houd je vingers op de thuisrij.',
+        sentences: ['De bakker bakt vers brood, elke ochtend weer.', 'Kijk uit, Sem, daar komt een tram!', 'Waarom fietst Anna altijd zo snel?', 'In Amsterdam varen boten door de grachten.', 'Wat een drukte op de markt vandaag!', 'Mila koopt kaas, brood en appels.', 'Hoe heet de toren in Utrecht?', 'De stad groeit, en wij bouwen mee!', 'Op het plein speelt een orgel.', 'Wie wil er een warme oliebol?'],
+        rescue: 'Stop!', rescueMsg: 'Zet de machine stil!' },
+    ],
+    bossIntro: 'Een zware storm raast over de stad! Elk goed woord is een zandzak die de storm tegenhoudt. Elke fout brengt hem dichterbij.',
+    bossAllowed: LOWER + UPPER + '.,?!',
+    structs: () => {
+      const a = [];
+      [0, 4].forEach(y => a.push(B(0, y, 16, 4, 'brickR'), B(16, y, 16, 4, 'brickR')));
+      a.push(B(2, 1, 14, 7, 'shop'), B(20, 0, 7, 10, 'doorG'));
+      a.push(B(0, 8, 16, 2, 'brickR'), B(16, 8, 16, 2, 'brickR'));
+      a.push(B(1, 9, 15, 3, 'awning'), B(16, 9, 15, 3, 'awning'));
+      a.push(B(0, 12, 16, 4, 'brickR'), B(16, 12, 16, 4, 'brickR'), B(3, 13, 5, 3, 'winW'), B(24, 13, 5, 3, 'winW'), B(11, 12, 10, 4, 'sign'));
+      a.push(B(-1, 16, 17, 3, 'roofT'), B(16, 16, 17, 3, 'roofT'), B(3, 19, 13, 3, 'roofT'), B(16, 19, 13, 3, 'roofT'), B(8, 22, 16, 3, 'roofT'));
+      const b = [];
+      [0, 4, 8, 12, 16].forEach(y => b.push(B(0, y, 12, 4, 'brickD'), B(12, y, 12, 4, 'brickD')));
+      b.push(B(3, 0, 6, 9, 'doorG'), B(14, 2, 7, 5, 'winW'), B(3, 11, 7, 5, 'winW'), B(14, 11, 7, 5, 'winW'), B(8, 17, 8, 3, 'winW'));
+      b.push(B(0, 20, 24, 2, 'white'), B(2, 22, 20, 4, 'brickD'), B(5, 26, 14, 4, 'brickD'), B(8, 30, 8, 4, 'brickD'), B(10, 34, 4, 2, 'white'));
+      const c = [B(0, 0, 13, 3, 'white'), B(13, 0, 13, 3, 'white')];
+      [3, 8, 13, 18, 23, 28, 33].forEach(y => c.push(B(0, y, 13, 5, 'glassT'), B(13, y, 13, 5, 'glassT')));
+      c.push(B(10, 3, 6, 6, 'dark'), B(2, 38, 22, 3, 'white'), B(12, 41, 2, 8, 'metal'));
+      return [{ name: 'Bakkerij', verb: 'Bouw een bakkerij', bx: 22, blocks: a }, { name: 'Grachtenpand', verb: 'Bouw een grachtenpand', bx: 76, blocks: b }, { name: 'Wolkenkrabber', verb: 'Bouw een wolkenkrabber', bx: 124, blocks: c }];
+    },
+  },
+  {
+    id: 'e5', n: 'Toekomst', y: '± 2300', title: 'Tijdperk 5: de toekomst',
+    story: 'De laatste sprong: het jaar 2300. Nu leer je de cijferrij. Bouw een koepelhuis, een robotfabriek en een raket, en houd ontspoorde drones op afstand.',
+    aside: 'Niemand weet hoe 2300 eruitziet. Deze versie bedenk jij met je toetsenbord.',
+    foe: { frames: DRONE, name: 'Een ontspoorde drone', hover: 1 },
+    boss: { kind: 'ufo', name: 'Het moederschip', count: 25, proj: 'laser', projName: 'Lasers' },
+    prop: 'holo',
+    vils: vilSet(ROBOT_ROWS, [{ m: '#B8C0CC', c: '#2EF2E0', d: '#5A6274' }, { m: '#DDE3EA', c: '#FF4FD8', d: '#8E96A3' }]).concat(vilSet(VIL_ROWS, [{ h: '#F2F2EE', s: '#2A4A6A', b: '#F2F2EE' }, { h: '#FF4FD8', s: '#E0A070', b: '#3A2E78' }])),
+    lessons: [
+      { name: 'Het koepelhuis', newKeys: '12345', allowed: LOWER + UPPER + '.,?!12345', target: 18,
+        intro: 'Nieuw: de cijfers 1 tot en met 5, met dezelfde vingers als Q, W, E, R en T, maar dan een rij hoger. 1 = pink, 2 = ringvinger, 3 = middelvinger, 4 en 5 = wijsvinger.',
+        sentences: ['robot 1', '2 drones', 'level 3', 'om 4 uur', '5 sterren', 'sector 4', 'code 21', 'poort 5', 'dag 3', 'verdieping 14', 'laser 2', 'dock 31', 'kamer 52', 'tram 13', 'baan 42'],
+        rescue: 'schild5', rescueMsg: 'Activeer het schild!' },
+      { name: 'De robotfabriek', newKeys: '67890', allowed: LOWER + UPPER + '.,?!1234567890', target: 20,
+        intro: 'Nieuw: 6 en 7 met je rechter wijsvinger, 8 met je rechter middelvinger, 9 met je rechter ringvinger, 0 met je rechter pink.',
+        sentences: ['jaar 2300', '7 manen', 'robot 89', '66 robots', 'om 10 uur', '90 graden', 'verdieping 76', 'sector 8', 'code 609', 'jaar 2090', '70 lichtjaar', 'dock 9', 'fabriek 68', 'lijn 708'],
+        rescue: 'laser9', rescueMsg: 'Vuur de laser!' },
+      { name: 'De raket', newKeys: 'alles', allowed: LOWER + UPPER + '.,?!1234567890', target: 22,
+        intro: 'Alles komt samen: letters, hoofdletters, leestekens en cijfers. Maak de raket klaar voor lancering!',
+        sentences: ['In het jaar 2300 vliegen we naar Mars.', 'Robot 7 bouwt een koepel van 40 meter.', 'De raket start om 12 uur!', 'Er wonen 9 miljoen mensen op de maan.', 'Code 4096 opent de poort.', 'Waar is drone 58?', 'Over 3 minuten landen we, hou je vast!', 'Lijn 6 rijdt elke 2 minuten.'],
+        rescue: 'reset2300', rescueMsg: 'Reset de drone!' },
+    ],
+    bossIntro: 'Een buitenaards moederschip zweeft boven je stad! Elk goed woord is een laserstraal die het terugdrijft. Elke fout brengt het dichterbij.',
+    bossAllowed: LOWER + UPPER + '.,?!1234567890',
+    structs: () => {
+      const a = [B(0, 0, 12, 2, 'metalD'), B(12, 0, 12, 2, 'metalD'), B(24, 0, 12, 2, 'metalD'), B(0, 2, 12, 1, 'neon'), B(12, 2, 12, 1, 'neon'), B(24, 2, 12, 1, 'neon'),
+        B(1, 3, 17, 4, 'glassF'), B(18, 3, 17, 4, 'glassF'), B(3, 7, 15, 4, 'glassF'), B(18, 7, 15, 4, 'glassF'), B(6, 11, 12, 4, 'glassF'), B(18, 11, 12, 4, 'glassF'), B(10, 15, 16, 4, 'glassF'),
+        B(14, 3, 8, 7, 'metal'), B(4, 3, 6, 3, 'leafN'), B(26, 3, 6, 3, 'leafN'), B(17, 19, 2, 6, 'metal'), B(16, 25, 4, 2, 'neon')];
+      const b = [];
+      [0, 5, 10].forEach(y => [0, 12, 24].forEach(x => b.push(B(x, y, 12, 5, 'metal'))));
+      b.push(B(14, 0, 8, 8, 'metalD'), B(0, 15, 18, 1, 'neon'), B(18, 15, 18, 1, 'neon'), B(0, 16, 18, 3, 'metalD'), B(18, 16, 18, 3, 'metalD'),
+        B(4, 19, 4, 8, 'metal'), B(28, 19, 4, 8, 'metal'), B(4, 27, 4, 1, 'neon'), B(28, 27, 4, 1, 'neon'), B(15, 19, 6, 6, 'gear'));
+      const c = [B(0, 0, 14, 3, 'metalD'), B(14, 0, 14, 3, 'metalD'), B(28, 0, 14, 3, 'metalD')];
+      [3, 9, 15, 21, 27].forEach(y => c.push(B(32, y, 5, 6, 'girder')));
+      c.push(B(24, 24, 8, 2, 'girder'));
+      c.push(B(6, 3, 4, 7, 'rocketR', { rk: 1 }), B(22, 3, 4, 7, 'rocketR', { rk: 1 }));
+      [3, 9, 15, 21].forEach(y => c.push(B(10, y, 12, 6, 'rocketW', { rk: 1, band: y === 9 })));
+      c.push(B(14, 16, 4, 4, 'glassF', { rk: 1 }), B(11, 27, 10, 4, 'rocketR', { rk: 1 }), B(13, 31, 6, 3, 'rocketR', { rk: 1 }), B(15, 34, 2, 2, 'rocketR', { rk: 1 }));
+      return [{ name: 'Koepelhuis', verb: 'Bouw een koepelhuis', bx: 20, blocks: a }, { name: 'Robotfabriek', verb: 'Bouw een robotfabriek', bx: 72, blocks: b }, { name: 'Raket', verb: 'Bouw een raket', bx: 126, blocks: c }];
+    },
+  },
 ];
-const VILS = VIL_PALS.map(p => { const a = VIL_ROWS.map(r => sprite(r, p)); return { L: a, R: a.map(flip) }; });
 
-/* ================= background ================= */
-const [bgC, bg] = mk(W, H);
-(function paintBg() {
-  const r = rng(7);
-  const sky = ['#5BB2EA', '#79C3EF', '#9AD2F1', '#BDE0EE', '#F0E2B6'];
-  for (let y = 0; y < 96; y++) {
-    const f = Math.min(3.999, y / 80 * 4), b = Math.floor(f), fr = f - b;
-    for (let x = 0; x < W; x++) px(bg, x, y, fr > bay(x, y) ? sky[b + 1] : sky[b]);
-  }
-  // sun
-  for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) {
-    const d = Math.hypot(dx, dy), x = 46 + dx, y = 20 + dy;
-    if (d <= 7.5) px(bg, x, y, d < 5 ? '#FFF2B0' : '#FFE27A');
-    else if (d <= 11 && bay(x, y) > .55) px(bg, x, y, '#FFF4C8');
-  }
-  // far mountains
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(64 + 5 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2) + 2 * Math.sin(x / 3.3));
-    for (let y = h; y < 96; y++) px(bg, x, y, y === h ? '#AFC8DC' : (y > h + 8 && bay(x, y) > .6 ? '#7F9FBE' : '#89A8C5'));
-  }
-  // volcano
-  for (let y = 34; y < 96; y++) {
-    const hw = 6 + (y - 34) * .8;
-    for (let x = Math.round(246 - hw); x <= Math.round(246 + hw); x++) {
-      const rel = (x - 246) / hw;
-      let c = '#5E4B44';
-      if (rel > .3 || (rel > .18 && bay(x, y) > .5)) c = '#4A3A34';
-      if (rel < -.7 && bay(x, y) > .55) c = '#715C53';
-      px(bg, x, y, c);
-    }
-  }
-  for (let x = 240; x <= 252; x++) px(bg, x, 34, '#FFB347');
-  for (let x = 241; x <= 251; x++) px(bg, x, 35, '#FF7A1F');
-  for (let y = 36; y < 58; y++) {
-    const x = Math.round(246 + Math.sin(y / 3) * 1.4 - (y - 36) * .18);
-    px(bg, x, y, '#FF7A1F'); px(bg, x + 1, y, y % 3 ? '#D9481A' : '#FFB347');
-  }
-  // mid hills
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(82 + 4 * Math.sin(x / 23) + 3 * Math.sin(x / 9 + 1));
-    for (let y = h; y < 98; y++) {
-      let c = '#5FA14A';
-      if (y === h) c = '#80C05C'; else if (y - h > 5 && bay(x, y) > .5) c = '#4F8E3E';
-      px(bg, x, y, c);
-    }
-  }
-  // palms
-  function palm(x0, base, h, lean) {
-    let tx = x0, ty = base;
-    for (let i = 0; i < h; i++) {
-      tx = x0 + Math.round(lean * Math.pow(i / h, 2)); ty = base - i;
-      px(bg, tx, ty, i % 3 === 0 ? '#5E3F25' : '#7A5532'); px(bg, tx + 1, ty, '#5E3F25');
-    }
-    const angs = [-2.7, -2.2, -1.6, -1.0, -.45, .1, 3.25];
-    angs.forEach((a, k) => {
-      for (let t = 1; t < 11; t++) {
-        const fx = tx + Math.cos(a) * t, fy = ty + Math.sin(a) * t + t * t * .07;
-        px(bg, fx, fy, t % 2 ? '#3E8A3A' : '#5DB04A');
-        if (t > 3 && t % 2 === 0) px(bg, fx, fy + 1, '#2F6E2C');
-      }
-    });
-    px(bg, tx, ty + 1, '#4A2E18'); px(bg, tx + 2, ty + 1, '#4A2E18');
-  }
-  palm(12, 99, 24, 3); palm(108, 98, 19, -2); palm(190, 99, 26, 3); palm(304, 99, 22, -3);
-  // meadow
-  for (let y = 96; y < 107; y++) for (let x = 0; x < W; x++) {
-    let c = '#79BC4C';
-    if (y === 96) c = '#8FCC5E'; else if (bay(x, y) > .82) c = '#69AD42';
-    px(bg, x, y, c);
-  }
-  for (let i = 0; i < 70; i++) {
-    const x = Math.floor(r() * W), y = 97 + Math.floor(r() * 8);
-    px(bg, x, y, '#5A9A39'); px(bg, x, y - 1, '#6FB447');
-    if (r() > .85) px(bg, x + 1, y - 1, r() > .5 ? '#F2D16B' : '#F4A6C8');
-  }
-  // bank
-  for (let y = 107; y < WATER; y++) for (let x = 0; x < W; x++) {
-    let c = y === 107 ? '#5E9E43' : (bay(x, y) > .7 ? '#8E6238' : '#A9794A');
-    px(bg, x, y, c);
-  }
-  for (let i = 0; i < 40; i++) {
-    const x = Math.floor(r() * W), y = 109 + Math.floor(r() * 4);
-    px(bg, x, y, '#A39E96'); px(bg, x + 1, y, '#C4BFB5');
-  }
-  // water
-  for (let y = WATER; y < H; y++) for (let x = 0; x < W; x++) {
-    px(bg, x, y, (y - WATER) / (H - WATER) > bay(x, y) ? '#2F6CA8' : '#3E83C2');
-  }
-})();
-
-const clouds = [0, 1, 2, 3].map(i => {
-  const r = rng(40 + i);
-  const w = 26 + Math.floor(r() * 22), h = 12;
-  const blobs = Array.from({ length: 5 }, () => [4 + r() * (w - 8), 4 + r() * 4, 3 + r() * 4]);
-  const inside = (x, y) => y < 10 && blobs.some(b => (x - b[0]) ** 2 + ((y - b[1]) * 1.4) ** 2 <= b[2] * b[2]);
-  const [c, g] = mk(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) px(g, x, y, inside(x, y + 2) ? '#FFFFFF' : '#D3E8F4');
-  return { c, x: r() * W, y: 4 + r() * 22, v: 2 + r() * 3 };
+/* build lessons + structures */
+ERAS.forEach((E, ei) => {
+  E.idx = ei;
+  E.S = E.structs();
+  E.S.forEach((S, si) => {
+    S.blocks.forEach((b, i) => { b.c = makeBlock(b, 1000 * ei + 100 * si + i + 1); });
+    S.minX = Math.min(...S.blocks.map(b => b.x)); S.maxX = Math.max(...S.blocks.map(b => b.x + b.w));
+  });
+  E.L = E.lessons.map((l, i) => Object.assign(l, {
+    id: `${E.id}-l${i + 1}`, nr: `Les ${i + 1}`, era: E, S: E.S[i],
+    cs: ei >= 3,
+    pool: l.pool || (l.sentences ? null : poolFor(l.allowed, l.newKeys)),
+  }));
+  const bossSent = ei >= 3 ? E.lessons.flatMap(l => l.sentences) : null;
+  E.L.push({ id: `${E.id}-boss`, nr: 'Eindbaas', name: E.boss.name, boss: true, era: E, allowed: E.bossAllowed, cs: ei >= 3,
+    target: E.lessons[2].target, count: E.boss.count, intro: E.bossIntro,
+    pool: bossSent ? null : (E.bossPool || WORDS.filter(w => w.length >= 3 && [...w].every(c => E.bossAllowed.includes(c)))),
+    sentences: bossSent });
+  // punctuation for castle lesson
+  E.L.forEach(l => { if (l.punct) l.pool = l.pool.flatMap(w => [w, w, w + ',', w + '.']); });
 });
-const shimmer = Array.from({ length: 22 }, (_, i) => { const r = rng(90 + i); return { x: Math.floor(r() * W), y: WATER + 1 + Math.floor(r() * 13), l: 2 + Math.floor(r() * 5), p: r() * 6 }; });
-const lilies = [[34, 121], [150, 124], [212, 119], [286, 123]];
+
+/* ================= achtergronden ================= */
+const [bgC, bg] = mk(W, H);
+function skyBands(cols, until = 96, span = 80) {
+  for (let y = 0; y < until; y++) {
+    const f = Math.min(cols.length - 1.001, y / span * (cols.length - 1)), b = Math.floor(f), fr = f - b;
+    for (let x = 0; x < W; x++) px(bg, x, y, fr > bay(x, y) ? cols[b + 1] : cols[b]);
+  }
+}
+function disk(cx, cy, r, c1, c2, halo) {
+  for (let dy = -r - 4; dy <= r + 4; dy++) for (let dx = -r - 4; dx <= r + 4; dx++) {
+    const d = Math.hypot(dx, dy), x = cx + dx, y = cy + dy;
+    if (d <= r) px(bg, x, y, d < r * .65 ? c1 : c2);
+    else if (halo && d <= r + 3.5 && bay(x, y) > .55) px(bg, x, y, halo);
+  }
+}
+function ridge(fn, c, top, shade, until = 96) {
+  for (let x = 0; x < W; x++) { const h = Math.round(fn(x)); for (let y = h; y < until; y++) px(bg, x, y, y === h ? top : (shade && y > h + 6 && bay(x, y) > .6 ? shade : c)); }
+}
+function band(y0, y1, fn) { for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) { const c = fn(x, y); if (c) px(bg, x, y, c); } }
+function palm(x0, base, h, lean) {
+  let tx = x0, ty = base;
+  for (let i = 0; i < h; i++) { tx = x0 + Math.round(lean * Math.pow(i / h, 2)); ty = base - i; px(bg, tx, ty, i % 3 === 0 ? '#5E3F25' : '#7A5532'); px(bg, tx + 1, ty, '#5E3F25'); }
+  [-2.7, -2.2, -1.6, -1.0, -.45, .1, 3.25].forEach(a => { for (let t = 1; t < 11; t++) { const fx = tx + Math.cos(a) * t, fy = ty + Math.sin(a) * t + t * t * .07; px(bg, fx, fy, t % 2 ? '#3E8A3A' : '#5DB04A'); if (t > 3 && t % 2 === 0) px(bg, fx, fy + 1, '#2F6E2C'); } });
+}
+function cypress(x, base, h) { for (let y = 0; y < h; y++) { const w = Math.round(Math.sin(Math.PI * Math.min(1, (y + 2) / h)) * 2.2); for (let dx = -w; dx <= w; dx++) px(bg, x + dx, base - y, dx > 0 ? '#244A26' : '#2E5A2E'); } }
+function stonePine(x, base) { for (let y = 0; y < 9; y++) px(bg, x, base - y, '#5E3F25'); for (let dx = -7; dx <= 7; dx++) { const hh = Math.round(3 - Math.abs(dx) / 3); for (let y = 0; y <= hh; y++) px(bg, x + dx, base - 9 - y, y === hh ? '#4E7E40' : '#3E6B34'); } }
+function pine(x, base, h, c1, c2) { for (let y = 0; y < h; y++) { const w = Math.floor((h - y) / 2.5); for (let dx = -w; dx <= w; dx++) px(bg, x + dx, base - y, dx < 0 ? c1 : c2); } }
+function linden(x, base) { for (let y = 0; y < 6; y++) px(bg, x, base - y, '#5E3F25'); for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) if (dx * dx + dy * dy <= 42) px(bg, x + dx, base - 12 + dy, dy < -2 && bay(x + dx, dy) > .4 ? '#6CB85A' : '#4F9A45'); }
+
+const PAINT = {
+  e1() {
+    skyBands(['#5BB2EA', '#79C3EF', '#9AD2F1', '#BDE0EE', '#F0E2B6']);
+    disk(46, 20, 7, '#FFF2B0', '#FFE27A', '#FFF4C8');
+    ridge(x => 64 + 5 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2) + 2 * Math.sin(x / 3.3), '#89A8C5', '#AFC8DC', '#7F9FBE');
+    for (let y = 34; y < 96; y++) { const hw = 6 + (y - 34) * .8; for (let x = Math.round(246 - hw); x <= Math.round(246 + hw); x++) { const rel = (x - 246) / hw; let c = '#5E4B44'; if (rel > .3 || (rel > .18 && bay(x, y) > .5)) c = '#4A3A34'; if (rel < -.7 && bay(x, y) > .55) c = '#715C53'; px(bg, x, y, c); } }
+    for (let x = 240; x <= 252; x++) px(bg, x, 34, '#FFB347');
+    for (let x = 241; x <= 251; x++) px(bg, x, 35, '#FF7A1F');
+    for (let y = 36; y < 58; y++) { const x = Math.round(246 + Math.sin(y / 3) * 1.4 - (y - 36) * .18); px(bg, x, y, '#FF7A1F'); px(bg, x + 1, y, y % 3 ? '#D9481A' : '#FFB347'); }
+    ridge(x => 82 + 4 * Math.sin(x / 23) + 3 * Math.sin(x / 9 + 1), '#5FA14A', '#80C05C', '#4F8E3E', 98);
+    palm(12, 99, 24, 3); palm(108, 98, 19, -2); palm(190, 99, 26, 3); palm(304, 99, 22, -3);
+    meadow('#79BC4C', '#8FCC5E', '#69AD42', ['#F2D16B', '#F4A6C8']);
+    band(107, WATER, (x, y) => y === 107 ? '#5E9E43' : (bay(x, y) > .7 ? '#8E6238' : '#A9794A'));
+    water('#3E83C2', '#2F6CA8');
+  },
+  e2() {
+    skyBands(['#5FA8E6', '#82BDEB', '#A9D1EC', '#D9E3D6', '#F6DDA8']);
+    disk(270, 20, 7, '#FFF6C8', '#FFE08A', '#FFF0C0');
+    ridge(x => 70 + 4 * Math.sin(x / 26 + 1) + 2 * Math.sin(x / 9), '#A3A9C8', '#BCC2DA', '#9198B8');
+    // Colosseum
+    const cx = 232, base = 82, hw = 26;
+    for (let y = base - 19; y < base; y++) for (let x = cx - hw; x <= cx + hw; x++) {
+      const rel = (x - cx) / hw, topY = base - 19 + Math.round(Math.abs(rel) * 3) + (x > cx + 10 ? Math.round((x - cx - 10) * .35) : 0);
+      if (y < topY) continue;
+      let c = rel > .45 ? '#B9A27A' : '#D8C29A';
+      const tier = (y - (base - 19)) % 6;
+      if (tier >= 2 && tier <= 4 && (x - cx + 100) % 5 >= 2 && (x - cx + 100) % 5 <= 3) c = '#7A6A50';
+      if (tier === 0) c = '#E8D6B0';
+      px(bg, x, y, c);
+    }
+    for (let i = 0; i < 14; i++) { const x = 170 + i * 10 + (i % 3) * 2, y = 80 + (i % 2) * 3; band(y, y + 3, (xx) => xx >= x && xx < x + 6 ? '#EEE4D0' : null); band(y - 1, y, (xx) => xx >= x && xx < x + 6 ? '#B8452E' : null); }
+    ridge(x => 84 + 3 * Math.sin(x / 19) + 2 * Math.sin(x / 7 + 3), '#93B460', '#ADC97A', '#7E9E4E', 98);
+    [20, 36, 112, 128, 196, 210, 298].forEach((x, i) => cypress(x, 96, 16 + (i % 3) * 3));
+    [70, 160, 276].forEach(x => stonePine(x, 96));
+    meadow('#A8C46A', '#BCD480', '#96B45A', ['#F2D16B', '#E8E0C8']);
+    band(107, WATER, (x, y) => y === 107 ? '#B8A684' : ((x + (y % 2) * 4) % 8 === 0 || y === 110 ? '#B8A684' : '#D2C2A0'));
+    water('#4E8FB8', '#3F7AA0');
+  },
+  e3() {
+    skyBands(['#6F9CC8', '#8FB2D2', '#AFC6DA', '#CBD5DC', '#E6E0D0']);
+    disk(60, 22, 6, '#FFF6DC', '#F2E6C0', '#F6EEDA');
+    ridge(x => 58 + 10 * Math.abs(Math.sin(x / 30)) + 3 * Math.sin(x / 8), '#7E93AE', '#E8EEF4', '#6E83A0');
+    // castle silhouette
+    const C = '#5E6F88', cx = 250;
+    band(50, 72, (x, y) => {
+      const r = x - cx;
+      if (r >= -20 && r <= 20 && y >= 60) return C;
+      if ((r >= -24 && r <= -16) || (r >= 16 && r <= 24)) { if (y >= 52) return (y === 52 && r % 2) ? null : C; }
+      if (r >= -4 && r <= 4 && y >= 50) return (y === 50 && r % 2) ? null : C;
+      if (y === 59 && r >= -20 && r <= 20 && r % 2) return C;
+      return null;
+    });
+    band(44, 50, (x, y) => (x === cx && y >= 44) ? '#3A4658' : (x > cx && x < cx + 5 && y >= 44 && y < 47 ? '#C8432E' : null));
+    ridge(x => 80 + 4 * Math.sin(x / 21 + 2) + 2 * Math.sin(x / 6), '#4E8040', '#5E9050', '#3E6B34', 98);
+    for (let x = 4; x < W; x += 9) pine(x + (x % 4), 84 + Math.round(3 * Math.sin(x / 21 + 2)), 10 + (x % 5), '#2F5A32', '#24482A');
+    meadow('#73AE4C', '#86BC58', '#64A040', ['#F4F0E0', '#F2D16B'], true);
+    band(107, WATER, (x, y) => y === 107 ? '#5E9E43' : (bay(x, y) > .7 ? '#7E5A38' : '#98704A'));
+    water('#3B78AE', '#2E6494');
+  },
+  e4() {
+    skyBands(['#4FA6E8', '#6FB8EE', '#93CBF0', '#B8DCF0', '#DCEAF0']);
+    // church tower
+    band(28, 94, (x, y) => { const r = x - 160; if (y < 40) { const hw = Math.floor((y - 28) / 3); return Math.abs(r) <= hw ? (r > 0 ? '#5E6A72' : '#76828A') : null; } if (Math.abs(r) <= 5) { if (y >= 48 && y <= 51 && Math.abs(r) <= 2) return '#F2C230'; return r > 2 ? '#8E8478' : '#A89C8E'; } return null; });
+    // canal houses
+    const r = rng(4); let x = -3;
+    const cols = [['#D6BEB2', '#C6ACA0'], ['#E2D8C6', '#D2C6B2'], ['#C2B2AC', '#B2A29C'], ['#C8CEC0', '#B8BEB0'], ['#E0C6B4', '#D0B4A2']];
+    while (x < W) {
+      const w = 12 + Math.floor(r() * 7), h = 16 + Math.floor(r() * 12), base = 96, top = base - h, [c1, c2] = cols[Math.floor(r() * cols.length)], kind = Math.floor(r() * 3);
+      for (let yy = top; yy < base; yy++) for (let xx = x; xx < x + w; xx++) px(bg, xx, yy, xx === x + w - 1 ? c2 : c1);
+      for (let s = 1; s <= 5; s++) {
+        const yy = top - s, inset = kind === 0 ? Math.floor((s + 1) / 2) * 2 : kind === 1 ? Math.round(w / 2 - Math.sqrt(Math.max(0, 25 - (5 - s) * (5 - s))) * w / 10) : s;
+        for (let xx = x + inset; xx < x + w - inset; xx++) px(bg, xx, yy, c1);
+      }
+      for (let wy = top + 3; wy < base - 4; wy += 6) for (let wx = x + 2; wx < x + w - 3; wx += 5) { band(wy, wy + 3, xx => xx >= wx && xx < wx + 3 ? '#EEF0EC' : null); px(bg, wx + 1, wy + 1, '#5A6A78'); }
+      x += w;
+    }
+    [30, 92, 150, 210, 270].forEach(x => linden(x, 97));
+    band(96, 107, (x, y) => y === 96 ? '#8E8A86' : ((x + (y % 2) * 2) % 4 === 0 ? '#A08E78' : '#B9A48C'));
+    band(107, WATER, (x, y) => y === 107 ? '#6E6A66' : ((y % 2 === 1) || ((x + Math.floor(y / 2) * 3) % 6 === 0) ? '#B8A890' : '#8E4A34'));
+    water('#3F7FAE', '#356E98');
+  },
+  e5() {
+    skyBands(['#0B0F2E', '#1C1748', '#3A1E62', '#7A2E7E', '#E0508A'], 96, 92);
+    const r = rng(11);
+    for (let i = 0; i < 90; i++) px(bg, Math.floor(r() * W), Math.floor(r() * 64), r() > .7 ? '#BFC8FF' : '#FFFFFF');
+    disk(62, 24, 9, '#F2A65A', '#C8763A');
+    for (let a = 0; a < Math.PI * 2; a += .02) { const x = 62 + Math.cos(a) * 16, y = 24 + Math.sin(a) * 3.5; if (Math.sin(a) > 0 || Math.hypot(x - 62, y - 24) > 9) px(bg, x, y, '#F6D8A8'); }
+    disk(250, 14, 3, '#D8D8F0', '#A8A8C8');
+    // towers
+    [[12, 40], [30, 26], [52, 50], [90, 34], [118, 22], [180, 46], [206, 30], [232, 56], [262, 36], [290, 44], [306, 28]].forEach(([x, h], i) => {
+      const w = 8 + (i % 3) * 3, top = 86 - h;
+      band(top, 86, (xx, yy) => xx >= x && xx < x + w ? (xx === x ? '#3A2E78' : ((xx - x) % 3 === 1 && (yy - top) % 4 === 2 && r() > .4 ? pick(['#2EF2E0', '#FF4FD8', '#F2C230']) : '#241E52')) : null);
+      px(bg, x + Math.floor(w / 2), top - 1, '#FF4FD8'); px(bg, x + Math.floor(w / 2), top - 2, '#FF4FD8');
+    });
+    // floating island
+    band(32, 44, (x, y) => { const rr = x - 150, hw = 14 - (y - 34) * 1.4; if (y < 34) return Math.abs(rr) < 6 && y > 30 ? '#7FE3F0' : null; return Math.abs(rr) <= hw ? (y === 34 ? '#3FD47A' : (rr > 2 ? '#2E2450' : '#4A3A6A')) : null; });
+    band(82, 96, (x, y) => { const lines = [84, 87, 91, 95]; if (lines.includes(y)) return '#FF4FD8'; for (let i = -12; i <= 12; i++) { const lx = 160 + i * 14 * (y - 78) / 18; if (Math.abs(x - lx) < .6) return '#2A8C9A'; } return '#1E1A4A'; });
+    band(96, 107, (x, y) => y === 96 ? '#2EF2E0' : (y === 97 ? '#1B8FA6' : ((x % 16 === 0) ? '#3A4060' : '#2A2F4A')));
+    band(107, WATER, (x, y) => y === 107 ? '#3A4058' : (x % 12 === 6 && y === 110 ? '#FF4FD8' : '#1E2236'));
+    water('#1B8FA6', '#126A80');
+  },
+};
+function meadow(base, top, dark, flowers, fields) {
+  const r = rng(3);
+  band(96, 107, (x, y) => y === 96 ? top : (fields && Math.floor((x + y * 2) / 10) % 2 && y > 99 ? dark : (bay(x, y) > .82 ? dark : base)));
+  for (let i = 0; i < 70; i++) { const x = Math.floor(r() * W), y = 97 + Math.floor(r() * 8); px(bg, x, y, dark); if (r() > .85) px(bg, x + 1, y - 1, flowers[i % flowers.length]); }
+}
+function water(c1, c2) { band(WATER, H, (x, y) => (y - WATER) / (H - WATER) > bay(x, y) ? c2 : c1); }
 
 /* ================= opslag ================= */
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.stars && s.done) return s; } catch (e) {}
-  return { stars: {}, done: {}, boss: false };
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.stars && s.done && s.boss) return s; } catch (e) {}
+  return { stars: {}, done: {}, boss: {}, era: 0, all: false };
 }
 function persist() { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch (e) {} }
 let save = load();
@@ -534,31 +822,45 @@ let save = load();
 /* ================= wereld ================= */
 const cv = $('#cv'), ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
+let ERA = ERAS[save.era] || ERAS[0];
 let G = null, view = 'menu', T = 0, shakeAmt = 0;
-let parts = [], puffs = [], bodies = [], falling = [], spears = [];
-const raptor = { x: 345, tx: 345, mode: 'off', face: -1, speed: 40, dist: 0 };
-const trex = { x: 345, tx: 345, mode: 'off', face: -1, speed: 60, dist: 0 };
-let villagers = [];
-let fireT = 0, smokeT = 0, lavaT = 2, cheerUntil = 0;
+let parts = [], puffs = [], bodies = [], falling = [], shots = [], beams = [];
+const foe = { x: 345, tx: 345, mode: 'off', speed: 40, dist: 0 };
+const boss = { x: 345, tx: 345, mode: 'off', speed: 60, dist: 0, beam: 0 };
+let villagers = [], clouds = [], birds = [], movers = [];
+let propT = 0, smokeT = 0, lavaT = 2, cheerUntil = 0, launchT = 0;
 
+function eraLessonDone(E) { return E.L.filter(l => !l.boss && save.done[l.id]).length + (save.boss[E.id] ? 1 : 0); }
+function setEra(i) {
+  ERA = ERAS[i]; save.era = i; persist();
+  bg.clearRect(0, 0, W, H); PAINT[ERA.id]();
+  clouds = ERA.id === 'e5' ? [] : [0, 1, 2, 3].map(k => {
+    const r = rng(40 + k + i * 7), w = 26 + Math.floor(r() * 22), h = 12;
+    const blobs = Array.from({ length: 5 }, () => [4 + r() * (w - 8), 4 + r() * 4, 3 + r() * 4]);
+    const inside = (x, y) => y < 10 && blobs.some(b => (x - b[0]) ** 2 + ((y - b[1]) * 1.4) ** 2 <= b[2] * b[2]);
+    const [c, g] = mk(w, h);
+    const [lit, sh] = ERA.id === 'e3' ? ['#F0F2F4', '#C8D0DA'] : ['#FFFFFF', '#D3E8F4'];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) px(g, x, y, inside(x, y + 2) ? lit : sh);
+    return { c, x: r() * W, y: 4 + r() * 22, v: 2 + r() * 3 };
+  });
+  birds = ['e2', 'e3', 'e4'].includes(ERA.id) ? Array.from({ length: 4 }, (_, k) => ({ x: rand(0, W), y: 12 + k * 6 + rand(0, 4), v: rand(8, 14) })) : [];
+  movers = [];
+  if (ERA.id === 'e4') movers = [{ kind: 'bike', s: CYCLIST, x: 20, v: 16, y: GROUND + 3 }, { kind: 'bike', s: flip(CYCLIST2), x: 260, v: -12, y: GROUND + 3 }, { kind: 'boat', s: BOAT, x: 100, v: 5, y: WATER + 7 }];
+  if (ERA.id === 'e5') movers = Array.from({ length: 4 }, (_, k) => ({ kind: 'car', x: rand(0, W), v: (k % 2 ? -1 : 1) * rand(30, 50), y: 30 + k * 9, col: ['#2EF2E0', '#FF4FD8', '#F2C230', '#FFFFFF'][k] }));
+  villagers = []; setupVillagers();
+  launchT = 0;
+}
 function setupVillagers() {
-  const n = 1 + ['l1', 'l2', 'l3'].filter(id => save.done[id]).length + (save.boss ? 1 : 0);
-  while (villagers.length < Math.min(5, n)) {
-    villagers.push({ x: rand(30, 200), tx: rand(20, 220), wait: rand(0, 2), dist: 0, face: 1, kind: villagers.length % VILS.length, hop: 0 });
-  }
+  const n = Math.min(5, 1 + eraLessonDone(ERA));
+  while (villagers.length < n) villagers.push({ x: rand(30, 200), tx: rand(20, 220), wait: rand(0, 2), dist: 0, face: 1, kind: villagers.length % ERA.vils.length, hop: 0 });
 }
 function shake(a) { if (!REDUCED) shakeAmt = Math.max(shakeAmt, a); }
-function dust(x, y, n, col = '#C9A46A') {
-  for (let i = 0; i < n; i++) parts.push({ x: x + rand(-2, 2), y, vx: rand(-25, 25), vy: rand(-30, -8), g: 80, life: 0, max: rand(.3, .6), col: Math.random() > .5 ? col : '#E8D2A0' });
-}
-function confetti(x, y) {
-  const cols = ['#F3C22F', '#C8432E', '#0F7E69', '#64A2DC', '#F6EBD1'];
-  for (let i = 0; i < 40; i++) parts.push({ x: x + rand(-10, 10), y, vx: rand(-50, 50), vy: rand(-110, -50), g: 140, life: 0, max: rand(1, 1.8), col: cols[i % cols.length] });
-}
+function dust(x, y, n, col = '#C9A46A') { for (let i = 0; i < n; i++) parts.push({ x: x + rand(-2, 2), y, vx: rand(-25, 25), vy: rand(-30, -8), g: 80, life: 0, max: rand(.3, .6), col: Math.random() > .5 ? col : '#E8D2A0' }); }
+function confetti(x, y) { const cols = ['#F3C22F', '#C8432E', '#0F7E69', '#64A2DC', '#F6EBD1']; for (let i = 0; i < 40; i++) parts.push({ x: x + rand(-10, 10), y, vx: rand(-50, 50), vy: rand(-110, -50), g: 140, life: 0, max: rand(1, 1.8), col: cols[i % cols.length] }); }
 
-function structVisible(id) {
-  if (G && view === 'play' && G.L.id === id) return 'active';
-  if (save.done[id]) return 'done';
+function structState(L) {
+  if (G && view === 'play' && G.L === L) return 'active';
+  if (save.done[L.id]) return 'done';
   return null;
 }
 function nextIndex() {
@@ -571,38 +873,43 @@ function dashRect(x, y, w, h, hi) {
   for (let i = 0; i < w; i++) if (((x + i) >> 1) % 2 === 0) { ctx.fillRect(x + i, y, 1, 1); ctx.fillRect(x + i, y + h - 1, 1, 1); }
   for (let j = 0; j < h; j++) if (((y + j) >> 1) % 2 === 0) { ctx.fillRect(x, y + j, 1, 1); ctx.fillRect(x + w - 1, y + j, 1, 1); }
 }
-function firstOpenLesson() {
-  return ['l1', 'l2', 'l3'].find((id, i) => !save.done[id] && unlocked(i));
-}
 
 /* ================= update ================= */
 function update(dt) {
   clouds.forEach(c => { c.x += c.v * dt; if (c.x > W + 10) c.x = -c.c.width - 10; });
+  birds.forEach(b => { b.x += b.v * dt; if (b.x > W + 6) { b.x = -6; b.y = rand(8, 40); } });
+  movers.forEach(m => { m.x += m.v * dt; if (m.v > 0 && m.x > W + 30) m.x = -30; if (m.v < 0 && m.x < -30) m.x = W + 30; });
 
-  smokeT -= dt;
-  if (smokeT <= 0) { smokeT = .35; puffs.push({ x: 246 + rand(-2, 2), y: 32, r: 1.2, vx: rand(3, 7), vy: rand(-7, -4), life: 0, max: 5 }); }
+  if (ERA.id === 'e1') {
+    smokeT -= dt;
+    if (smokeT <= 0) { smokeT = .35; puffs.push({ x: 246 + rand(-2, 2), y: 32, r: 1.2, vx: rand(3, 7), vy: rand(-7, -4), life: 0, max: 5 }); }
+    lavaT -= dt;
+    if (lavaT <= 0) { lavaT = rand(2.5, 5); for (let i = 0; i < 7; i++) parts.push({ x: 246 + rand(-2, 2), y: 33, vx: rand(-14, 14), vy: rand(-50, -28), g: 60, life: 0, max: rand(1, 1.6), col: Math.random() > .4 ? '#FF7A1F' : '#FFC24A', back: true }); }
+  }
+  if (ERA.id === 'e3' && save.done['e3-l3']) {
+    smokeT -= dt;
+    if (smokeT <= 0) { smokeT = .5; puffs.push({ x: 132, y: GROUND - 30, r: 1, vx: rand(2, 5), vy: rand(-6, -4), life: 0, max: 3 }); }
+  }
   puffs.forEach(p => { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * .9; });
   puffs = puffs.filter(p => p.life < p.max);
 
-  lavaT -= dt;
-  if (lavaT <= 0) {
-    lavaT = rand(2.5, 5);
-    for (let i = 0; i < 7; i++) parts.push({ x: 246 + rand(-2, 2), y: 33, vx: rand(-14, 14), vy: rand(-50, -28), g: 60, life: 0, max: rand(1, 1.6), col: Math.random() > .4 ? '#FF7A1F' : '#FFC24A', lava: true });
+  propT -= dt;
+  while (propT <= 0) {
+    propT += .035;
+    if (ERA.prop === 'fire' || ERA.prop === 'forge') parts.push({ x: 64 + rand(-2.5, 2.5), y: GROUND - 3, vx: rand(-3, 3), vy: rand(-26, -14), g: -8, life: 0, max: rand(.3, .6), fire: true });
+    else if (ERA.prop === 'fountain' && Math.random() > .4) parts.push({ x: 64 + rand(-.5, .5), y: GROUND - 8, vx: rand(-12, 12), vy: rand(-34, -24), g: 120, life: 0, max: .7, col: Math.random() > .5 ? '#9FD8F5' : '#5BB2EA', water: true });
+    else if (ERA.prop === 'holo' && Math.random() > .6) parts.push({ x: 64 + rand(-3, 3), y: GROUND - 3, vx: 0, vy: rand(-14, -8), g: 0, life: 0, max: rand(.6, 1), col: Math.random() > .5 ? '#2EF2E0' : '#9FFFF6' });
   }
-
-  fireT -= dt;
-  while (fireT <= 0) {
-    fireT += .035;
-    parts.push({ x: 64 + rand(-2.5, 2.5), y: GROUND - 3, vx: rand(-3, 3), vy: rand(-26, -14), g: -8, life: 0, max: rand(.3, .6), fire: true });
+  if (launchT && T > launchT) {
+    for (let i = 0; i < 3; i++) parts.push({ x: 126 + 16 + rand(-3, 3), y: GROUND - 3 - launchY(), vx: rand(-6, 6), vy: rand(20, 50), g: 0, life: 0, max: rand(.2, .5), fire: true });
   }
 
   parts.forEach(p => {
     p.life += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    if (p.g > 0 && !p.lava && p.y >= GROUND) { p.y = GROUND; p.vy *= -.3; p.vx *= .6; }
+    if (p.g > 0 && !p.back && p.y >= GROUND && !p.water) { p.y = GROUND; p.vy *= -.3; p.vx *= .6; }
   });
-  parts = parts.filter(p => p.life < p.max && p.y < H);
+  parts = parts.filter(p => p.life < p.max && p.y < H && !(p.water && p.y > GROUND - 2));
 
-  // falling blocks
   falling.forEach(f => {
     f.vy += 420 * dt; f.y += f.vy * dt;
     if (f.y >= f.ty) {
@@ -610,54 +917,41 @@ function update(dt) {
       if (G && G.S === f.S) { G.placed[f.i] = true; G.inAir.delete(f.i); }
       const b = f.S.blocks[f.i];
       dust(f.x + 1, f.ty + b.h, 3); dust(f.x + b.w - 1, f.ty + b.h, 3);
-      shake(.8);
-      renderProgress();
+      shake(.8); renderProgress();
     }
   });
   falling = falling.filter(f => !f.done);
 
-  // debris bodies
   bodies.forEach(b => {
-    b.life += dt; b.vy += 320 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.y + b.h >= GROUND) {
+    b.life += dt; b.vy += (b.g ?? 320) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y + b.h >= GROUND && (b.g ?? 320) > 0) {
       b.y = GROUND - b.h;
-      if (b.vy > 25) { b.vy = -b.vy * .35; b.vx *= .6; dust(b.x + b.w / 2, GROUND, 2); }
-      else { b.vy = 0; b.vx *= .85; }
+      if (b.vy > 25) { b.vy = -b.vy * .35; b.vx *= .6; dust(b.x + b.w / 2, GROUND, 2); } else { b.vy = 0; b.vx *= .85; }
     }
   });
-  bodies = bodies.filter(b => b.life < 3.2);
+  bodies = bodies.filter(b => b.life < 3.2 && b.y > -40);
 
-  // spears
-  spears.forEach(s => {
-    s.t += dt; s.vy += 175 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-    if (s.t >= s.dur) {
-      s.done = true;
-      for (let i = 0; i < 6; i++) parts.push({ x: s.x, y: s.y, vx: rand(-40, 40), vy: rand(-50, -10), g: 120, life: 0, max: .4, col: i % 2 ? '#FFFFFF' : '#C8432E' });
-    }
+  shots.forEach(s => {
+    s.t += dt; s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+    if (s.t >= s.dur) { s.done = true; for (let i = 0; i < 6; i++) parts.push({ x: s.x, y: s.y, vx: rand(-40, 40), vy: rand(-50, -10), g: 120, life: 0, max: .4, col: i % 2 ? '#FFFFFF' : '#C8432E' }); }
   });
-  spears = spears.filter(s => !s.done);
+  shots = shots.filter(s => !s.done);
+  beams.forEach(b => b.life += dt);
+  beams = beams.filter(b => b.life < .2);
 
-  // raptor
-  if (raptor.mode !== 'off') {
-    const d = raptor.tx - raptor.x, step = Math.sign(d) * Math.min(Math.abs(d), raptor.speed * dt);
-    raptor.x += step; raptor.dist += Math.abs(step);
-    if (Math.abs(raptor.tx - raptor.x) < .5) {
-      if (raptor.mode === 'charge') raptorHit();
-      else if (raptor.mode === 'flee') raptor.mode = 'off';
-    }
+  if (foe.mode !== 'off') {
+    const d = foe.tx - foe.x, step = Math.sign(d) * Math.min(Math.abs(d), foe.speed * dt);
+    foe.x += step; foe.dist += Math.abs(step);
+    if (Math.abs(foe.tx - foe.x) < .5) { if (foe.mode === 'charge') foeHit(); else if (foe.mode === 'flee') foe.mode = 'off'; }
   }
-  // trex
-  if (trex.mode !== 'off') {
-    if (trex.mode === 'approach' && G) trex.tx = 168 + G.p * 1.25;
-    const d = trex.tx - trex.x, step = Math.sign(d) * Math.min(Math.abs(d), trex.speed * dt);
-    trex.x += step; trex.dist += Math.abs(step);
-    if (Math.abs(d) < .5) {
-      if (trex.mode === 'charge') trexHit();
-      else if (trex.mode === 'flee') trex.mode = 'off';
-    }
+  if (boss.mode !== 'off') {
+    if (boss.mode === 'approach' && G) boss.tx = 168 + G.p * 1.25;
+    const d = boss.tx - boss.x, step = Math.sign(d) * Math.min(Math.abs(d), boss.speed * dt);
+    boss.x += step; boss.dist += Math.abs(step);
+    if (Math.abs(d) < .5) { if (boss.mode === 'charge') bossHit(); else if (boss.mode === 'flee') boss.mode = 'off'; }
+    if (ERA.boss.kind === 'storm' && Math.random() < .5) parts.push({ x: boss.x + rand(-10, 10), y: GROUND - rand(0, 40), vx: rand(-30, 30), vy: rand(-30, 0), g: 40, life: 0, max: .6, col: pick(['#8A8F96', '#6A4224', '#4F9A45']), back: true });
   }
 
-  // villagers
   villagers.forEach(v => {
     if (T < cheerUntil) { v.hop = Math.abs(Math.sin(T * 9 + v.x)) * 3; return; }
     v.hop = 0;
@@ -667,197 +961,230 @@ function update(dt) {
     if (Math.abs(d) < .5) { v.wait = rand(1, 4); v.tx = rand(16, 226); }
   });
 
-  // game timers
-  if (G && !G.over && !G.L.boss && G.S) {
-    if (G.placed.every(Boolean) && !falling.length) {
-      if (!G.doneAt) { G.doneAt = T + .5; }
-      else if (T >= G.doneAt) finish(true);
-    }
+  if (G && !G.over && !G.L.boss && G.S && G.placed.every(Boolean) && !falling.length) {
+    if (!G.doneAt) G.doneAt = T + .5; else if (T >= G.doneAt) finish(true);
   }
   if (G && G.L.boss && !G.over && G.start) {
-    G.p -= dt * (100 / 90);
+    G.p -= dt * (100 / (4.5 * G.L.count));
     if (G.p <= 0) { G.p = 0; finish(false); }
     renderProgress();
   }
   if (G && G.resultAt && T >= G.resultAt) { G.resultAt = 0; showResult(); }
-
   shakeAmt = Math.max(0, shakeAmt - dt * 8);
 }
+function launchY() { return launchT && T > launchT ? Math.pow(T - launchT, 2) * 28 : 0; }
 
 /* ================= draw ================= */
+function drawStruct(S, done, placed, L) {
+  const complete = done || placed.every(Boolean);
+  const ly = launchY();
+  S.blocks.forEach((b, i) => {
+    if (!(done || placed[i])) return;
+    if (complete && b.rot && S.rotor) return;
+    if (G && G.knocked.has(L.id + ':' + i)) return;
+    const dy = b.rk && ly ? Math.round(ly) : 0;
+    ctx.drawImage(b.c, S.bx + b.x, GROUND - b.y - b.h - dy);
+  });
+  if (complete && S.rotor) {
+    const cx = S.bx + S.rotor.cx, cy = GROUND - S.rotor.cy;
+    for (let k = 0; k < 4; k++) {
+      const a = T * 1.3 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+      for (let t = 1; t <= S.rotor.r; t++) {
+        ctx.fillStyle = '#5E3F25'; ctx.fillRect(Math.round(cx + ca * t), Math.round(cy + sa * t), 1, 1);
+        if (t >= 4) for (let s = 1; s <= 3; s++) { ctx.fillStyle = (t + s) % 2 ? '#E8DFC8' : '#8A5A33'; ctx.fillRect(Math.round(cx + ca * t - sa * s), Math.round(cy + sa * t + ca * s), 1, 1); }
+      }
+    }
+    ctx.fillStyle = '#3A2414'; ctx.fillRect(cx - 1, cy - 1, 2, 2);
+  }
+}
+function drawProp() {
+  const x = 64;
+  if (ERA.prop === 'fire' || ERA.prop === 'forge') {
+    ctx.fillStyle = '#7D7870'; [59, 61, 67, 69].forEach(xx => ctx.fillRect(xx, GROUND - 1, 2, 1));
+    ctx.fillStyle = '#6A4224'; ctx.fillRect(60, GROUND - 2, 9, 1);
+    ctx.fillStyle = '#8A5A33'; ctx.fillRect(61, GROUND - 3, 7, 1);
+    if (ERA.prop === 'forge') { ctx.fillStyle = '#4A4A52'; ctx.fillRect(56, GROUND - 4, 3, 4); ctx.fillRect(55, GROUND - 5, 5, 1); }
+  } else if (ERA.prop === 'fountain') {
+    ctx.fillStyle = '#C9B48A'; ctx.fillRect(58, GROUND - 3, 13, 3); ctx.fillStyle = '#E8DCC0'; ctx.fillRect(58, GROUND - 3, 13, 1);
+    ctx.fillStyle = '#5BB2EA'; ctx.fillRect(59, GROUND - 2, 11, 1);
+    ctx.fillStyle = '#E8DCC0'; ctx.fillRect(63, GROUND - 8, 3, 5);
+  } else if (ERA.prop === 'lamp') {
+    ctx.fillStyle = '#1F3A30'; ctx.fillRect(64, GROUND - 15, 1, 15); ctx.fillRect(62, GROUND - 1, 5, 1); ctx.fillRect(62, GROUND - 17, 5, 2);
+    ctx.fillStyle = Math.sin(T * 2) > -.95 ? '#FFE680' : '#C8B060'; ctx.fillRect(63, GROUND - 15, 3, 2);
+    ctx.fillStyle = '#6A4224'; ctx.fillRect(68, GROUND - 4, 9, 1); ctx.fillRect(68, GROUND - 3, 1, 3); ctx.fillRect(76, GROUND - 3, 1, 3);
+  } else if (ERA.prop === 'holo') {
+    ctx.fillStyle = '#5A6274'; ctx.fillRect(60, GROUND - 2, 9, 2); ctx.fillStyle = '#2EF2E0'; ctx.fillRect(61, GROUND - 2, 7, 1);
+    const s = Math.round(2 + Math.sin(T * 3)), cy = GROUND - 12;
+    ctx.fillStyle = Math.random() > .1 ? 'rgba(46,242,224,.8)' : 'rgba(46,242,224,.3)';
+    ctx.fillRect(x - s, cy - s, s * 2 + 1, 1); ctx.fillRect(x - s, cy + s, s * 2 + 1, 1); ctx.fillRect(x - s, cy - s, 1, s * 2 + 1); ctx.fillRect(x + s, cy - s, 1, s * 2 + 1);
+  }
+}
+function drawBoss() {
+  const k = ERA.boss.kind, flee = boss.mode === 'flee';
+  if (k === 'storm') {
+    const cx = boss.x, top = GROUND - 56;
+    for (let y = top; y < GROUND; y++) {
+      const kk = (GROUND - y) / 56, w = 3 + kk * 18;
+      for (let s = 0; s < 3; s++) { const x = cx + Math.sin(T * 9 + y * .35 + s * 2.1) * w * .5; ctx.fillStyle = ['#8A8F96', '#B8BEC6', '#6E747C'][s]; ctx.fillRect(Math.round(x), y, 2, 1); }
+    }
+    return;
+  }
+  let s, y;
+  if (k === 'trex') { const fr = Math.floor(boss.dist / 5) % 2; s = flee ? SPR.trexR[fr] : SPR.trex[fr]; y = GROUND - s.height; }
+  if (k === 'ele') { const fr = Math.floor(boss.dist / 5) % 2; s = flee ? SPR.eleR[fr] : SPR.ele[fr]; y = GROUND - s.height; }
+  if (k === 'dragon') { const fr = Math.floor(T * 4) % 2; s = flee ? SPR.dragonR[fr] : SPR.dragon[fr]; y = GROUND - 34 + Math.round(Math.sin(T * 3) * 3); }
+  if (k === 'ufo') {
+    const fr = Math.floor(T * 4) % 2; s = SPR.ufo[fr]; y = GROUND - 52 + Math.round(Math.sin(T * 2) * 2);
+    if (T < boss.beam || boss.mode === 'charge') { ctx.fillStyle = 'rgba(159,232,255,.35)'; for (let yy = y + 8; yy < GROUND; yy++) { const hw = 4 + (yy - y - 8) * .3; ctx.fillRect(Math.round(boss.x - hw), yy, Math.round(hw * 2), 1); } }
+  }
+  ctx.drawImage(s, Math.round(boss.x - s.width / 2), y);
+  boss.mouth = { x: boss.x - s.width / 2 + 1, y: y + 8 };
+}
 function draw() {
-  const ox = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt) : 0;
-  const oy = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt * .6) : 0;
+  const ox = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt) : 0, oy = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt * .6) : 0;
   ctx.setTransform(1, 0, 0, 1, ox, oy);
   ctx.drawImage(bgC, 0, 0);
+  if (ERA.id === 'e5') { ctx.fillStyle = '#FFFFFF'; for (let i = 0; i < 6; i++) { const t = Math.floor(T * 2 + i * 7); ctx.globalAlpha = .3 + .7 * Math.abs(Math.sin(T + i)); ctx.fillRect((t * 53 + i * 37) % W, (i * 11 + 5) % 60, 1, 1); } ctx.globalAlpha = 1; }
   clouds.forEach(c => ctx.drawImage(c.c, Math.round(c.x), Math.round(c.y)));
-  puffs.forEach(p => {
-    ctx.globalAlpha = Math.max(0, .7 * (1 - p.life / p.max));
-    ctx.fillStyle = '#8F8580';
-    const s = Math.round(p.r * 2);
-    ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r), s, s);
-  });
+  birds.forEach(b => { const f = Math.floor(T * 6 + b.x) % 2; ctx.fillStyle = ERA.id === 'e3' ? '#2A2A30' : '#3A3A40'; ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - f, 1, 1); ctx.fillRect(Math.round(b.x) + 1, Math.round(b.y) - f, 1, 1); });
+  movers.forEach(m => { if (m.kind === 'car') { ctx.fillStyle = m.col; ctx.fillRect(Math.round(m.x), m.y, 3, 1); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(Math.round(m.x) - Math.sign(m.v) * 3, m.y, 3, 1); } });
+  puffs.forEach(p => { ctx.globalAlpha = Math.max(0, .7 * (1 - p.life / p.max)); ctx.fillStyle = '#8F8580'; const s = Math.round(p.r * 2); ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r), s, s); });
   ctx.globalAlpha = 1;
-  parts.forEach(p => { if (p.lava) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } });
+  parts.forEach(p => { if (p.back) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } });
 
-  // structures
-  const hint = view === 'menu' ? firstOpenLesson() : null;
-  for (const id of ['l1', 'l2', 'l3']) {
-    const S = STRUCTS[id], st = structVisible(id);
+  const hint = view === 'menu' ? ERA.L.find((l, i) => !l.boss && !save.done[l.id] && lessonUnlocked(ERA, i)) : null;
+  ERA.L.forEach(L => {
+    if (L.boss) return;
+    const st = structState(L), S = L.S;
     if (st === 'active') {
-      S.blocks.forEach((b, i) => { if (G.placed[i]) ctx.drawImage(b.c, S.bx + b.x, GROUND - b.y - b.h); });
+      drawStruct(S, false, G.placed, L);
       const nx = nextIndex();
       S.blocks.forEach((b, i) => { if (!G.placed[i] && !G.inAir.has(i)) dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, i === nx); });
-    } else if (st === 'done') {
-      S.blocks.forEach((b, i) => { if (!(G && G.knocked && G.knocked.has(id + i))) ctx.drawImage(b.c, S.bx + b.x, GROUND - b.y - b.h); });
-    } else if (id === hint) {
-      ctx.globalAlpha = .5 + .3 * Math.sin(T * 3);
-      S.blocks.forEach(b => dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, false));
-      ctx.globalAlpha = 1;
-    }
-  }
-  if (save.boss && !(G && G.knocked && G.knocked.has('statue'))) ctx.drawImage(STATUE, 200, GROUND - STATUE.height);
+    } else if (st === 'done') drawStruct(S, true, null, L);
+    else if (L === hint) { ctx.globalAlpha = .5 + .3 * Math.sin(T * 3); S.blocks.forEach(b => dashRect(S.bx + b.x, GROUND - b.y - b.h, b.w, b.h, false)); ctx.globalAlpha = 1; }
+  });
+  if (save.boss[ERA.id] && !(G && G.knocked.has('trophy'))) { const t = SPR.trophy[ERA.id]; ctx.drawImage(t.c, 214 - t.c.width * t.s / 2, GROUND - t.c.height * t.s, t.c.width * t.s, t.c.height * t.s); }
 
-  // campfire
-  ctx.fillStyle = '#7D7870'; [[59, 0], [61, 1], [67, 1], [69, 0]].forEach(([x]) => ctx.fillRect(x, GROUND - 1, 2, 1));
-  ctx.fillStyle = '#6A4224'; ctx.fillRect(60, GROUND - 2, 9, 1);
-  ctx.fillStyle = '#8A5A33'; ctx.fillRect(61, GROUND - 3, 7, 1);
+  drawProp();
   parts.forEach(p => {
     if (!p.fire) return;
     const k = p.life / p.max;
     ctx.fillStyle = k < .3 ? '#FFF1A8' : k < .55 ? '#FFC24A' : k < .8 ? '#FF7A1F' : '#B8341C';
     ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
   });
+  villagers.forEach(v => { const set = ERA.vils[v.kind % ERA.vils.length], fr = Math.floor(v.dist / 3) % 2; ctx.drawImage(v.face < 0 ? set.R[fr] : set.L[fr], Math.round(v.x - 2), Math.round(GROUND - 8 - v.hop)); });
+  movers.forEach(m => { if (m.kind === 'bike') ctx.drawImage(m.s, Math.round(m.x), m.y - m.s.height); });
 
-  // villagers
-  villagers.forEach(v => {
-    const set = VILS[v.kind], fr = Math.floor(v.dist / 3) % 2;
-    const s = v.face < 0 ? set.R[fr] : set.L[fr];
-    ctx.drawImage(s, Math.round(v.x - 2), Math.round(GROUND - 8 - v.hop));
-  });
-
-  // dinos
-  if (raptor.mode !== 'off') {
-    const fr = Math.floor(raptor.dist / 4) % 2;
-    const s = raptor.mode === 'flee' ? RAPTOR_R[fr] : RAPTOR[fr];
-    const bob = raptor.mode === 'stalk' && Math.abs(raptor.tx - raptor.x) < 1 ? Math.round(Math.sin(T * 6)) : 0;
-    ctx.drawImage(s, Math.round(raptor.x - 8), GROUND - s.height + bob);
+  if (foe.mode !== 'off') {
+    const fr = Math.floor(foe.dist / 4) % 2, set = foe.mode === 'flee' ? SPR.foeR : SPR.foe, s = set[fr];
+    const hov = ERA.foe.hover ? -10 + Math.round(Math.sin(T * 5) * 2) : 0;
+    const bob = foe.mode === 'stalk' && Math.abs(foe.tx - foe.x) < 1 && !ERA.foe.hover ? Math.round(Math.sin(T * 6)) : 0;
+    ctx.drawImage(ERA.foe.hover ? set[Math.floor(T * 10) % 2] : s, Math.round(foe.x - s.width / 2), GROUND - s.height + bob + hov);
   }
-  if (trex.mode !== 'off') {
-    const fr = Math.floor(trex.dist / 5) % 2;
-    const s = trex.mode === 'flee' ? TREX_R[fr] : TREX[fr];
-    ctx.drawImage(s, Math.round(trex.x - 15), GROUND - s.height);
-  }
+  if (boss.mode !== 'off') drawBoss();
 
-  // blocks in flight and debris
-  falling.forEach(f => {
-    const b = f.S.blocks[f.i];
-    ctx.drawImage(b.c, f.x, Math.round(f.y));
-    ctx.fillStyle = 'rgba(255,255,255,.5)';
-    ctx.fillRect(f.x + 1, Math.round(f.y) - 3, 1, 2); ctx.fillRect(f.x + b.w - 2, Math.round(f.y) - 4, 1, 3);
-  });
-  bodies.forEach(b => {
-    ctx.globalAlpha = b.life > 2.4 ? Math.max(0, 1 - (b.life - 2.4) / .8) : 1;
-    ctx.drawImage(b.c, Math.round(b.x), Math.round(b.y));
-  });
+  falling.forEach(f => { const b = f.S.blocks[f.i]; ctx.drawImage(b.c, f.x, Math.round(f.y)); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(f.x + 1, Math.round(f.y) - 3, 1, 2); ctx.fillRect(f.x + b.w - 2, Math.round(f.y) - 4, 1, 3); });
+  bodies.forEach(b => { ctx.globalAlpha = b.life > 2.4 ? Math.max(0, 1 - (b.life - 2.4) / .8) : 1; ctx.drawImage(b.c, Math.round(b.x), Math.round(b.y)); });
   ctx.globalAlpha = 1;
-  spears.forEach(s => {
+  shots.forEach(s => {
     const a = Math.atan2(s.vy, s.vx);
-    ctx.fillStyle = '#6A4224';
-    for (let i = 0; i < 5; i++) ctx.fillRect(Math.round(s.x - Math.cos(a) * i), Math.round(s.y - Math.sin(a) * i), 1, 1);
+    if (s.kind === 'bag') { ctx.fillStyle = '#B98B56'; ctx.fillRect(Math.round(s.x) - 1, Math.round(s.y) - 1, 3, 2); return; }
+    const len = s.kind === 'arrow' ? 4 : 5;
+    ctx.fillStyle = s.kind === 'arrow' ? '#8A5A33' : '#6A4224';
+    for (let i = 0; i < len; i++) ctx.fillRect(Math.round(s.x - Math.cos(a) * i), Math.round(s.y - Math.sin(a) * i), 1, 1);
+    ctx.fillStyle = s.kind === 'arrow' ? '#FFFFFF' : '#C4BFB5';
+    ctx.fillRect(Math.round(s.x - Math.cos(a) * (len - 1)), Math.round(s.y - Math.sin(a) * (len - 1)) - 1, 1, 1);
     ctx.fillStyle = '#C4BFB5'; ctx.fillRect(Math.round(s.x + Math.cos(a)), Math.round(s.y + Math.sin(a)), 1, 1);
   });
-  parts.forEach(p => { if (!p.fire && !p.lava) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } });
+  beams.forEach(b => { ctx.strokeStyle = b.life < .1 ? '#FFFFFF' : '#2EF2E0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x0 + .5, b.y0 + .5); ctx.lineTo(b.x1 + .5, b.y1 + .5); ctx.stroke(); });
+  parts.forEach(p => { if (!p.fire && !p.back) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } });
 
-  // reflection in the river
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = .3;
-  for (let r = 0; r < H - WATER; r++) {
-    const src = GROUND - 1 - r * 2;
-    const off = Math.round(Math.sin(T * 2.2 + r * .9));
-    ctx.drawImage(cv, 0, src, W, 1, off, WATER + r, W, 1);
-  }
+  for (let r = 0; r < H - WATER; r++) ctx.drawImage(cv, 0, GROUND - 1 - r * 2, W, 1, Math.round(Math.sin(T * 2.2 + r * .9)), WATER + r, W, 1);
   ctx.globalAlpha = 1;
-  shimmer.forEach(s => { if (Math.sin(T * 2.5 + s.p) > .2) { ctx.fillStyle = '#B5DEF6'; ctx.fillRect(s.x, s.y, s.l, 1); } });
-  lilies.forEach(([x, y], i) => {
+  for (let i = 0; i < 22; i++) { const x = (i * 97) % W, y = WATER + 1 + (i * 7) % 13; if (Math.sin(T * 2.5 + i) > .2) { ctx.fillStyle = ERA.id === 'e5' ? '#9FFFF6' : '#B5DEF6'; ctx.fillRect(x, y, 2 + i % 4, 1); } }
+  movers.forEach(m => { if (m.kind === 'boat') ctx.drawImage(m.s, Math.round(m.x), m.y - m.s.height); });
+  if (ERA.id !== 'e5') [[34, 121], [150, 124], [212, 119], [286, 123]].forEach(([x, y], i) => {
+    if (ERA.id === 'e4') { ctx.fillStyle = '#F6F6F0'; ctx.fillRect(x, y - 1, 3, 2); ctx.fillRect(x + 2, y - 2, 1, 1); ctx.fillStyle = '#F2A81E'; ctx.fillRect(x + 3, y - 2, 1, 1); return; }
     ctx.fillStyle = '#4E9A3E'; ctx.fillRect(x, y, 5, 1); ctx.fillRect(x + 1, y - 1, 3, 1);
     if (i % 2 === 0) { ctx.fillStyle = '#F4A6C8'; ctx.fillRect(x + 2, y - 2, 1, 1); }
   });
 }
 
-let last = performance.now();
-function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
-  update(dt); draw();
-  requestAnimationFrame(loop);
+const SPR = {};
+function prepSprites() {
+  SPR.foe = ERA.foe.frames; SPR.foeR = SPR.foe.map(flip);
+  SPR.trex = TREX_LEGS.map(l => sprite([...TREX_TOP, ...l], TREX_PAL)); SPR.trexR = SPR.trex.map(flip);
+  SPR.ele = ELE_LEGS.map(l => sprite([...ELE_TOP, ...l], ELE_PAL)); SPR.eleR = SPR.ele.map(flip);
+  SPR.dragon = [sprite(DRAGON_A, DRAGON_PAL), sprite(DRAGON_B, DRAGON_PAL)]; SPR.dragonR = SPR.dragon.map(flip);
+  SPR.ufo = [sprite(UFO_A, UFO_PAL), sprite(UFO_B, UFO_PAL)];
+  SPR.trophy = {
+    e1: { c: sprite([...TREX_TOP, ...TREX_LEGS[0]], STONE_PAL), s: 1 },
+    e2: { c: sprite([...ELE_TOP, ...ELE_LEGS[0]], STONE_PAL), s: 1 },
+    e3: { c: sprite(DRAGON_B, { r: '#A29D94', k: '#4E4A45', t: '#C4BFB5', w: '#7A756D', y: '#C4BFB5', d: '#6E6A62' }), s: 1 },
+    e4: { c: CUP, s: 2 }, e5: { c: CUP, s: 2 },
+  };
 }
 
-function fit() {
-  const w = $('#stage').clientWidth;
-  const s = Math.floor(w / W);
-  if (s >= 2) { cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
-  else { cv.style.width = '100%'; cv.style.height = 'auto'; }
-}
+let last = performance.now();
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; update(dt); draw(); requestAnimationFrame(loop); }
+function fit() { const w = $('#stage').clientWidth, s = Math.floor(w / W); if (s >= 2) { cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; } else { cv.style.width = '100%'; cv.style.height = 'auto'; } }
 addEventListener('resize', fit);
 
-/* ================= game logic ================= */
+/* ================= spel ================= */
 function toast(text, kind = '') {
-  const t = document.createElement('div');
-  t.className = 'toast ' + kind; t.textContent = text;
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = text;
   const box = $('#toasts'); box.appendChild(t);
   if (box.children.length > 3) box.children[0].remove();
   setTimeout(() => t.remove(), 2400);
 }
-function unlocked(idx) { return idx === 0 || (save.stars[LESSONS[idx - 1].id] || 0) > 0; }
+function eraUnlocked(i) { return save.all || i === 0 || !!save.boss[ERAS[i - 1].id]; }
+function lessonUnlocked(E, i) { if (!eraUnlocked(E.idx)) return false; if (save.all || i === 0) return true; return (save.stars[E.L[i - 1].id] || 0) > 0; }
 
 function ensureItems() {
   while (G.items.length < G.i + 14) {
-    let w; do { w = G.L.pool[Math.floor(Math.random() * G.L.pool.length)]; } while (w === G.lastWord);
-    G.lastWord = w; G.items.push({ t: w, r: false });
+    const L = G.L;
+    if (L.sentences) {
+      let s; do { s = pick(L.sentences); } while (s === G.lastWord && L.sentences.length > 1);
+      G.lastWord = s; s.split(' ').forEach(w => G.items.push({ t: w, r: false }));
+    } else {
+      let w; do { w = pick(L.pool); } while (w === G.lastWord);
+      G.lastWord = w; G.items.push({ t: w, r: false });
+    }
   }
 }
 function startLesson(id) {
-  const L = LESSONS.find(l => l.id === id);
-  const S = STRUCTS[id] || null;
+  const L = ERA.L.find(l => l.id === id);
+  const S = L.boss ? null : L.S;
   G = { L, S, items: [], lastWord: '', i: 0, c: 0, errAt: false, correct: 0, errors: 0, combo: 0, best: 0, start: null, end: null,
-        threat: 0, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(),
-        placed: S ? S.blocks.map(() => false) : [], inAir: new Set() };
+        threat: 0, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(), placed: S ? S.blocks.map(() => false) : [], inAir: new Set() };
   ensureItems();
-  view = 'play';
-  falling = []; bodies = [];
-  raptor.mode = 'off'; raptor.x = 345;
-  trex.mode = 'off'; trex.x = 345;
-  if (L.boss) { trex.mode = 'approach'; trex.speed = 60; trex.x = 340; }
+  view = 'play'; falling = []; bodies = []; shots = []; beams = []; launchT = 0;
+  foe.mode = 'off'; foe.x = 345;
+  boss.mode = L.boss ? 'approach' : 'off'; boss.x = 345; boss.speed = 60;
   $('#menu').hidden = true; $('#play').hidden = false; $('#result').hidden = true;
   if (document.activeElement) document.activeElement.blur();
-  $('#barRight').innerHTML = `<span>${L.nr}</span><span class="sep"></span><span>${S ? S.verb : 'Verjaag de T-rex'}</span>`;
-  $('#projName').textContent = S ? S.name : 'Speren';
+  $('#barRight').innerHTML = `<span>${ERA.n} · ${L.nr}</span><span class="sep"></span><span>${S ? S.verb : L.name}</span>`;
+  $('#projName').textContent = S ? S.name : ERA.boss.projName;
   $('#threatRow').hidden = !!L.boss;
-  const n = S ? S.blocks.length : L.count;
   $('#seg').className = 'seg' + (L.boss ? ' boss' : '');
-  $('#seg').innerHTML = '<i></i>'.repeat(n);
-  buildKb();
-  renderAll(); renderProgress();
+  $('#seg').innerHTML = '<i></i>'.repeat(S ? S.blocks.length : L.count);
+  buildKb(); renderAll(); renderProgress();
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 function target() { return G.items[G.i].t + ' '; }
-function speed() {
-  if (!G || !G.start) return 0;
-  const mins = ((G.end || performance.now()) - G.start) / 60000;
-  return mins > 0 ? Math.round(G.correct / 5 / mins) : 0;
-}
+function speed() { if (!G || !G.start) return 0; const m = ((G.end || performance.now()) - G.start) / 60000; return m > 0 ? Math.round(G.correct / 5 / m) : 0; }
 function accuracy() { const t = G.correct + G.errors; return t ? Math.round(G.correct / t * 100) : 100; }
 
 document.addEventListener('keydown', e => {
-  if (!$('#result').hidden) {
-    if (e.key === 'Enter') { e.preventDefault(); const b = $('#rActions .btn'); if (b) b.click(); }
-    return;
-  }
+  if (!$('#result').hidden) { if (e.key === 'Enter') { e.preventDefault(); const b = $('#rActions .btn'); if (b) b.click(); } return; }
   if (!G || G.over || view !== 'play') return;
   if (e.key === 'Escape') { showMenu(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   e.preventDefault();
-  const key = e.key.toLowerCase(), tgt = target(), exp = tgt[G.c];
+  const tgt = target(), exp = tgt[G.c];
+  const key = G.L.cs ? e.key : e.key.toLowerCase();
   if (G.start === null) G.start = performance.now();
   if (key === exp) {
     G.c++; G.correct++; G.combo++;
@@ -865,7 +1192,7 @@ document.addEventListener('keydown', e => {
     if (G.combo % 30 === 0) toast(`Combo ${G.combo}! Lekker bezig`, 'gold');
     if (G.c >= tgt.length) completeItem();
   } else {
-    flashKey(key);
+    flashKey(e.key);
     if (!G.errAt) { G.errAt = true; G.errors++; G.combo = 0; onError(); }
   }
   if (G && !G.over) renderAll();
@@ -873,14 +1200,8 @@ document.addEventListener('keydown', e => {
 
 function completeItem() {
   const it = G.items[G.i];
-  if (it.r) {
-    G.threat = 0; raptor.mode = 'flee'; raptor.tx = 345; raptor.speed = 110;
-    toast('Raptor verjaagd!', 'ok');
-  } else {
-    G.words++;
-    if (G.L.boss) throwSpear();
-    else dropBlock();
-  }
+  if (it.r) { G.threat = 0; foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; toast(`${ERA.foe.name} is verjaagd!`, 'ok'); }
+  else { G.words++; if (G.L.boss) fire(); else dropBlock(); }
   G.i++; G.c = 0; G.errAt = false;
   ensureItems();
   if (G.L.boss && G.words >= G.L.count) finish(true);
@@ -891,63 +1212,63 @@ function dropBlock() {
   G.inAir.add(i);
   falling.push({ S, i, x: S.bx + b.x, y: -b.h - 2, vy: 0, ty: GROUND - b.y - b.h });
 }
-function throwSpear() {
+function bossTarget() {
+  const k = ERA.boss.kind, x = 168 + G.p * 1.25;
+  return { x: x - 4, y: k === 'dragon' ? GROUND - 28 : k === 'ufo' ? GROUND - 48 : k === 'storm' ? GROUND - 20 : GROUND - 12 };
+}
+function fire() {
   G.p = Math.min(100, G.p + 4.5);
-  const v = villagers[Math.floor(Math.random() * villagers.length)];
-  const x0 = v ? v.x : 120, y0 = GROUND - 7;
-  const tx = 168 + G.p * 1.25 - 6, dur = .7;
-  spears.push({ x: x0, y: y0, vx: (tx - x0) / dur, vy: -175 * dur / 2 - 4 / dur, t: 0, dur });
+  const v = pick(villagers), x0 = v ? v.x : 120, y0 = GROUND - 7, t = bossTarget(), kind = ERA.boss.proj;
   if (v) v.face = 1;
+  if (kind === 'laser') { beams.push({ x0, y0, x1: t.x, y1: t.y, life: 0 }); for (let i = 0; i < 6; i++) parts.push({ x: t.x, y: t.y, vx: rand(-40, 40), vy: rand(-40, 10), g: 60, life: 0, max: .35, col: i % 2 ? '#FFFFFF' : '#2EF2E0' }); return; }
+  const dur = kind === 'arrow' ? .45 : .7, g = kind === 'arrow' ? 60 : 175;
+  shots.push({ kind, x: x0, y: y0, vx: (t.x - x0) / dur, vy: (t.y - y0 - .5 * g * dur * dur) / dur, g, t: 0, dur });
 }
 function onError() {
   if (G.L.boss) {
-    G.p = Math.max(0, G.p - 5); shake(1.5); dust(trex.x, GROUND, 6);
+    G.p = Math.max(0, G.p - 5); shake(1.5);
+    const k = ERA.boss.kind;
+    if (k === 'dragon' && boss.mouth) for (let i = 0; i < 14; i++) parts.push({ x: boss.mouth.x, y: boss.mouth.y, vx: rand(-90, -50), vy: rand(-10, 15), g: -10, life: 0, max: rand(.3, .5), fire: true });
+    else if (k === 'ufo') boss.beam = T + .4;
+    else dust(boss.x, GROUND, 6);
     if (G.p <= 0) finish(false);
     return;
   }
   G.threat++;
   if (G.threat >= 3) { attack(); return; }
-  raptor.mode = 'stalk'; raptor.speed = 45;
-  if (raptor.x > 340 || raptor.x < 0) raptor.x = 345;
-  raptor.tx = G.threat === 1 ? 296 : 270;
+  foe.mode = 'stalk'; foe.speed = 45;
+  if (foe.x > 340 || foe.x < 0) foe.x = 345;
+  foe.tx = G.threat === 1 ? 296 : 270;
   if (!G.items.some((it, k) => k >= G.i && it.r)) G.items.splice(G.i + 1, 0, { t: G.L.rescue, r: true });
 }
 function attack() {
   G.threat = 0;
-  G.items = G.items.filter((it, k) => !(k > G.i && it.r));
-  ensureItems();
-  if (raptor.mode === 'off' || raptor.x > 340) raptor.x = 345;
-  raptor.mode = 'charge'; raptor.speed = 150;
-  raptor.tx = G.S.bx + G.S.maxX + 6;
-  toast('De raptor valt aan!', 'bad');
+  G.items = G.items.filter((it, k) => !(k > G.i && it.r)); ensureItems();
+  if (foe.mode === 'off' || foe.x > 340) foe.x = 345;
+  foe.mode = 'charge'; foe.speed = 150; foe.tx = G.S.bx + G.S.maxX + 6;
+  toast(`${ERA.foe.name} valt aan!`, 'bad');
 }
-function raptorHit() {
-  raptor.mode = 'flee'; raptor.tx = 345; raptor.speed = 100;
+function knockOff(S, idxs, prefix) {
+  idxs.forEach(i => { const b = S.blocks[i]; bodies.push({ c: b.c, x: S.bx + b.x, y: GROUND - b.y - b.h, w: b.w, h: b.h, vx: rand(-90, 10), vy: rand(-110, -50), life: 0, g: ERA.boss.kind === 'ufo' && prefix ? -120 : 320 }); });
+}
+function foeHit() {
+  foe.mode = 'flee'; foe.tx = 345; foe.speed = 100;
   if (!G || G.over || !G.S) return;
-  const S = G.S;
   const idxs = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0).slice(-3);
-  idxs.forEach(i => {
-    G.placed[i] = false;
-    const b = S.blocks[i];
-    bodies.push({ c: b.c, x: S.bx + b.x, y: GROUND - b.y - b.h, w: b.w, h: b.h, vx: rand(-90, 10), vy: rand(-110, -50), life: 0 });
-  });
-  shake(3); dust(raptor.x, GROUND, 10);
-  toast(idxs.length ? `Bam! ${idxs.length} blok${idxs.length > 1 ? 'ken' : ''} kapot.` : 'De raptor rent dwars door je bouwplaats!', 'bad');
-  G.doneAt = 0;
-  renderProgress(); renderAll();
+  idxs.forEach(i => G.placed[i] = false);
+  knockOff(G.S, idxs);
+  shake(3); dust(foe.x, GROUND, 10);
+  toast(idxs.length ? `Bam! ${idxs.length} blok${idxs.length > 1 ? 'ken' : ''} kapot.` : `${ERA.foe.name} rent dwars door je bouwplaats!`, 'bad');
+  G.doneAt = 0; renderProgress(); renderAll();
 }
-function trexHit() {
-  trex.mode = 'flee'; trex.tx = 350; trex.speed = 50;
-  shake(4); toast('ROOOAAAR!', 'bad');
-  for (const id of ['l3', 'l2', 'l1']) {
-    if (!save.done[id]) continue;
-    const S = STRUCTS[id];
-    S.blocks.slice(-5).forEach((b, k) => {
-      const i = S.blocks.length - 5 + k;
-      G.knocked.add(id + i);
-      bodies.push({ c: b.c, x: S.bx + b.x, y: GROUND - b.y - b.h, w: b.w, h: b.h, vx: rand(-90, 20), vy: rand(-120, -50), life: 0 });
-    });
-    break;
+function bossHit() {
+  boss.mode = 'flee'; boss.tx = 350; boss.speed = 50;
+  shake(4); toast(ERA.boss.kind === 'storm' ? 'WHOOOSH!' : ERA.boss.kind === 'ufo' ? 'BZZZZZT!' : 'ROOOAAAR!', 'bad');
+  const L = [...ERA.L].reverse().find(l => !l.boss && save.done[l.id]);
+  if (L) {
+    const n = L.S.blocks.length, idxs = Array.from({ length: Math.min(6, n) }, (_, k) => n - 1 - k);
+    idxs.forEach(i => G.knocked.add(L.id + ':' + i));
+    knockOff(L.S, idxs, true);
   }
   G.resultAt = T + 1.4;
 }
@@ -955,25 +1276,24 @@ function trexHit() {
 function finish(win) {
   G.over = true; G.end = performance.now();
   const L = G.L, wpm = speed(), acc = accuracy();
-  let stars;
-  if (L.boss) stars = win ? (acc >= 95 ? 3 : acc >= 85 ? 2 : 1) : 0;
-  else stars = (acc >= 95 && wpm >= L.target) ? 3 : acc >= 85 ? 2 : 1;
+  const stars = L.boss ? (win ? (acc >= 95 ? 3 : acc >= 85 ? 2 : 1) : 0) : ((acc >= 95 && wpm >= L.target) ? 3 : acc >= 85 ? 2 : 1);
   G.res = { win, stars, wpm, acc };
   if (win) {
     save.stars[L.id] = Math.max(save.stars[L.id] || 0, stars);
-    if (L.boss) save.boss = true; else save.done[L.id] = true;
+    if (L.boss) save.boss[ERA.id] = true; else save.done[L.id] = true;
     persist();
     cheerUntil = T + 2.2;
-    if (raptor.mode !== 'off') { raptor.mode = 'flee'; raptor.tx = 345; raptor.speed = 110; }
+    if (foe.mode !== 'off') { foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; }
   }
   renderAll();
   if (L.boss && win) {
-    trex.mode = 'flee'; trex.tx = 350; trex.speed = 90;
-    toast('De T-rex vlucht!', 'ok');
-    setTimeout(() => { dust(215, GROUND, 16, '#A29D94'); confetti(215, GROUND - 20); shake(2); }, 600);
-    G.resultAt = T + 2;
+    boss.mode = 'flee'; boss.tx = 360; boss.speed = 90;
+    toast(`${ERA.boss.name} is verslagen!`, 'ok');
+    setTimeout(() => { dust(214, GROUND, 16, '#A29D94'); confetti(214, GROUND - 20); shake(2); }, 600);
+    if (ERA.id === 'e5' && save.done['e5-l3']) { launchT = T + 1; toast('3, 2, 1... lancering!', 'gold'); }
+    G.resultAt = T + (ERA.id === 'e5' ? 3.2 : 2);
   } else if (L.boss) {
-    trex.mode = 'charge'; trex.tx = 150; trex.speed = 100;
+    boss.mode = 'charge'; boss.tx = 150; boss.speed = 100;
   } else {
     const S = G.S;
     confetti(S.bx + (S.minX + S.maxX) / 2, GROUND - 30);
@@ -985,61 +1305,69 @@ function finish(win) {
 
 function starStr(n) { let s = ''; for (let i = 0; i < 3; i++) s += i < n ? '★' : '<span class="e">★</span>'; return s; }
 function showResult() {
-  const { win, stars, wpm, acc } = G.res;
-  const L = G.L, idx = LESSONS.indexOf(L), next = LESSONS[idx + 1];
+  const { win, stars, wpm, acc } = G.res, L = G.L, idx = ERA.L.indexOf(L), next = ERA.L[idx + 1], nextEra = ERAS[ERA.idx + 1];
   let title, text;
-  if (L.boss && win) { title = 'Het dorp is gered!'; text = 'Je hebt de oertijd voltooid. Een stenen T-rex-beeld herinnert voortaan aan je overwinning. Volgend tijdperk: de Romeinen (binnenkort).'; }
-  else if (L.boss) { title = 'De T-rex was te snel'; text = 'Je bouwwerken worden hersteld. Rustig en foutloos typen houdt hem beter tegen dan haasten.'; }
-  else { title = `${G.S.name} gebouwd!`; text = G.errors ? `Je maakte ${G.errors} fout${G.errors === 1 ? '' : 'en'} onderweg. Elke aanval kost je blokken die je opnieuw moet bouwen.` : 'Geen enkele fout. De raptors kregen geen kans.'; }
+  if (L.boss && win) {
+    title = ERA.id === 'e5' ? 'De tijdreis is voltooid!' : `${ERA.n} voltooid!`;
+    text = ERA.id === 'e5' ? 'Je hebt alle vijf tijdperken gebouwd, van grot tot raket. Je kent nu het hele toetsenbord. Gefeliciteerd!' : `Je hebt ${ERA.boss.name.toLowerCase()} verslagen. Op naar het volgende tijdperk: ${nextEra.n.toLowerCase()}.`;
+  } else if (L.boss) { title = `${ERA.boss.name} was te sterk`; text = 'Je bouwwerken worden hersteld. Rustig en foutloos typen werkt beter dan haasten.'; }
+  else { title = `${G.S.name} gebouwd!`; text = G.errors ? `Je maakte ${G.errors} fout${G.errors === 1 ? '' : 'en'} onderweg. Elke aanval kost je blokken die je opnieuw moet bouwen.` : `Geen enkele fout. ${ERA.foe.name} kreeg geen kans.`; }
   let tip;
-  if (L.boss && !win) tip = 'Tip: speel les 3 nog eens om sneller te worden.';
+  if (L.boss && !win) tip = 'Tip: speel les 3 van dit tijdperk nog eens om sneller te worden.';
   else if (acc < 95) tip = 'Tip: typ iets langzamer. Eerst nauwkeurig, de snelheid komt vanzelf.';
   else if (wpm < L.target) tip = `Tip: je typt al nauwkeurig. Haal ${L.target} wpm voor de derde ster.`;
   else tip = 'Drie sterren. Je vingers weten de weg!';
   $('#rTitle').textContent = title;
-  $('#rStars').innerHTML = starStr(stars);
-  $('#rStars').setAttribute('aria-label', `${stars} van 3 sterren`);
+  $('#rStars').innerHTML = starStr(stars); $('#rStars').setAttribute('aria-label', `${stars} van 3 sterren`);
   $('#rText').textContent = text;
   $('#rGrid').innerHTML = `<div><small>Snelheid</small><b>${wpm} wpm</b></div><div><small>Nauwkeurig</small><b>${acc}%</b></div><div><small>Beste combo</small><b>${G.best}</b></div>`;
   $('#rTip').textContent = tip;
   const acts = [];
   if (win && next) acts.push(`<button class="btn" type="button" data-go="${next.id}">Verder: ${next.nr}</button>`);
-  if (!win) acts.push(`<button class="btn" type="button" data-go="${L.id}">Opnieuw proberen</button>`);
-  else acts.push(`<button class="btn${next ? ' ghost' : ''}" type="button" data-go="${L.id}">Opnieuw spelen</button>`);
+  if (win && L.boss && nextEra) acts.push(`<button class="btn" type="button" data-go="era:${nextEra.idx}">Reis naar: ${nextEra.n}</button>`);
+  acts.push(win ? `<button class="btn ghost" type="button" data-go="${L.id}">Opnieuw spelen</button>` : `<button class="btn" type="button" data-go="${L.id}">Opnieuw proberen</button>`);
   acts.push('<button class="btn ghost" type="button" data-go="menu">Naar het overzicht</button>');
-  if (win && !next) acts.reverse();
   $('#rActions').innerHTML = acts.join('');
-  $('#result').hidden = false;
-  $('#rActions .btn').focus();
+  $('#result').hidden = false; $('#rActions .btn').focus();
 }
 $('#rActions').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   $('#result').hidden = true;
-  if (b.dataset.go === 'menu') showMenu(); else startLesson(b.dataset.go);
+  const go = b.dataset.go;
+  if (go === 'menu') showMenu();
+  else if (go.startsWith('era:')) { G = null; switchEra(+go.slice(4)); }
+  else startLesson(go);
 });
 $('#quit').addEventListener('click', showMenu);
 
-/* ================= UI ================= */
-const FINGER = { a: 'lp', q: 'lp', z: 'lp', s: 'lr', w: 'lr', x: 'lr', d: 'lm', e: 'lm', c: 'lm', f: 'li', g: 'li', r: 'li', t: 'li', v: 'li', b: 'li', h: 'ri', j: 'ri', y: 'ri', u: 'ri', n: 'ri', m: 'ri', k: 'rm', i: 'rm', l: 'rr', o: 'rr', p: 'rp', ' ': 'th' };
+/* ================= toetsenbord ================= */
+const FINGER = { '1': 'lp', q: 'lp', a: 'lp', z: 'lp', '2': 'lr', w: 'lr', s: 'lr', x: 'lr', '3': 'lm', e: 'lm', d: 'lm', c: 'lm', '4': 'li', '5': 'li', r: 'li', t: 'li', f: 'li', g: 'li', v: 'li', b: 'li', '6': 'ri', '7': 'ri', y: 'ri', u: 'ri', h: 'ri', j: 'ri', n: 'ri', m: 'ri', '8': 'rm', i: 'rm', k: 'rm', ',': 'rm', '9': 'rr', o: 'rr', l: 'rr', '.': 'rr', '0': 'rp', p: 'rp', ';': 'rp', '/': 'rp', ' ': 'th', shiftL: 'lp', shiftR: 'rp' };
 const FNAME = { lp: 'linker pink', lr: 'linker ringvinger', lm: 'linker middelvinger', li: 'linker wijsvinger', ri: 'rechter wijsvinger', rm: 'rechter middelvinger', rr: 'rechter ringvinger', rp: 'rechter pink', th: 'duim' };
-const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const SHIFTED = { '!': '1', '?': '/', ':': ';' };
+const LEFT = new Set(['lp', 'lr', 'lm', 'li']);
+function keyFor(ch) {
+  if (SHIFTED[ch]) return { k: SHIFTED[ch], shift: true };
+  const lo = ch.toLowerCase();
+  if (lo !== ch) return { k: lo, shift: true };
+  return { k: ch, shift: false };
+}
+const shiftSide = k => LEFT.has(FINGER[k]) ? 'shiftR' : 'shiftL';
+const ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./'];
 function buildKb() {
-  const keys = G.L.keys;
-  const rows = ROWS.map((r, ri) => `<div class="krow r${ri + 1}">` + r.split('').map(ch => {
-    const cls = 'key ' + (keys.includes(ch) ? FINGER[ch] : 'off') + (ch === 'f' || ch === 'j' ? ' bump' : '');
-    return `<div class="${cls}" data-k="${ch}">${ch.toUpperCase()}</div>`;
-  }).join('') + '</div>');
-  rows.push('<div class="krow"><div class="key space th" data-k=" ">spatie</div></div>');
+  const act = new Set([' ']);
+  [...G.L.allowed, ...(G.L.rescue || '')].forEach(ch => { const k = keyFor(ch); act.add(k.k); if (k.shift) act.add(shiftSide(k.k)); });
+  const key = (k, label, extra = '') => `<div class="key ${act.has(k) ? FINGER[k] : 'off'}${k === 'f' || k === 'j' ? ' bump' : ''}${extra}" data-k="${k}">${label}</div>`;
+  const rows = ROWS.map((r, ri) => `<div class="krow r${ri}">` + (ri === 3 ? key('shiftL', 'Shift', ' wide') : '') + [...r].map(ch => key(ch, ch.toUpperCase())).join('') + (ri === 3 ? key('shiftR', 'Shift', ' wide') : '') + '</div>');
+  rows.push(`<div class="krow">${key(' ', 'spatie', ' space')}</div>`);
   $('#kb').innerHTML = rows.join('');
 }
-function flashKey(k) {
-  const el = $('#kb').querySelector(`[data-k="${CSS.escape(k)}"]`);
-  if (!el) return;
-  el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 220);
+function flashKey(ch) {
+  const el = $('#kb').querySelector(`[data-k="${CSS.escape(keyFor(ch).k)}"]`);
+  if (!el) return; el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 220);
 }
 function renderStrip() {
-  const start = Math.max(0, G.i - 1), end = start + 8, out = [];
-  for (let k = start; k < end && k < G.items.length; k++) {
+  const start = Math.max(0, G.i - 1), out = [];
+  for (let k = start; k < start + 9 && k < G.items.length; k++) {
     const it = G.items[k], cur = k === G.i && !G.over;
     let inner = '';
     for (let n = 0; n < it.t.length; n++) {
@@ -1056,10 +1384,21 @@ function renderStrip() {
 function renderKbHint() {
   $('#kb').querySelectorAll('.next').forEach(el => el.classList.remove('next'));
   if (G.over) { $('#finger').textContent = ''; return; }
-  const exp = target()[G.c];
-  const el = $('#kb').querySelector(`[data-k="${CSS.escape(exp)}"]`);
+  const exp = target()[G.c], k = keyFor(exp);
+  const el = $('#kb').querySelector(`[data-k="${CSS.escape(k.k)}"]`);
   if (el) el.classList.add('next');
-  $('#finger').innerHTML = exp === ' ' ? 'Volgende: <kbd>spatie</kbd> met je duim' : `Volgende: <kbd>${exp.toUpperCase()}</kbd> met je ${FNAME[FINGER[exp]]}`;
+  let html;
+  if (exp === ' ') html = 'Volgende: <kbd>spatie</kbd> met je duim';
+  else {
+    const label = k.k.toUpperCase();
+    html = `Volgende: <kbd>${label}</kbd> met je ${FNAME[FINGER[k.k]]}`;
+    if (k.shift) {
+      const side = shiftSide(k.k);
+      $('#kb').querySelector(`[data-k="${side}"]`).classList.add('next');
+      html = `Volgende: <kbd>${exp}</kbd> = <kbd>Shift</kbd> (${FNAME[FINGER[side]]}) + <kbd>${label}</kbd> (${FNAME[FINGER[k.k]]})`;
+    }
+  }
+  $('#finger').innerHTML = html;
 }
 function renderProgress() {
   if (!G || view !== 'play') return;
@@ -1067,7 +1406,7 @@ function renderProgress() {
   if (G.L.boss) {
     $('#projCount').textContent = `${G.words}/${G.L.count}`;
     for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < G.words);
-    $('#projName').textContent = `Speren · T-rex ${Math.round(G.p)}m`;
+    $('#projName').textContent = `${ERA.boss.projName} · afstand ${Math.round(G.p)}m`;
   } else {
     const n = G.placed.filter(Boolean).length;
     $('#projCount').textContent = `${n}/${G.placed.length}`;
@@ -1076,8 +1415,7 @@ function renderProgress() {
 }
 function renderStats() {
   $('#sWpm').textContent = G.start && performance.now() - G.start > 4000 ? speed() : '–';
-  $('#sAcc').textContent = accuracy();
-  $('#sCombo').textContent = G.combo;
+  $('#sAcc').textContent = accuracy(); $('#sCombo').textContent = G.combo;
   $('#pips').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < G.threat));
 }
 function renderMsg() {
@@ -1085,31 +1423,33 @@ function renderMsg() {
   if (!L.boss && G.items.some((it, k) => k >= G.i && it.r)) {
     const left = 3 - G.threat;
     m.className = 'msg alert';
-    m.innerHTML = `Een raptor sluipt naar je bouwplaats! ${L.rescueMsg} Typ <kbd>${L.rescue}</kbd>. Nog ${left} fout${left === 1 ? '' : 'en'} en hij valt aan.`;
-  } else if (!G.start) {
-    m.className = 'msg'; m.textContent = L.intro + ' Begin met typen zodra je klaar bent.';
-  } else {
-    m.className = 'msg';
-    m.textContent = L.boss ? 'Blijf rustig typen. Elke fout brengt de T-rex dichterbij.' : 'Kijk naar het scherm, niet naar je handen. Elk goed woord is een blok.';
-  }
+    m.innerHTML = `${ERA.foe.name} nadert je bouwplaats! ${L.rescueMsg} Typ <kbd>${L.rescue}</kbd>. Nog ${left} fout${left === 1 ? '' : 'en'} en het gaat mis.`;
+  } else if (!G.start) { m.className = 'msg'; m.textContent = L.intro + ' Begin met typen zodra je klaar bent.'; }
+  else { m.className = 'msg'; m.textContent = L.boss ? `Blijf rustig typen. Elke fout brengt ${ERA.boss.name.toLowerCase()} dichterbij.` : 'Kijk naar het scherm, niet naar je handen. Elk goed woord is een blok.'; }
 }
 function renderAll() { if (!G) return; renderStrip(); renderKbHint(); renderStats(); renderMsg(); renderProgress(); }
 setInterval(() => { if (G && !G.over && G.start && view === 'play') $('#sWpm').textContent = performance.now() - G.start > 4000 ? speed() : '–'; }, 500);
 
+/* ================= menu ================= */
 function renderEras() {
-  $('#eras').innerHTML = ERAS.map((e, i) => i === 0
-    ? `<li class="on"><b>${e.n}${save.boss ? ' ✓' : ''}</b>${e.y}</li>`
-    : `<li class="lock"><b>${e.n}</b>${e.y} · binnenkort</li>`).join('');
+  $('#eras').innerHTML = ERAS.map((E, i) => {
+    const ok = eraUnlocked(i);
+    const cls = [i === ERA.idx ? 'on cur' : '', ok ? '' : 'lock'].join(' ');
+    const inner = `<b>${E.n}${save.boss[E.id] ? ' ✓' : ''}</b>${E.y}${ok ? '' : ' · 🔒'}`;
+    return `<li class="${cls}">${ok ? `<button type="button" data-era="${i}">${inner}</button>` : inner}</li>`;
+  }).join('');
 }
 function renderLessons() {
-  const firstOpen = LESSONS.findIndex((L, i) => unlocked(i) && !(save.stars[L.id] > 0));
-  $('#lessons').innerHTML = LESSONS.map((L, i) => {
-    const ok = unlocked(i), st = save.stars[L.id] || 0, S = STRUCTS[L.id];
-    const keys = L.boss ? 'Alle toetsen van de thuisrij' : 'Nieuw: ' + L.newKeys.split('').map(k => `<kbd>${k.toUpperCase()}</kbd>`).join('');
-    const meta = L.boss
-      ? (save.boss ? 'Verslagen! Het stenen beeld staat in je dorp.' : 'Houd de T-rex 20 woorden lang tegen.')
-      : `${save.done[L.id] ? '✓ ' : ''}${S.verb} van ${S.blocks.length} blokken. ★★★ bij 95% en ${L.target} wpm.`;
-    const label = !ok ? 'Eerst ' + LESSONS[i - 1].nr : st ? 'Opnieuw spelen' : 'Start';
+  const firstOpen = ERA.L.findIndex((L, i) => lessonUnlocked(ERA, i) && !(save.stars[L.id] > 0));
+  $('#lessons').innerHTML = ERA.L.map((L, i) => {
+    const ok = lessonUnlocked(ERA, i), st = save.stars[L.id] || 0;
+    const keys = L.boss ? 'Alles wat je in dit tijdperk leerde'
+      : (L.newKeys.length <= 5 && !/^[A-Z]/.test(L.newKeys) && L.newKeys !== 'alles' && L.newKeys !== 'zinnen'
+        ? 'Nieuw: ' + [...L.newKeys].map(k => `<kbd>${k === ',' ? 'komma' : k === '.' ? 'punt' : k.toUpperCase()}</kbd>`).join('')
+        : 'Nieuw: <kbd>' + ({ Shift: 'Shift', zinnen: 'hele zinnen', alles: 'alles samen' }[L.newKeys] || L.newKeys) + '</kbd>');
+    const meta = L.boss ? (save.boss[ERA.id] ? 'Verslagen! Er staat een monument in je stad.' : `Houd ${L.name.toLowerCase()} ${L.count} woorden lang tegen.`)
+      : `${save.done[L.id] ? '✓ ' : ''}${L.S.verb} van ${L.S.blocks.length} blokken. ★★★ bij 95% en ${L.target} wpm.`;
+    const label = !ok ? 'Eerst ' + (i ? ERA.L[i - 1].nr : 'vorig tijdperk') : st ? 'Opnieuw spelen' : 'Start';
     return `<article class="px lc${L.boss ? ' boss' : ''}${ok ? '' : ' locked'}">
       <div class="lc-top"><span class="nr">${L.nr}</span><span class="stars" aria-label="${st} van 3 sterren">${starStr(st)}</span></div>
       <h3>${L.name}</h3><p class="keys">${keys}</p><p class="meta">${meta}</p>
@@ -1120,33 +1460,31 @@ function renderLessons() {
 function showMenu() {
   if (G) G.over = true;
   G = null; view = 'menu';
-  raptor.mode = 'off'; trex.mode = 'off'; falling = [];
+  foe.mode = 'off'; boss.mode = 'off'; falling = []; launchT = 0;
   $('#menu').hidden = false; $('#play').hidden = true; $('#result').hidden = true;
-  $('#barRight').innerHTML = '<span>Oertijd</span><span class="sep"></span><span>± 10.000 v.Chr.</span>';
+  $('#barRight').innerHTML = `<span>${ERA.n}</span><span class="sep"></span><span>${ERA.y}</span>`;
+  $('#eraTitle').textContent = ERA.title; $('#eraStory').textContent = ERA.story; $('#eraAside').textContent = ERA.aside;
   renderEras(); renderLessons(); setupVillagers();
 }
+function switchEra(i) { setEra(i); prepSprites(); showMenu(); toast(`Welkom in ${ERAS[i].n.toLowerCase() === 'heden' ? 'het heden' : 'de ' + ERAS[i].n.toLowerCase()}!`, 'gold'); }
+$('#eras').addEventListener('click', e => { const b = e.target.closest('[data-era]'); if (b && +b.dataset.era !== ERA.idx) switchEra(+b.dataset.era); });
 $('#lessons').addEventListener('click', e => { const b = e.target.closest('[data-start]'); if (b && !b.disabled) startLesson(b.dataset.start); });
+$('#unlockAll').addEventListener('click', () => { save.all = !save.all; persist(); $('#unlockAll').textContent = save.all ? 'Vergrendeling terugzetten' : 'Alles ontgrendelen (voor ouders en docenten)'; showMenu(); toast(save.all ? 'Alle tijdperken en lessen zijn open.' : 'De normale volgorde geldt weer.', 'gold'); });
 let resetArmed = false;
 $('#reset').addEventListener('click', () => {
   const r = $('#reset');
-  if (!resetArmed) {
-    resetArmed = true; r.textContent = 'Zeker weten? Klik nogmaals om alles te wissen'; r.classList.add('warn');
-    setTimeout(() => { resetArmed = false; r.textContent = 'Voortgang wissen'; r.classList.remove('warn'); }, 4000);
-    return;
-  }
-  save = { stars: {}, done: {}, boss: false }; persist(); villagers = [];
+  if (!resetArmed) { resetArmed = true; r.textContent = 'Zeker weten? Klik nogmaals'; r.classList.add('warn'); setTimeout(() => { resetArmed = false; r.textContent = 'Voortgang wissen'; r.classList.remove('warn'); }, 4000); return; }
+  save = { stars: {}, done: {}, boss: {}, era: 0, all: false }; persist();
   resetArmed = false; r.textContent = 'Voortgang wissen'; r.classList.remove('warn');
-  showMenu(); toast('Voortgang gewist. Een nieuw begin!', 'gold');
+  $('#unlockAll').textContent = 'Alles ontgrendelen (voor ouders en docenten)';
+  switchEra(0);
 });
 
-/* logo: mini hut */
-(function () {
-  const lc = $('#logoCv').getContext('2d'); lc.imageSmoothingEnabled = false;
-  L1.forEach(b => lc.drawImage(b.c, 5 + b.x, 32 - b.y - b.h));
-})();
-
-fit();
-showMenu();
+(function () { const lc = $('#logoCv').getContext('2d'); lc.imageSmoothingEnabled = false; ERAS[0].S[0].blocks.forEach(b => lc.drawImage(b.c, 5 + b.x, 32 - b.y - b.h)); })();
+if (save.all) $('#unlockAll').textContent = 'Vergrendeling terugzetten';
+setEra(Math.min(save.era || 0, ERAS.length - 1));
+prepSprites();
+fit(); showMenu();
 requestAnimationFrame(loop);
 })();
 </script>
