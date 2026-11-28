@@ -455,6 +455,21 @@ const UFO_PAL = { g: '#9FE8FF', c: '#6BE36B', k: '#111', m: '#B8C0CC', l: '#FFE4
 const CUP = sprite(['.yyyyyyyyyy.', 'yyYyyyyyyyyy', 'y.yYyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.', '..yyyyyyyy..', '...yyyyyy...', '....yyyy....', '.....yy.....', '.....yy.....', '....yyyy....', '...dddddd...', '..dddddddd..', '..dddddddd..'], { y: '#F2C230', Y: '#FFF1A0', d: '#6A4224' });
 const CYCLIST = sprite(['.....hh....', '.....ss....', '....cc.....', '...cccs....', '....cc.....', '...l..l....', '.ooo..ooo..', 'o.x.xx.x.o.', '.ooo..ooo..'], { h: '#3A2414', s: '#E0A070', c: '#C8432E', l: '#2A3A5A', o: '#1C1C1C', x: '#2E6FB5' });
 const CYCLIST2 = sprite(['.....hh....', '.....ss....', '....cc.....', '...cccs....', '....cc.....', '...l..l....', '.ooo..ooo..', 'o.x.xx.x.o.', '.ooo..ooo..'], { h: '#F2C230', s: '#F0C09A', c: '#2E6FB5', l: '#3A3A3A', o: '#1C1C1C', x: '#3E9A4A' });
+
+const PTERO = [sprite(['w.......w..', '.ww...ww...', '...wbbw....', '...bbbbbkhh', '....b......'], { w: '#7A5A8A', b: '#5E4470', k: '#111', h: '#E8C07A' }),
+  sprite(['...........', '...........', '...bbbbbkhh', '.wwbbbbw...', 'ww.......ww'], { w: '#7A5A8A', b: '#5E4470', k: '#111', h: '#E8C07A' })];
+const BRACHIO_TOP = ['.................gg..', '................kgg..', '................gg...', '...............gg....', '..............gg.....', '.....gggggggggg......', '...gggggggggggggg....', 'gggggggggggggggggg...', '...gggggggggggggg....'];
+const BRACHIO = [sprite([...BRACHIO_TOP, '....gg.gg...gg.gg....', '....gg.gg...gg.gg....'], { g: '#7FA08A', k: '#2A3A2E' }),
+  sprite([...BRACHIO_TOP, '.....gggg....gggg....', '.....gg.gg..gg.gg....'], { g: '#7FA08A', k: '#2A3A2E' })];
+const HORSE_TOP = ['....hh.......', '....ss.......', '...cccc......', '...cccc...nn.', '.bbbbbbbbbnnn', 'tbbbbbbbbbb.n', 't.bbbbbbbb...'];
+const horse = (pal) => [sprite([...HORSE_TOP, '..b.b...b.b..', '..b.b...b.b..', '.d..d..d...d.'], pal), sprite([...HORSE_TOP, '...bb...bb...', '...bb...bb...', '...dd...dd...'], pal)];
+const ROMAN_RIDER = horse({ h: '#C9A43A', s: '#E0A070', c: '#B0282E', b: '#8A5A33', n: '#8A5A33', t: '#3A2414', d: '#3A2414' });
+const KNIGHT = horse({ h: '#B8BEC6', s: '#E0A070', c: '#8A8F96', b: '#EDE8DA', n: '#EDE8DA', t: '#C9C2B2', d: '#5A5048' });
+const car = (c) => [sprite(['....cccccc....', '...cwwcwwcc...', 'ccccccccccccc.', 'cccccccccccccl', '.oo.......oo..'], { c, w: '#BFE9FF', l: '#FFE680', o: '#1C1C1C' })];
+const PLANE = [sprite(['......w.....', 'wwwwwwwwwwwr', '..w...w.....'], { w: '#F6F6F0', r: '#C8432E' })];
+const SHUTTLE = [sprite(['...mm.......', 'mmmmmmmmmcc.', '.mmmmmmmmmmm', '...mm.......'], { m: '#DDE3EA', c: '#2EF2E0' })];
+const ROBODOG = [sprite(['.........mm', '.........mc', 'mmmmmmmmmm.', '.mmmmmmmm..', '.m.m..m.m..'], { m: '#B8C0CC', c: '#FF4FD8' }), sprite(['.........mm', '.........mc', 'mmmmmmmmmm.', '.mmmmmmmm..', '..mm..mm...'], { m: '#B8C0CC', c: '#FF4FD8' })];
+function spr(fr, x, v, y, layer, o) { return Object.assign({ kind: 'spr', fr, frL: fr.map(flip), x, v, y, layer }, o || {}); }
 const BOAT = sprite(['........m.............', '........m.............', '.......mmwww..........', 'bbbbbbbbbbbbbbbbbbbbbb', '.bbbbbbbbbbbbbbbbbbbb.', '..BBBBBBBBBBBBBBBBBB..'], { m: '#5A4A3A', w: '#F6EBD1', b: '#2E6FB5', B: '#1E4A80' });
 
 const VIL_ROWS = [['.hh.', 'hssh', '.ss.', 'bbbb', 'sbbs', '.bb.', '.bb.', 's..s'], ['.hh.', 'hssh', '.ss.', 'bbbb', 'sbbs', '.bb.', '.bb.', '.ss.']];
@@ -508,7 +523,7 @@ const ERAS = [
       c.push(B(15, 3, 10, 9, 'dark'));
       c.push(B(-3, 12, 23, 3, 'thatch'), B(20, 12, 23, 3, 'thatch'), B(1, 15, 19, 3, 'thatch'), B(20, 15, 19, 3, 'thatch'), B(5, 18, 15, 3, 'thatch'), B(20, 18, 15, 3, 'thatch'), B(9, 21, 22, 3, 'thatch'), B(14, 24, 12, 3, 'thatch'));
       c.push(B(46, 0, 6, 7, 'totem'), B(46, 7, 6, 7, 'totem'), B(46, 14, 6, 7, 'totem'), B(43, 21, 12, 3, 'wing'));
-      return [{ name: 'Hut', verb: 'Bouw een hut', bx: 26, blocks: a }, { name: 'Grot', verb: 'Bouw een grot', bx: 76, blocks: b }, { name: 'Stamhuis', verb: 'Bouw een stamhuis', bx: 124, blocks: c }];
+      return [{ name: 'Hut', verb: 'Bouw een hut', bx: 26, blocks: a, smoke: [[12, 31]] }, { name: 'Grot', verb: 'Bouw een grot', bx: 76, blocks: b, smoke: [[19, 8]] }, { name: 'Stamhuis', verb: 'Bouw een stamhuis', bx: 124, blocks: c, smoke: [[20, 28]] }];
     },
   },
   {
@@ -547,7 +562,7 @@ const ERAS = [
       c.push(B(54, 15, 6, 7, 'stone'));
       c.push(B(0, 22, 20, 3, 'stone'), B(20, 22, 20, 3, 'stone'), B(40, 22, 20, 3, 'stone'));
       c.push(B(1, 25, 19, 2, 'water'), B(20, 25, 20, 2, 'water'), B(40, 25, 19, 2, 'water'));
-      return [{ name: 'Villa', verb: 'Bouw een villa', bx: 22, blocks: a }, { name: 'Tempel', verb: 'Bouw een tempel', bx: 72, blocks: b }, { name: 'Aquaduct', verb: 'Bouw een aquaduct', bx: 124, blocks: c }];
+      return [{ name: 'Villa', verb: 'Bouw een villa', bx: 22, blocks: a, smoke: [[28, 24]] }, { name: 'Tempel', verb: 'Bouw een tempel', bx: 72, blocks: b }, { name: 'Aquaduct', verb: 'Bouw een aquaduct', bx: 124, blocks: c }];
     },
   },
   {
@@ -630,7 +645,7 @@ const ERAS = [
       const c = [B(0, 0, 13, 3, 'white'), B(13, 0, 13, 3, 'white')];
       [3, 8, 13, 18, 23, 28, 33].forEach(y => c.push(B(0, y, 13, 5, 'glassT'), B(13, y, 13, 5, 'glassT')));
       c.push(B(10, 3, 6, 6, 'dark'), B(2, 38, 22, 3, 'white'), B(12, 41, 2, 8, 'metal'));
-      return [{ name: 'Bakkerij', verb: 'Bouw een bakkerij', bx: 22, blocks: a }, { name: 'Grachtenpand', verb: 'Bouw een grachtenpand', bx: 76, blocks: b }, { name: 'Wolkenkrabber', verb: 'Bouw een wolkenkrabber', bx: 124, blocks: c }];
+      return [{ name: 'Bakkerij', verb: 'Bouw een bakkerij', bx: 22, blocks: a, smoke: [[25, 25]] }, { name: 'Grachtenpand', verb: 'Bouw een grachtenpand', bx: 76, blocks: b }, { name: 'Wolkenkrabber', verb: 'Bouw een wolkenkrabber', bx: 124, blocks: c }];
     },
   },
   {
@@ -671,7 +686,7 @@ const ERAS = [
       c.push(B(6, 3, 4, 7, 'rocketR', { rk: 1 }), B(22, 3, 4, 7, 'rocketR', { rk: 1 }));
       [3, 9, 15, 21].forEach(y => c.push(B(10, y, 12, 6, 'rocketW', { rk: 1, band: y === 9 })));
       c.push(B(14, 16, 4, 4, 'glassF', { rk: 1 }), B(11, 27, 10, 4, 'rocketR', { rk: 1 }), B(13, 31, 6, 3, 'rocketR', { rk: 1 }), B(15, 34, 2, 2, 'rocketR', { rk: 1 }));
-      return [{ name: 'Koepelhuis', verb: 'Bouw een koepelhuis', bx: 20, blocks: a }, { name: 'Robotfabriek', verb: 'Bouw een robotfabriek', bx: 72, blocks: b }, { name: 'Raket', verb: 'Bouw een raket', bx: 126, blocks: c }];
+      return [{ name: 'Koepelhuis', verb: 'Bouw een koepelhuis', bx: 20, blocks: a }, { name: 'Robotfabriek', verb: 'Bouw een robotfabriek', bx: 72, blocks: b, smoke: [[6, 28], [30, 28]] }, { name: 'Raket', verb: 'Bouw een raket', bx: 126, blocks: c }];
     },
   },
 ];
@@ -853,6 +868,7 @@ let parts = [], puffs = [], bodies = [], falling = [], shots = [], beams = [];
 const foe = { x: 345, tx: 345, mode: 'off', speed: 40, dist: 0 };
 const boss = { x: 345, tx: 345, mode: 'off', speed: 60, dist: 0, beam: 0 };
 let villagers = [], clouds = [], birds = [], movers = [];
+let fish = [], wparts = [], rockets = [], fishT = 3, sparkT = 0;
 let propT = 0, smokeT = 0, lavaT = 2, cheerUntil = 0, launchT = 0;
 
 function eraLessonDone(E) { return E.L.filter(l => !l.boss && save.done[l.id]).length + (save.boss[E.id] ? 1 : 0); }
@@ -870,8 +886,14 @@ function setEra(i) {
   });
   birds = ['e2', 'e3', 'e4'].includes(ERA.id) ? Array.from({ length: 4 }, (_, k) => ({ x: rand(0, W), y: 12 + k * 6 + rand(0, 4), v: rand(8, 14) })) : [];
   movers = [];
-  if (ERA.id === 'e4') movers = [{ kind: 'bike', s: CYCLIST, x: 20, v: 16, y: GROUND + 3 }, { kind: 'bike', s: flip(CYCLIST2), x: 260, v: -12, y: GROUND + 3 }, { kind: 'boat', s: BOAT, x: 100, v: 5, y: WATER + 7 }];
-  if (ERA.id === 'e5') movers = Array.from({ length: 4 }, (_, k) => ({ kind: 'car', x: rand(0, W), v: (k % 2 ? -1 : 1) * rand(30, 50), y: 30 + k * 9, col: ['#2EF2E0', '#FF4FD8', '#F2C230', '#FFFFFF'][k] }));
+  if (ERA.id === 'e1') movers = [spr(PTERO, 40, 22, 30, 'sky', { t: 'time', bob: 1 }), spr(PTERO, 250, -16, 18, 'sky', { t: 'time', bob: 1 }), spr(BRACHIO, 280, -3, 92, 'back')];
+  if (ERA.id === 'e2') movers = [spr(ROMAN_RIDER, -20, 22, GROUND + 3, 'front', { wrap: 260 })];
+  if (ERA.id === 'e3') movers = [spr(KNIGHT, 330, -18, GROUND + 3, 'front', { wrap: 300 })];
+  if (ERA.id === 'e4') movers = [spr(car('#C8432E'), -40, 34, GROUND + 3, 'front', { wrap: 120 }), spr(car('#2E6FB5'), 360, -28, GROUND + 3, 'front', { wrap: 160 }), spr(PLANE, -20, 20, 14, 'sky', { trail: 1, wrap: 300 })];
+  if (ERA.id === 'e5') movers = [spr(SHUTTLE, -30, 40, 12, 'sky', { trail: 1, wrap: 200 }), spr(ROBODOG, 300, -14, GROUND + 3, 'front')];
+  if (ERA.id === 'e4') movers = movers.concat([{ kind: 'bike', s: CYCLIST, x: 20, v: 16, y: GROUND + 3 }, { kind: 'bike', s: flip(CYCLIST2), x: 260, v: -12, y: GROUND + 3 }, { kind: 'boat', s: BOAT, x: 100, v: 5, y: WATER + 7 }]);
+  if (ERA.id === 'e5') movers = movers.concat(Array.from({ length: 4 }, (_, k) => ({ kind: 'car', x: rand(0, W), v: (k % 2 ? -1 : 1) * rand(30, 50), y: 30 + k * 9, col: ['#2EF2E0', '#FF4FD8', '#F2C230', '#FFFFFF'][k] })));
+  fish = []; wparts = []; rockets = [];
   villagers = []; setupVillagers();
   launchT = 0;
 }
@@ -903,7 +925,34 @@ function dashRect(x, y, w, h, hi) {
 function update(dt) {
   clouds.forEach(c => { c.x += c.v * dt; if (c.x > W + 10) c.x = -c.c.width - 10; });
   birds.forEach(b => { b.x += b.v * dt; if (b.x > W + 6) { b.x = -6; b.y = rand(8, 40); } });
-  movers.forEach(m => { m.x += m.v * dt; if (m.v > 0 && m.x > W + 30) m.x = -30; if (m.v < 0 && m.x < -30) m.x = W + 30; });
+  movers.forEach(m => {
+    m.x += m.v * dt; const gap = m.wrap || 30;
+    if (m.v > 0 && m.x > W + 30) m.x = -gap; if (m.v < 0 && m.x < -30) m.x = W + gap;
+    if (m.trail && m.x > -10 && m.x < W && Math.random() < .5) parts.push({ x: m.v > 0 ? m.x : m.x + 12, y: m.y + 1, vx: 0, vy: 0, g: 0, life: 0, max: 1.2, col: ERA.id === 'e5' ? '#2EF2E0' : 'rgba(255,255,255,.8)', back: true });
+  });
+  // jumping fish
+  fishT -= dt;
+  if (fishT <= 0) { fishT = rand(2, 5); fish.push({ x: rand(10, 300), y: WATER + 5, vx: rand(-14, 14), vy: -rand(42, 56), col: ERA.id === 'e5' ? '#FF4FD8' : pick(['#E8944A', '#C9D2DA', '#E8C04A']) }); }
+  fish.forEach(f => {
+    f.vy += 140 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+    if (f.vy > 0 && f.y >= WATER + 5) { f.done = true; for (let i = 0; i < 8; i++) wparts.push({ x: f.x, y: WATER + 4, vx: rand(-20, 20), vy: rand(-40, -15), life: 0, max: .5 }); }
+  });
+  fish = fish.filter(f => !f.done);
+  wparts.forEach(p => { p.life += dt; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; });
+  wparts = wparts.filter(p => p.life < p.max);
+  // fireworks
+  rockets.forEach(r => {
+    if (r.delay > 0) { r.delay -= dt; return; }
+    r.y += r.vy * dt;
+    parts.push({ x: r.x + rand(-.4, .4), y: r.y + 1, vx: 0, vy: 10, g: 0, life: 0, max: .3, col: '#FFE680', back: true });
+    if (r.y <= r.ex) { r.done = true; for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, sp = rand(30, 55); parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 30, life: 0, max: rand(.8, 1.3), col: i % 3 ? r.col : '#FFFFFF', back: true }); } }
+  });
+  rockets = rockets.filter(r => !r.done);
+  // chimney smoke from finished buildings
+  ERA.L.forEach(L => {
+    if (L.boss || !L.S.smoke || !(save.done[L.id] || (G && G.L === L && G.placed.every(Boolean)))) return;
+    L.S.smoke.forEach(([sx, sy]) => { if (Math.random() < dt * 2.2) puffs.push({ x: L.S.bx + sx + rand(-1, 1), y: GROUND - sy, r: .8, vx: rand(2, 5), vy: rand(-7, -4), life: 0, max: 2.6, col: ERA.id === 'e5' ? '#9FFFF6' : ERA.id === 'e4' ? '#D8D8D8' : '#9A918A' }); });
+  });
 
   if (ERA.id === 'e1') {
     smokeT -= dt;
@@ -942,6 +991,7 @@ function update(dt) {
       if (G && G.S === f.S) { G.placed[f.i] = true; G.inAir.delete(f.i); }
       const b = f.S.blocks[f.i];
       dust(f.x + 1, f.ty + b.h, 3); dust(f.x + b.w - 1, f.ty + b.h, 3);
+      for (let i = 0; i < 4; i++) parts.push({ x: f.x + rand(0, b.w), y: f.ty + b.h - 1, vx: rand(-30, 30), vy: rand(-40, -15), g: 120, life: 0, max: .35, col: '#FFF1A8' });
       shake(.8); renderProgress();
     }
   });
@@ -977,13 +1027,29 @@ function update(dt) {
     if (ERA.boss.kind === 'storm' && Math.random() < .5) parts.push({ x: boss.x + rand(-10, 10), y: GROUND - rand(0, 40), vx: rand(-30, 30), vy: rand(-30, 0), g: 40, life: 0, max: .6, col: pick(['#8A8F96', '#6A4224', '#4F9A45']), back: true });
   }
 
-  villagers.forEach(v => {
+  const panic = foe.mode === 'stalk' || foe.mode === 'charge' || (boss.mode !== 'off' && G && G.p < 35);
+  const building = G && view === 'play' && G.S && !G.over;
+  villagers.forEach((v, vi) => {
     if (T < cheerUntil) { v.hop = Math.abs(Math.sin(T * 9 + v.x)) * 3; return; }
     v.hop = 0;
-    if (v.wait > 0) { v.wait -= dt; return; }
-    const d = v.tx - v.x, step = Math.sign(d) * Math.min(Math.abs(d), 9 * dt);
-    v.x += step; v.dist += Math.abs(step); v.face = Math.sign(d) || v.face;
-    if (Math.abs(d) < .5) { v.wait = rand(1, 4); v.tx = rand(16, 226); }
+    let spd = 9;
+    if (panic) { if (!v.scared) { v.scared = true; v.tx = rand(4, 22); v.wait = 0; } spd = 34; }
+    else if (v.scared) { v.scared = false; v.wait = 0; v.tx = rand(16, 226); }
+    else if (building && !v.builder) { v.builder = true; v.wait = 0; v.tx = G.S.bx + G.S.minX - 4 + ((vi * 13) % (G.S.maxX - G.S.minX + 8)); }
+    else if (!building && v.builder) { v.builder = false; v.wait = 0; v.tx = rand(16, 226); }
+    const d = v.tx - v.x;
+    if (Math.abs(d) < .5) {
+      if (v.builder && !panic) {
+        v.hop = (Math.floor(T * 6 + vi) % 2);
+        if (Math.random() < dt * 3) parts.push({ x: v.x + (v.face > 0 ? 3 : -1), y: GROUND - 6, vx: rand(-15, 15), vy: rand(-25, -10), g: 80, life: 0, max: .3, col: pick(['#FFE680', '#FFFFFF']) });
+        return;
+      }
+      if (v.scared) { v.hop = Math.abs(Math.sin(T * 14 + vi)) * 1.5; v.face = 1; return; }
+      if (v.wait > 0) { v.wait -= dt; return; }
+      v.wait = rand(1, 4); v.tx = rand(16, 226); return;
+    }
+    const step = Math.sign(d) * Math.min(Math.abs(d), spd * dt);
+    v.x += step; v.dist += Math.abs(step) * (spd > 10 ? 1.6 : 1); v.face = Math.sign(d) || v.face;
   });
 
   if (G && !G.over && !G.L.boss && G.S && G.placed.every(Boolean) && !falling.length) {
@@ -1073,6 +1139,12 @@ function drawBoss() {
   ctx.drawImage(s, Math.round(boss.x - s.width / 2), y);
   boss.mouth = { x: boss.x - s.width / 2 + 1, y: y + 8 };
 }
+function drawSpr(m) {
+  const set = m.v < 0 ? m.frL : m.fr;
+  const n = (m.t === 'time' ? Math.floor(T * 5) : Math.floor(Math.abs(m.x) / 3)), s = set[((n % set.length) + set.length) % set.length];
+  ctx.drawImage(s, Math.round(m.x), Math.round(m.y - s.height + (m.bob ? Math.sin(T * 2 + m.v) * 2 : 0)));
+}
+function fireworks(n) { for (let i = 0; i < n; i++) rockets.push({ x: rand(30, 290), y: GROUND - 2, vy: -rand(95, 125), ex: rand(14, 40), col: pick(['#F3C22F', '#FF4FD8', '#2EF2E0', '#C8432E', '#64A2DC', '#7FF0A8']), delay: i * .28 }); }
 function draw() {
   const ox = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt) : 0, oy = shakeAmt > 0 ? Math.round(rand(-1, 1) * shakeAmt * .6) : 0;
   ctx.setTransform(1, 0, 0, 1, ox, oy);
@@ -1080,8 +1152,9 @@ function draw() {
   if (ERA.id === 'e5') { ctx.fillStyle = '#FFFFFF'; for (let i = 0; i < 6; i++) { const t = Math.floor(T * 2 + i * 7); ctx.globalAlpha = .3 + .7 * Math.abs(Math.sin(T + i)); ctx.fillRect((t * 53 + i * 37) % W, (i * 11 + 5) % 60, 1, 1); } ctx.globalAlpha = 1; }
   clouds.forEach(c => ctx.drawImage(c.c, Math.round(c.x), Math.round(c.y)));
   birds.forEach(b => { const f = Math.floor(T * 6 + b.x) % 2; ctx.fillStyle = ERA.id === 'e3' ? '#2A2A30' : '#3A3A40'; ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - f, 1, 1); ctx.fillRect(Math.round(b.x) + 1, Math.round(b.y) - f, 1, 1); });
+  movers.forEach(m => { if (m.kind === 'spr' && (m.layer === 'back' || m.layer === 'sky')) drawSpr(m); });
   movers.forEach(m => { if (m.kind === 'car') { ctx.fillStyle = m.col; ctx.fillRect(Math.round(m.x), m.y, 3, 1); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(Math.round(m.x) - Math.sign(m.v) * 3, m.y, 3, 1); } });
-  puffs.forEach(p => { ctx.globalAlpha = Math.max(0, .7 * (1 - p.life / p.max)); ctx.fillStyle = '#8F8580'; const s = Math.round(p.r * 2); ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r), s, s); });
+  puffs.forEach(p => { ctx.globalAlpha = Math.max(0, .7 * (1 - p.life / p.max)); ctx.fillStyle = p.col || '#8F8580'; const s = Math.round(p.r * 2); ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r), s, s); });
   ctx.globalAlpha = 1;
   parts.forEach(p => { if (p.back) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } });
 
@@ -1106,7 +1179,7 @@ function draw() {
     ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
   });
   villagers.forEach(v => { const set = ERA.vils[v.kind % ERA.vils.length], fr = Math.floor(v.dist / 3) % 2; ctx.drawImage(v.face < 0 ? set.R[fr] : set.L[fr], Math.round(v.x - 2), Math.round(GROUND - 8 - v.hop)); });
-  movers.forEach(m => { if (m.kind === 'bike') ctx.drawImage(m.s, Math.round(m.x), m.y - m.s.height); });
+  movers.forEach(m => { if (m.kind === 'bike') ctx.drawImage(m.s, Math.round(m.x), m.y - m.s.height); else if (m.kind === 'spr' && m.layer === 'front') drawSpr(m); });
 
   if (foe.mode !== 'off') {
     const fr = Math.floor(foe.dist / 4) % 2, set = foe.mode === 'flee' ? SPR.foeR : SPR.foe, s = set[fr];
@@ -1138,6 +1211,8 @@ function draw() {
   ctx.globalAlpha = 1;
   for (let i = 0; i < 22; i++) { const x = (i * 97) % W, y = WATER + 1 + (i * 7) % 13; if (Math.sin(T * 2.5 + i) > .2) { ctx.fillStyle = ERA.id === 'e5' ? '#9FFFF6' : '#B5DEF6'; ctx.fillRect(x, y, 2 + i % 4, 1); } }
   movers.forEach(m => { if (m.kind === 'boat') ctx.drawImage(m.s, Math.round(m.x), m.y - m.s.height); });
+  fish.forEach(f => { ctx.fillStyle = f.col; const dir = f.vx >= 0 ? 1 : -1, tilt = f.vy < 0 ? -1 : 1; ctx.fillRect(Math.round(f.x) - 1, Math.round(f.y), 3, 1); ctx.fillRect(Math.round(f.x) - 2 * dir, Math.round(f.y) + tilt, 1, 1); });
+  wparts.forEach(p => { ctx.fillStyle = ERA.id === 'e5' ? '#9FFFF6' : '#D8F0FF'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); });
   if (ERA.id !== 'e5') [[34, 121], [150, 124], [212, 119], [286, 123]].forEach(([x, y], i) => {
     if (ERA.id === 'e4') { ctx.fillStyle = '#F6F6F0'; ctx.fillRect(x, y - 1, 3, 2); ctx.fillRect(x + 2, y - 2, 1, 1); ctx.fillStyle = '#F2A81E'; ctx.fillRect(x + 3, y - 2, 1, 1); return; }
     ctx.fillStyle = '#4E9A3E'; ctx.fillRect(x, y, 5, 1); ctx.fillRect(x + 1, y - 1, 3, 1);
@@ -1161,7 +1236,7 @@ function prepSprites() {
 }
 
 let last = performance.now();
-function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; update(dt); draw(); requestAnimationFrame(loop); }
+function loop(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; T += dt; update(dt); draw(); requestAnimationFrame(loop); }
 function fit() { const w = $('#stage').clientWidth, s = Math.floor(w / W); if (s >= 2) { cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; } else { cv.style.width = '100%'; cv.style.height = 'auto'; } }
 addEventListener('resize', fit);
 
@@ -1239,7 +1314,7 @@ function typeChar(raw) {
   if (key === exp) {
     G.c++; G.correct++; G.combo++; G.errAt = false; G.tempo = Math.min(100, G.tempo + 10);
     if (G.combo > G.best) G.best = G.combo;
-    if (G.combo % 30 === 0) toast(`Combo ${G.combo}! Lekker bezig`, 'gold');
+    if (G.combo % 30 === 0) { toast(`Combo ${G.combo}! Lekker bezig`, 'gold'); fireworks(2); }
     if (G.c >= tgt.length) completeItem();
   } else {
     flashKey(raw);
@@ -1250,7 +1325,7 @@ function typeChar(raw) {
 
 function completeItem() {
   const it = G.items[G.i];
-  if (it.r) { G.threat = 0; foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; toast(`${ERA.foe.name} is verjaagd!`, 'ok'); }
+  if (it.r) { G.threat = 0; foe.mode = 'flee'; foe.tx = 345; foe.speed = 110; toast(`${ERA.foe.name} is verjaagd!`, 'ok'); cheerUntil = T + 1; }
   else { G.words++; if (G.L.boss) fire(); else dropBlock(); }
   G.i++; G.c = 0; G.errAt = false;
   ensureItems();
@@ -1352,7 +1427,7 @@ function finish(win) {
   if (L.boss && win) {
     boss.mode = 'flee'; boss.tx = 360; boss.speed = 90;
     toast(`${ERA.boss.name} is verslagen!`, 'ok');
-    setTimeout(() => { dust(214, GROUND, 16, '#A29D94'); confetti(214, GROUND - 20); shake(2); }, 600);
+    setTimeout(() => { dust(214, GROUND, 16, '#A29D94'); confetti(214, GROUND - 20); shake(2); fireworks(8); }, 600);
     if (ERA.id === 'e5' && save.done['e5-l3']) { launchT = T + 1; toast('3, 2, 1... lancering!', 'gold'); }
     G.resultAt = T + (ERA.id === 'e5' ? 3.2 : 2);
   } else if (L.boss) {
@@ -1361,7 +1436,7 @@ function finish(win) {
     G.resultAt = T + 1.8;
   } else {
     const S = G.S;
-    confetti(S.bx + (S.minX + S.maxX) / 2, GROUND - 30);
+    confetti(S.bx + (S.minX + S.maxX) / 2, GROUND - 30); fireworks(5);
     toast(`${S.name} klaar!`, 'ok');
     G.resultAt = T + 1.6;
   }
