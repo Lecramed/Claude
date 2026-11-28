@@ -123,6 +123,12 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
 .pips { display: flex; gap: 4px; }
 .pip { width: 14px; height: 14px; border: 2px solid var(--red); }
 .pip.on { background: var(--red); }
+.hearts { color: var(--red); font-size: 1.15rem; letter-spacing: .12em; line-height: 1; }
+.hearts .e { color: var(--cream-2); }
+.tbar { flex: 0 0 58%; height: 12px; border: 2px solid var(--edge); background: var(--cream); }
+.tbar i { display: block; height: 100%; background: var(--teal); }
+.tbar.low i { background: var(--red); animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .4; } }
 .mini { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .mini b { font-size: 1.1rem; }
 .side .btn { margin-top: auto; font-size: .92rem; padding: 6px 10px; }
@@ -222,6 +228,8 @@ kbd { font-family: var(--font-pixel); font-weight: 700; background: var(--cream)
         <div class="side-top"><span id="projName"></span><span id="projCount"></span></div>
         <div class="seg" id="seg"></div>
         <div class="row-line" id="threatRow"><span>Dreiging</span><span class="pips" id="pips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+        <div class="row-line" id="lifeRow"><span>Levens</span><span class="hearts" id="hearts"></span></div>
+        <div class="row-line" id="tempoRow"><span>Tempo</span><span class="tbar" id="tbar"><i id="tempoFill"></i></span></div>
         <div class="mini"><span><b id="sWpm">–</b> wpm</span><span><b id="sAcc">100</b>%</span><span>combo <b id="sCombo">0</b></span></div>
         <button class="btn ghost" id="quit" type="button">Stoppen (Esc)</button>
       </div>
@@ -981,6 +989,14 @@ function update(dt) {
   if (G && !G.over && !G.L.boss && G.S && G.placed.every(Boolean) && !falling.length) {
     if (!G.doneAt) G.doneAt = T + .5; else if (T >= G.doneAt) finish(true);
   }
+  if (G && !G.L.boss && !G.over && G.start) {
+    G.tempo -= dt * G.drain;
+    if (G.tempo <= 0) { G.tempo = 60; toast('Te traag! Je lokt een aanvaller.', 'bad'); threatUp(); renderAll(); }
+    const low = G.tempo < 30;
+    if (low !== G.lowShown) { G.lowShown = low; renderMsg(); }
+    $('#tempoFill').style.width = Math.max(0, G.tempo) + '%';
+    $('#tbar').classList.toggle('low', low);
+  }
   if (G && G.L.boss && !G.over && G.start) {
     G.p -= dt * (100 / (4.5 * G.L.count));
     if (G.p <= 0) { G.p = 0; finish(false); }
@@ -1175,7 +1191,7 @@ function startLesson(id) {
   const L = ERA.L.find(l => l.id === id);
   const S = L.boss ? null : L.S;
   G = { L, S, items: [], lastWord: '', i: 0, c: 0, errAt: false, correct: 0, errors: 0, combo: 0, best: 0, start: null, end: null,
-        threat: 0, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(), placed: S ? S.blocks.map(() => false) : [], inAir: new Set() };
+        threat: 0, hearts: 3, tempo: 100, drain: 10 * L.target * 5 / 60 * .6, lowShown: false, fatal: false, p: 100, words: 0, over: false, doneAt: 0, resultAt: 0, knocked: new Set(), placed: S ? S.blocks.map(() => false) : [], inAir: new Set() };
   ensureItems();
   view = 'play'; falling = []; bodies = []; shots = []; beams = []; launchT = 0;
   foe.mode = 'off'; foe.x = 345;
@@ -1184,7 +1200,7 @@ function startLesson(id) {
   if (document.activeElement) document.activeElement.blur();
   $('#barRight').innerHTML = `<span>${ERA.n} · ${L.nr}</span><span class="sep"></span><span>${S ? S.verb : L.name}</span>`;
   $('#projName').textContent = S ? S.name : ERA.boss.projName;
-  $('#threatRow').hidden = !!L.boss;
+  $('#threatRow').hidden = $('#lifeRow').hidden = $('#tempoRow').hidden = !!L.boss;
   $('#seg').className = 'seg' + (L.boss ? ' boss' : '');
   $('#seg').innerHTML = '<i></i>'.repeat(S ? S.blocks.length : L.count);
   buildKb(); renderAll(); renderProgress();
@@ -1221,7 +1237,7 @@ function typeChar(raw) {
   const key = G.L.cs ? raw : raw.toLowerCase();
   if (G.start === null) G.start = performance.now();
   if (key === exp) {
-    G.c++; G.correct++; G.combo++;
+    G.c++; G.correct++; G.combo++; G.errAt = false; G.tempo = Math.min(100, G.tempo + 10);
     if (G.combo > G.best) G.best = G.combo;
     if (G.combo % 30 === 0) toast(`Combo ${G.combo}! Lekker bezig`, 'gold');
     if (G.c >= tgt.length) completeItem();
@@ -1268,6 +1284,10 @@ function onError() {
     if (G.p <= 0) finish(false);
     return;
   }
+  threatUp();
+}
+function threatUp() {
+  if (G.over) return;
   G.threat++;
   if (G.threat >= 3) { attack(); return; }
   foe.mode = 'stalk'; foe.speed = 45;
@@ -1280,15 +1300,24 @@ function attack() {
   G.items = G.items.filter((it, k) => !(k > G.i && it.r)); ensureItems();
   if (foe.mode === 'off' || foe.x > 340) foe.x = 345;
   foe.mode = 'charge'; foe.speed = 150; foe.tx = G.S.bx + G.S.maxX + 6;
-  toast(`${ERA.foe.name} valt aan!`, 'bad');
+  G.hearts--;
+  if (G.hearts <= 0) { G.fatal = true; G.over = true; G.end = performance.now(); toast(`${ERA.foe.name} gaat voor de genadeklap!`, 'bad'); }
+  else toast(`${ERA.foe.name} valt aan! Nog ${G.hearts} ${G.hearts === 1 ? 'leven' : 'levens'}.`, 'bad');
 }
 function knockOff(S, idxs, prefix) {
   idxs.forEach(i => { const b = S.blocks[i]; bodies.push({ c: b.c, x: S.bx + b.x, y: GROUND - b.y - b.h, w: b.w, h: b.h, vx: rand(-90, 10), vy: rand(-110, -50), life: 0, g: ERA.boss.kind === 'ufo' && prefix ? -120 : 320 }); });
 }
 function foeHit() {
   foe.mode = 'flee'; foe.tx = 345; foe.speed = 100;
+  if (G && G.fatal && G.S) {
+    const all = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0);
+    all.forEach(i => G.placed[i] = false); knockOff(G.S, all);
+    falling = []; shake(5); dust(foe.x, GROUND, 20);
+    toast('Je bouwplaats is verwoest!', 'bad');
+    G.over = false; finish(false); return;
+  }
   if (!G || G.over || !G.S) return;
-  const idxs = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0).slice(-3);
+  const idxs = G.placed.map((p, i) => p ? i : -1).filter(i => i >= 0).slice(-4);
   idxs.forEach(i => G.placed[i] = false);
   knockOff(G.S, idxs);
   shake(3); dust(foe.x, GROUND, 10);
@@ -1310,7 +1339,7 @@ function bossHit() {
 function finish(win) {
   G.over = true; G.end = performance.now();
   const L = G.L, wpm = speed(), acc = accuracy();
-  const stars = L.boss ? (win ? (acc >= 95 ? 3 : acc >= 85 ? 2 : 1) : 0) : ((acc >= 95 && wpm >= L.target) ? 3 : acc >= 85 ? 2 : 1);
+  const stars = !win ? 0 : L.boss ? (win ? (acc >= 95 ? 3 : acc >= 85 ? 2 : 1) : 0) : ((acc >= 95 && wpm >= L.target) ? 3 : acc >= 85 ? 2 : 1);
   G.res = { win, stars, wpm, acc };
   if (win) {
     save.stars[L.id] = Math.max(save.stars[L.id] || 0, stars);
@@ -1328,6 +1357,8 @@ function finish(win) {
     G.resultAt = T + (ERA.id === 'e5' ? 3.2 : 2);
   } else if (L.boss) {
     boss.mode = 'charge'; boss.tx = 150; boss.speed = 100;
+  } else if (!win) {
+    G.resultAt = T + 1.8;
   } else {
     const S = G.S;
     confetti(S.bx + (S.minX + S.maxX) / 2, GROUND - 30);
@@ -1344,10 +1375,14 @@ function showResult() {
   if (L.boss && win) {
     title = ERA.id === 'e5' ? 'De tijdreis is voltooid!' : `${ERA.n} voltooid!`;
     text = ERA.id === 'e5' ? 'Je hebt alle vijf tijdperken gebouwd, van grot tot raket. Je kent nu het hele toetsenbord. Gefeliciteerd!' : `Je hebt ${ERA.boss.name.toLowerCase()} verslagen. Op naar het volgende tijdperk: ${nextEra.n.toLowerCase()}.`;
+  } else if (!win) {
+    title = 'Je bouwplaats is verwoest!';
+    text = `${ERA.foe.name} viel drie keer aan en nu ligt alles plat. Elke aanval kost een leven. Aanvallers komen af op fouten, maar ook op stilstand: blijf rustig doortypen.`;
   } else if (L.boss) { title = `${ERA.boss.name} was te sterk`; text = 'Je bouwwerken worden hersteld. Rustig en foutloos typen werkt beter dan haasten.'; }
   else { title = `${G.S.name} gebouwd!`; text = G.errors ? `Je maakte ${G.errors} fout${G.errors === 1 ? '' : 'en'} onderweg. Elke aanval kost je blokken die je opnieuw moet bouwen.` : `Geen enkele fout. ${ERA.foe.name} kreeg geen kans.`; }
   let tip;
-  if (L.boss && !win) tip = 'Tip: speel les 3 van dit tijdperk nog eens om sneller te worden.';
+  if (!L.boss && !win) tip = 'Tip: ga niet sneller dan je kunt, maar stop ook niet. Een rustig, gelijkmatig tempo werkt het best.';
+  else if (L.boss && !win) tip = 'Tip: speel les 3 van dit tijdperk nog eens om sneller te worden.';
   else if (acc < 95) tip = 'Tip: typ iets langzamer. Eerst nauwkeurig, de snelheid komt vanzelf.';
   else if (wpm < L.target) tip = `Tip: je typt al nauwkeurig. Haal ${L.target} wpm voor de derde ster.`;
   else tip = 'Drie sterren. Je vingers weten de weg!';
@@ -1453,6 +1488,7 @@ function renderStats() {
   $('#sWpm').textContent = G.start && performance.now() - G.start > 4000 ? speed() : '–';
   $('#sAcc').textContent = accuracy(); $('#sCombo').textContent = G.combo;
   $('#pips').querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < G.threat));
+  $('#hearts').innerHTML = '♥'.repeat(Math.max(0, G.hearts)) + '<span class="e">' + '♥'.repeat(3 - Math.max(0, G.hearts)) + '</span>';
 }
 function renderMsg() {
   const m = $('#msg'), L = G.L;
@@ -1460,7 +1496,10 @@ function renderMsg() {
     const left = 3 - G.threat;
     m.className = 'msg alert';
     m.innerHTML = `${ERA.foe.name} nadert je bouwplaats! ${L.rescueMsg} Typ <kbd>${L.rescue}</kbd>. Nog ${left} fout${left === 1 ? '' : 'en'} en het gaat mis.`;
-  } else if (!G.start) { m.className = 'msg'; m.textContent = L.intro + ' Begin met typen zodra je klaar bent.'; }
+  } else if (!L.boss && G.start && G.tempo < 30) {
+    m.className = 'msg alert';
+    m.textContent = `Doortypen! Als de tempobalk leeg raakt, komt ${ERA.foe.name.toLowerCase()} op je af.`;
+  } else if (!G.start) { m.className = 'msg'; m.textContent = L.intro + ' Pas op: fouten én stilstand lokken aanvallers. Na 3 aanvallen is je bouwplaats verwoest. Begin met typen zodra je klaar bent.'; }
   else { m.className = 'msg'; m.textContent = L.boss ? `Blijf rustig typen. Elke fout brengt ${ERA.boss.name.toLowerCase()} dichterbij.` : 'Kijk naar het scherm, niet naar je handen. Elk goed woord is een blok.'; }
 }
 function renderAll() { if (!G) return; renderStrip(); renderKbHint(); renderStats(); renderMsg(); renderProgress(); }
