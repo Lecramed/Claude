@@ -1391,7 +1391,8 @@ function buildKb() {
   const act = new Set([' ']);
   [...G.L.allowed, ...(G.L.rescue || '')].forEach(ch => { const k = keyFor(ch); act.add(k.k); if (k.shift) act.add(shiftSide(k.k)); });
   const key = (k, label, extra = '') => `<div class="key ${act.has(k) ? FINGER[k] : 'off'}${k === 'f' || k === 'j' ? ' bump' : ''}${extra}" data-k="${k}">${label}</div>`;
-  const rows = ROWS.map((r, ri) => `<div class="krow r${ri}">` + (ri === 3 ? key('shiftL', 'Shift', ' wide') : '') + [...r].map(ch => key(ch, ch.toUpperCase())).join('') + (ri === 3 ? key('shiftR', 'Shift', ' wide') : '') + '</div>');
+  const needDigits = [...'1234567890'].some(d => act.has(d));
+  const rows = ROWS.map((r, ri) => ri === 0 && !needDigits ? '' : `<div class="krow r${ri}">` + (ri === 3 ? key('shiftL', 'Shift', ' wide') : '') + [...r].map(ch => key(ch, ch.toUpperCase())).join('') + (ri === 3 ? key('shiftR', 'Shift', ' wide') : '') + '</div>');
   rows.push(`<div class="krow">${key(' ', 'spatie', ' space')}</div>`);
   $('#kb').innerHTML = rows.join('');
   softShift = false;
