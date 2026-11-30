@@ -51,7 +51,10 @@
       </ol>
       <label for="keyInput">API-sleutel of token</label>
       <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="bijv. 3f2a… of eyJhbGciOi…">
-      <p class="hint">De sleutel wordt alleen in deze browser bewaard.</p>
+      <label for="omdbInput">OMDb-sleutel voor IMDb-scores <span class="opt">(optioneel)</span></label>
+      <input id="omdbInput" type="password" autocomplete="off" spellcheck="false" placeholder="bijv. a1b2c3d4">
+      <p class="hint">Gratis aan te vragen op <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>. Zonder deze sleutel krijg je wel een link naar IMDb, maar geen score.</p>
+      <p class="hint">Sleutels en favorieten worden alleen in deze browser bewaard.</p>
       <p class="err" id="keyErr" hidden></p>
       <div class="actions">
         <button type="button" class="ghost" id="demoBtn">Bekijk demo zonder sleutel</button>

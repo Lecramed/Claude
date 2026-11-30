@@ -11,11 +11,15 @@ window.TMDB = (() => {
   };
 
   let key = store.get('sw_key') || '';
+  let omdbKey = store.get('sw_omdb') || '';
   let demo = !!window.SW_PREVIEW || store.get('sw_demo') === '1';
 
   function setKey(k) { key = (k || '').trim(); store.set('sw_key', key || null); mem.clear(); setDemo(false); }
   function setDemo(on) { demo = !!on; store.set('sw_demo', on ? '1' : null); mem.clear(); }
   const hasAccess = () => demo || !!key;
+  const hasKey = () => !!key;
+  const hasOmdb = () => !!omdbKey;
+  function setOmdb(k) { omdbKey = (k || '').trim(); store.set('sw_omdb', omdbKey || null); }
   const isDemo = () => demo;
   const isToken = (k) => k.startsWith('eyJ');
 
@@ -71,10 +75,19 @@ window.TMDB = (() => {
   const iso = (d) => d.toISOString().slice(0, 10);
   const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
 
+  // Originele titel tonen, behalve bij talen in een ander schrift (Japans, Koreaans, …): dan de vertaalde titel.
+  const NON_LATIN = new Set(['ja', 'ko', 'zh', 'cn', 'th', 'ru', 'uk', 'bg', 'sr', 'mk', 'ar', 'he', 'hi', 'ta', 'te', 'ml', 'kn', 'bn', 'mr', 'ur', 'fa', 'el', 'ka', 'hy', 'km', 'my', 'am', 'pa', 'gu', 'si']);
+  function displayTitle(r) {
+    const local = r.title || r.name || '';
+    const orig = r.original_title || r.original_name || '';
+    return orig && !NON_LATIN.has(r.original_language) ? orig : local;
+  }
+
   const norm = (r, type) => ({
     id: r.id,
     type: type || r.media_type,
-    title: r.title || r.name || '',
+    title: displayTitle(r),
+    local: r.title || r.name || '',
     original: r.original_title || r.original_name || '',
     date: r.release_date || r.first_air_date || '',
     poster: r.poster_path,
@@ -97,7 +110,7 @@ window.TMDB = (() => {
       sort_by: 'popularity.desc',
       'vote_count.gte': type === 'movie' ? 20 : 10,
     });
-    return d.results.map(r => norm(r, type));
+    return d.results.filter(r => r.poster_path).map(r => norm(r, type));
   }
 
   // Nieuw: films die recent uitkwamen, series met recent uitgezonden afleveringen.
@@ -116,13 +129,13 @@ window.TMDB = (() => {
       params['air_date.lte'] = iso(new Date());
     }
     const d = await get(`/discover/${type}`, params);
-    return { items: d.results.map(r => norm(r, type)), totalPages: d.total_pages || 1 };
+    return { items: d.results.filter(r => r.poster_path).map(r => norm(r, type)), totalPages: d.total_pages || 1 };
   }
 
   async function search(query, page = 1) {
     const d = await get('/search/multi', { query, language: LANG, include_adult: 'false', region: REGION, page });
     return {
-      items: d.results.filter(r => r.media_type === 'movie' || r.media_type === 'tv').map(r => norm(r)),
+      items: d.results.filter(r => (r.media_type === 'movie' || r.media_type === 'tv') && r.poster_path).map(r => norm(r)),
       totalPages: d.total_pages || 1,
     };
   }
@@ -130,9 +143,9 @@ window.TMDB = (() => {
   // Zoek één titel (bijv. uit een officiële top 10) op naam en type.
   async function find(title, type) {
     const d = await get(`/search/${type}`, { query: title, language: LANG, include_adult: 'false' });
-    const res = (d.results || []).map(r => norm(r, type));
+    const res = (d.results || []).filter(r => r.poster_path).map(r => norm(r, type));
     const n = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-    return res.find(r => n(r.title) === n(title) || n(r.original) === n(title)) || res[0] || null;
+    return res.find(r => n(r.title) === n(title) || n(r.local) === n(title) || n(r.original) === n(title)) || res[0] || null;
   }
 
   // Welke van onze diensten hebben deze titel in NL?
@@ -152,7 +165,7 @@ window.TMDB = (() => {
   async function details(type, id) {
     const d = await get(`/${type}/${id}`, {
       language: LANG,
-      append_to_response: 'videos,watch/providers,credits',
+      append_to_response: 'videos,watch/providers,credits,external_ids',
       include_video_language: 'nl,en,null',
     });
     if (!d.overview) {
@@ -160,6 +173,36 @@ window.TMDB = (() => {
     }
     return d;
   }
+
+  // IMDb-score via OMDb (optioneel, eigen gratis sleutel).
+  const omdbCache = new Map();
+  async function omdbFetch(imdbId, k) {
+    const r = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(k)}`);
+    const d = await r.json();
+    if (d.Response === 'False') { const e = new Error(d.Error || 'OMDb-fout'); e.status = /key/i.test(d.Error || '') ? 401 : 404; throw e; }
+    return d;
+  }
+  function imdb(imdbId) {
+    if (!omdbKey || !imdbId) return Promise.resolve(null);
+    if (!omdbCache.has(imdbId)) {
+      const cached = (() => { try { return JSON.parse(sessionStorage.getItem('sw:omdb:' + imdbId)); } catch { return null; } })();
+      const p = cached ? Promise.resolve(cached) : omdbFetch(imdbId, omdbKey).then(d => {
+        const out = {
+          rating: d.imdbRating !== 'N/A' ? d.imdbRating : '',
+          votes: d.imdbVotes !== 'N/A' ? d.imdbVotes : '',
+          meta: d.Metascore !== 'N/A' ? d.Metascore : '',
+          rt: ((d.Ratings || []).find(x => x.Source === 'Rotten Tomatoes') || {}).Value || '',
+          awards: d.Awards !== 'N/A' ? d.Awards : '',
+        };
+        try { sessionStorage.setItem('sw:omdb:' + imdbId, JSON.stringify(out)); } catch {}
+        return out;
+      });
+      omdbCache.set(imdbId, p);
+      p.catch(() => omdbCache.delete(imdbId));
+    }
+    return omdbCache.get(imdbId);
+  }
+  const verifyOmdb = (k) => omdbFetch('tt0111161', k);
 
   let genreMap = null;
   async function genres() {
@@ -173,5 +216,5 @@ window.TMDB = (() => {
     return genreMap;
   }
 
-  return { setKey, setDemo, hasAccess, isDemo, verify, img, top, fresh, search, find, availability, parseProviders, details, genres };
+  return { setKey, setDemo, setOmdb, hasAccess, hasKey, hasOmdb, isDemo, verify, verifyOmdb, imdb, displayTitle, img, top, fresh, search, find, availability, parseProviders, details, genres };
 })();
