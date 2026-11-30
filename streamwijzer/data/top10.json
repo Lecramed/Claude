@@ -1,0 +1,137 @@
+{
+  "updated": "2026-11-30T19:56:42.596Z",
+  "country": "NL",
+  "lists": {
+    "netflix": {
+      "source": "Netflix Tudum (officieel)",
+      "url": "https://www.netflix.com/tudum/top10/netherlands",
+      "period": "week",
+      "from": "2026-11-16",
+      "to": "2026-11-22",
+      "movie": [
+        {
+          "rank": 1,
+          "title": "Guarding Stars",
+          "season": "",
+          "weeks": 1
+        },
+        {
+          "rank": 2,
+          "title": "Heartland",
+          "season": "",
+          "weeks": 2
+        },
+        {
+          "rank": 3,
+          "title": "St. Nick & Friends: animals on the loose",
+          "season": "",
+          "weeks": 2
+        },
+        {
+          "rank": 4,
+          "title": "The Christmas Switch",
+          "season": "",
+          "weeks": 2
+        },
+        {
+          "rank": 5,
+          "title": "Russell Brand: Open Secret",
+          "season": "",
+          "weeks": 1
+        },
+        {
+          "rank": 6,
+          "title": "Steps",
+          "season": "",
+          "weeks": 1
+        },
+        {
+          "rank": 7,
+          "title": "Dr. Seuss' The Grinch",
+          "season": "",
+          "weeks": 10
+        },
+        {
+          "rank": 8,
+          "title": "Return to Christmas Creek",
+          "season": "",
+          "weeks": 2
+        },
+        {
+          "rank": 9,
+          "title": "De Club van Sinterklaas en de Race Tegen de Klok",
+          "season": "",
+          "weeks": 1
+        },
+        {
+          "rank": 10,
+          "title": "Those Who Wish Me Dead",
+          "season": "",
+          "weeks": 3
+        }
+      ],
+      "tv": [
+        {
+          "rank": 1,
+          "title": "Black Doves",
+          "season": "Black Doves: Season 2",
+          "weeks": 3
+        },
+        {
+          "rank": 2,
+          "title": "The Body",
+          "season": "The Body: Season 1",
+          "weeks": 2
+        },
+        {
+          "rank": 3,
+          "title": "The Empress",
+          "season": "The Empress: Season 3",
+          "weeks": 2
+        },
+        {
+          "rank": 4,
+          "title": "Lupin",
+          "season": "Lupin: Part 4",
+          "weeks": 5
+        },
+        {
+          "rank": 5,
+          "title": "Taken: Natalee Holloway",
+          "season": "Taken: Natalee Holloway: Season 1",
+          "weeks": 3
+        },
+        {
+          "rank": 6,
+          "title": "Murder in Galicia",
+          "season": "Murder in Galicia: Limited Series",
+          "weeks": 1
+        },
+        {
+          "rank": 7,
+          "title": "Black Doves",
+          "season": "Black Doves: Season 1",
+          "weeks": 7
+        },
+        {
+          "rank": 8,
+          "title": "The Golden Hour",
+          "season": "The Golden Hour: Season 2",
+          "weeks": 3
+        },
+        {
+          "rank": 9,
+          "title": "The Law of Beasts",
+          "season": "The Law of Beasts: Season 1",
+          "weeks": 1
+        },
+        {
+          "rank": 10,
+          "title": "A Couple of Lies",
+          "season": "A Couple of Lies: Limited Series",
+          "weeks": 4
+        }
+      ]
+    }
+  }
+}
