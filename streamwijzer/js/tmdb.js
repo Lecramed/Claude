@@ -12,15 +12,12 @@ window.TMDB = (() => {
 
   let key = store.get('sw_key') || '';
   let omdbKey = store.get('sw_omdb') || '';
-  let demo = !!window.SW_PREVIEW || store.get('sw_demo') === '1';
 
-  function setKey(k) { key = (k || '').trim(); store.set('sw_key', key || null); mem.clear(); setDemo(false); }
-  function setDemo(on) { demo = !!on; store.set('sw_demo', on ? '1' : null); mem.clear(); }
-  const hasAccess = () => demo || !!key;
+  function setKey(k) { key = (k || '').trim(); store.set('sw_key', key || null); mem.clear(); }
+  const hasAccess = () => !!key;
   const hasKey = () => !!key;
   const hasOmdb = () => !!omdbKey;
   function setOmdb(k) { omdbKey = (k || '').trim(); store.set('sw_omdb', omdbKey || null); }
-  const isDemo = () => demo;
   const isToken = (k) => k.startsWith('eyJ');
 
   function cacheGet(url) {
@@ -38,8 +35,7 @@ window.TMDB = (() => {
     try { sessionStorage.setItem('sw:' + url, JSON.stringify({ t: Date.now(), d: data })); } catch {}
   }
 
-  async function get(path, params = {}, k = key, real = false) {
-    if (demo && !real) return window.DEMO.get(path, params);
+  async function get(path, params = {}, k = key) {
     const qs = new URLSearchParams();
     for (const [p, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') qs.set(p, v);
     const headers = { accept: 'application/json' };
@@ -63,7 +59,7 @@ window.TMDB = (() => {
     return p;
   }
 
-  async function verify(k) { await get('/configuration', {}, k, true); }
+  async function verify(k) { await get('/configuration', {}, k); }
 
   function img(path, size = 'w342') {
     if (!path) return '';
@@ -216,5 +212,5 @@ window.TMDB = (() => {
     return genreMap;
   }
 
-  return { setKey, setDemo, setOmdb, hasAccess, hasKey, hasOmdb, isDemo, verify, verifyOmdb, imdb, displayTitle, img, top, fresh, search, find, availability, parseProviders, details, genres };
+  return { setKey, setOmdb, hasAccess, hasKey, hasOmdb, verify, verifyOmdb, imdb, displayTitle, img, top, fresh, search, find, availability, parseProviders, details, genres };
 })();

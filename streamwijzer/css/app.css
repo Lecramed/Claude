@@ -169,10 +169,6 @@ main { padding: 8px 0 40px; min-height: 60vh; outline: none; }
 .ghost { background: var(--bg2); border-color: var(--line); }
 .ghost:hover { border-color: var(--muted); }
 
-/* ---------- Welkom ---------- */
-.welcome { max-width: 640px; margin: 8vh auto 0; padding: 0 24px; text-align: center; }
-.welcome h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 14px; }
-.welcome p { color: var(--muted); font-size: 17px; }
 .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
 
 /* ---------- Dialogen ---------- */
@@ -261,3 +257,26 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
 .d-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 0; }
 .fav-lg.on { border-color: #ff4d6d; color: #ff8fa3; }
 .settings .opt { font-weight: 400; color: var(--muted); }
+
+/* Openbare lijsten zonder sleutel */
+.tlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 32px; padding: 6px 24px 0; }
+.tlist { min-width: 0; }
+.tlist h3 { margin: 10px 0 2px; font-size: 17px; }
+.tlist .sub { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.tlist .sub a { color: var(--muted); }
+.tlist ol { list-style: none; margin: 0; padding: 0; }
+.tlist li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.tlist .r { flex: none; width: 34px; font-size: 26px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); letter-spacing: -.04em; }
+.tlist li:nth-child(-n+3) .r { color: var(--c); }
+.tl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tl-main .t { font-weight: 600; overflow-wrap: anywhere; }
+.tl-main .s { color: var(--muted); font-size: 13px; }
+.tlist .imdb { flex: none; }
+.nolist p { margin: 0; padding: 0 24px; color: var(--muted); }
+.nolist strong { color: var(--fg); }
+.keycta { margin: 28px 24px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); color: var(--muted); font-size: 14px; }
+.keycta .primary { margin-right: 6px; padding: 6px 14px; }
+@media (max-width: 640px) {
+  .tlists, .nolist p { padding-left: 16px; padding-right: 16px; }
+  .keycta { margin: 24px 16px 0; }
+}

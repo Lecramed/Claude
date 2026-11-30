@@ -22,7 +22,7 @@ python3 -m http.server 8000
 
 Open daarna `http://localhost:8000`. Klik op het tandwiel en vul een gratis **TMDB API-sleutel** in
 (account aanmaken op themoviedb.org, daarna Instellingen → API). Je kunt een v3 *API Key* of een v4 *Read Access Token* gebruiken.
-De sleutel wordt alleen in je eigen browser bewaard (localStorage). Zonder sleutel kun je de **demo** bekijken met verzonnen titels.
+De sleutel wordt alleen in je eigen browser bewaard (localStorage). Zonder sleutel toont de app alleen de officiële openbare lijsten (nu: Netflix) als tekst. De app verzint nooit titels of afbeeldingen.
 
 ## Hoe de lijsten tot stand komen
 
@@ -54,7 +54,6 @@ index.html        Pagina-opzet en dialogen
 css/app.css       Styling (donker thema, responsive)
 js/providers.js   Diensten + TMDB provider-ID's (aanpasbaar)
 js/tmdb.js        TMDB-client met cache
-js/demo.js        Demodata zonder sleutel
 js/app.js         Weergaven, zoeken, filters, detailvenster
 scripts/fetch-top10.mjs  Haalt officiële top 10-lijsten op → data/top10.json
 ```

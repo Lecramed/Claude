@@ -220,8 +220,7 @@
     const tok = ++renderToken;
     await officialReady;
     if (tok !== renderToken) return;
-    if (!TMDB.hasAccess()) { main.innerHTML = welcome(); return; }
-    $('#modeNote').textContent = TMDB.isDemo() ? ' · Demomodus: verzonnen titels.' : '';
+    if (!TMDB.hasAccess()) { main.innerHTML = renderNoKey(); return; }
     if (state.query) return renderSearch(tok);
     if (state.provider === 'all') return renderHome(tok);
     return renderProvider(tok);
@@ -318,16 +317,56 @@
     load();
   }
 
-  function welcome() {
-    return `<div class="welcome">
-      <h1>Alle streamingdiensten, één lijst.</h1>
-      <p>Zie de top 10 en de nieuwste films en series van Netflix, HBO Max, SkyShowtime, Prime Video en Videoland, en zoek in alles tegelijk.</p>
-      <div class="actions"><button class="primary" data-open-settings>TMDB-sleutel instellen</button><button class="ghost" data-demo>Bekijk demo</button></div>
-    </div>`;
+  // Zonder TMDB-sleutel: alleen de openbare lijsten, als tekst. Niets verzonnen, geen nepposters.
+  function renderNoKey() {
+    const lists = (official && official.lists) || {};
+    const q = state.query.toLowerCase();
+    const provs = state.provider === 'all' ? PROVIDERS : [providerByKey(state.provider)];
+    const withList = provs.filter(p => lists[p.key]);
+    const without = provs.filter(p => !lists[p.key]);
+    const word = (t) => (t === 'movie' ? 'films' : 'series');
+    const cta = window.SW_PREVIEW
+      ? 'Met een TMDB-sleutel in je eigen versie van de app zie je ook posters, de andere diensten, zoeken in alles, IMDb-scores en trailers.'
+      : '<button class="primary" data-open-settings>TMDB-sleutel instellen</button> voor posters, de andere diensten, zoeken in alles, IMDb-scores en trailers.';
+
+    const row = (e, t) => {
+      const bits = [seasonLabel(e.season) || (t === 'tv' ? 'Serie' : 'Film'), e.weeks > 1 ? `${e.weeks} weken in top 10` : 'nieuw binnen'];
+      return `<li>
+        <span class="r">${e.rank}</span>
+        <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc(bits.join(' · '))}</span></span>
+        <a class="imdb" href="https://www.imdb.com/find/?q=${encodeURIComponent(e.title)}&amp;s=tt" target="_blank" rel="noopener" title="Zoek op IMDb">IMDb</a>
+      </li>`;
+    };
+    const blocks = withList.map(p => {
+      const l = lists[p.key];
+      const cols = types().map(t => {
+        const rows = (l[t] || []).filter(e => !q || e.title.toLowerCase().includes(q));
+        return `<div class="tlist">
+          <h3>Top 10 ${word(t)}</h3>
+          <p class="sub">${officialSub(l)}</p>
+          ${rows.length ? `<ol>${rows.map(e => row(e, t)).join('')}</ol>` : '<p class="empty">Geen treffers.</p>'}
+        </div>`;
+      }).join('');
+      return `<div class="block" style="--c:${p.color}">
+        <div class="block-h"><h2><i></i>${esc(p.name)}</h2></div>
+        <div class="tlists">${cols}</div>
+      </div>`;
+    }).join('');
+    const missing = without.length ? `<div class="block nolist">
+        <p><strong>${without.map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' en $1')}</strong>
+        ${without.length > 1 ? 'publiceren' : 'publiceert'} geen openbare top 10, dus die laat StreamWijzer hier leeg.</p>
+      </div>` : '';
+    return `
+      <div class="intro">
+        <h1>${q ? `Zoeken: “${esc(state.query)}”` : 'Officiële top 10'}</h1>
+        <p>${q ? 'In de openbare lijsten.' : 'Wat Nederland nu het meest kijkt, rechtstreeks uit de openbare lijsten.'}</p>
+      </div>
+      ${blocks}
+      ${missing}
+      <p class="keycta">${cta}</p>`;
   }
   main.addEventListener('click', e => {
     if (e.target.closest('[data-open-settings]')) return openSettings();
-    if (e.target.closest('[data-demo]')) { TMDB.setDemo(true); return update(); }
     const more = e.target.closest('.more[data-p]');
     if (more) { state.provider = more.dataset.p; update(); scrollTo({ top: 0 }); return; }
     const f = e.target.closest('[data-fav]');
@@ -454,7 +493,6 @@
       showErr(err.message);
     } finally { $('#saveKey').disabled = false; $('#saveKey').textContent = 'Opslaan'; }
   });
-  $('#demoBtn').onclick = () => { TMDB.setDemo(true); sdlg.close(); update(); };
   sdlg.addEventListener('click', e => { if (e.target === sdlg) sdlg.close(); });
 
   // ---------- Start ----------
