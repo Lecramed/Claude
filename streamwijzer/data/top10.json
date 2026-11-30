@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T20:27:16.909Z",
+  "updated": "2026-11-30T20:34:45.436Z",
   "country": "NL",
   "lists": {
     "netflix": {
@@ -1030,6 +1030,1190 @@
           "trailer": "https://www.youtube.com/watch?v=7zxh49-bsIk",
           "seasons": "2 seizoenen",
           "url": "https://www.tvgids.nl/binge-kijktip/994221/landman"
+        }
+      ]
+    }
+  },
+  "newReleases": {
+    "netflix": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/netflix",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "Dikkie Dik en de verdwenen knuffel",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Kinderen"
+          ],
+          "description": "Dikkie Dik ontdekt tot zijn grote schrik dat Beer, zijn allerliefste knuffel, plotseling verdwenen is. Gelukkig komt Dikkie Diks vriendinnetje Poes Muis te hulp, want zonder Beer kan hij niet slapen.",
+          "imdb": "tt32439489",
+          "imdbRating": 7.2,
+          "image": "https://tvgidsassets.nl/upload/d/gd/dikkie-dik-en-de-verdwenen-knuffel-1-10446748522-Z-sen.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/dikkie-dik-en-de-verdwenen-knuffel"
+        },
+        {
+          "title": "Flow",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Cat is een solitair dier, maar als zijn thuis wordt verwoest door een grote overstroming, vindt hij onderdak op een boot waar verschillende soorten dieren leven. Ondanks hun verschillen moet hij met hen samenwerken.",
+          "imdb": "tt4772188",
+          "imdbRating": 7.8,
+          "image": "https://tvgidsassets.nl/upload/f/origineel/Flow-poster-0501.jpg",
+          "trailer": "https://www.youtube.com/watch?v=eD06LQzWFTc",
+          "url": "https://www.tvgids.nl/binge-kijktip/2011121/flow"
+        },
+        {
+          "title": "Hollow Man",
+          "type": "movie",
+          "year": "2000",
+          "genres": [
+            "Sciencefiction"
+          ],
+          "description": "Wetenschapper Sebastian Cane ontwikkelt een serum om onzichtbaar te worden. Hij test het middel op zichzelf en het werkt. Maar dan stijgt de macht naar zijn hoofd en wordt hij een gevaar voor zijn omgeving.",
+          "imdb": "tt0164052",
+          "imdbRating": 5.9,
+          "image": "https://tvgidsassets.nl/upload/h/gd/hollow-man-1-10292934742-Z-1Yp.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/hollow-man"
+        },
+        {
+          "title": "Boy Kills World",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Boy is doofstom met een levendige verbeeldingskracht. Wanneer zijn familie wordt vermoord, vlucht Boy naar de jungle en wordt hij door een mysterieuze sjamaan getraind.",
+          "imdb": "tt13923084",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/b/origineel/Boy-Kills-World-poster-3.jpg",
+          "trailer": "https://www.youtube.com/watch?v=tztCsUyiQv8",
+          "url": "https://www.tvgids.nl/binge-kijktip/914001/boy-kills-world"
+        },
+        {
+          "title": "Breathe",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "De luchttoevoer zal in de nabije toekomst schaars zijn, waardoor een moeder en dochter moeten vechten om te overleven wanneer twee vreemden arriveren die wanhopig op zoek zijn naar een zuurstofrijk toevluchtsoord.",
+          "imdb": "tt11540468",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/b/gd/breathe-1-10446748362-Z-T3A.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/breathe-2024"
+        },
+        {
+          "title": "Land of Bad",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een speciale eenheid van het Amerikaanse leger wordt in een hinderlaag gelokt tijdens een missie om inlichtingenmateriaal terug te halen en hun enige overgebleven hoop ligt bij een dronepiloot van de luchtmacht.",
+          "imdb": "tt19864802",
+          "imdbRating": 6.6,
+          "image": "https://tvgidsassets.nl/upload/l/origineel/Land-of-Bad-poster.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/914061/land-of-bad"
+        },
+        {
+          "title": "The Great Escaper",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Drama"
+          ],
+          "description": "De 89-jarige veteraan Bernard Jordan ontsnapt uit het verzorgingstehuis om de 70ste herdenking van D-Day in Normandië bij te wonen.",
+          "imdb": "tt14124080",
+          "imdbRating": 7,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-great-escaper-1-10446748432-Z-d9Y.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-great-escaper"
+        },
+        {
+          "title": "Saints & Sinners",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Terwijl Ierland in de greep is van politiek geweld, leidt Finbar Murphy een rustig leven in een kustplaats. De rust verdwijnt met de komst van een groep terroristen die zich in het dorp komt schuilhouden na een aanslag.",
+          "imdb": "tt15782690",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/s/gd/saints-and-sinners-1-10446748212-Z-rtt.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/saints-sinners"
+        },
+        {
+          "title": "Silent Night",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een gekwelde vader is er getuige van dat zijn zoontje sterft wanneer hij op kerstavond in het kruisvuur van een bende terechtkomt. Terwijl hij herstelt van een wond maakt hij van wraak zijn levensmissie.",
+          "imdb": "tt15799866",
+          "imdbRating": 5.3,
+          "image": "https://tvgidsassets.nl/upload/s/gd/silent-night-2023-1-10446747732-Z-KdS.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/silent-night-2023"
+        },
+        {
+          "title": "The Kill Room",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actiekomedie"
+          ],
+          "description": "Wanneer kunsthandelaar Patrice de crimineel Gordon helpt om via haar kunstgalerie geld wit te wassen, heeft ze iets nodig om te verkopen. Als zijn hitman een schilderij in elkaar flanst, wordt hij onbedoeld een sensatie.",
+          "imdb": "tt11908172",
+          "imdbRating": 5.5,
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Kill-Room.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/898911/the-kill-room"
+        },
+        {
+          "title": "The Expendables 4",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Op een vrachtschip worden er kernwapens gestolen door terroristen. Om een mogelijke Derde Wereldoorlog te voorkomen, worden Barney Ross, Lee Christmas en de andere leden van de Expendables ingeschakeld.",
+          "imdb": "tt3291150",
+          "imdbRating": 4.8,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-expendables-4-1-10446747812-Z-91R.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-expendables-4"
+        },
+        {
+          "title": "Sympathy for the Devil",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "James wordt in zijn auto overvallen door een mysterieuze man die hem onmiddellijk onder schot houdt. Gaandeweg blijkt de passagier niet alleen gevaarlijk, maar ook compleet krankzinnig te zijn.",
+          "imdb": "tt21991654",
+          "imdbRating": 5.5,
+          "image": "https://tvgidsassets.nl/upload/s/gd/sympathy-for-the-devil-1-10446747622-Z-pGd.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/sympathy-for-the-devil"
+        },
+        {
+          "title": "Back on the Strip",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Nadat hij gedumpt wordt door de vrouw van zijn dromen, verhuist Merlin naar Las Vegas om als goochelaar aan de slag te gaan. Onverwacht wordt hij daar aangenomen bij de mannelijke strippersgroep ‘The Chocolate Chips’.",
+          "imdb": "tt6048442",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/b/gd/back-on-the-strip-1-10446747552-Z-bNm.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/back-on-the-strip"
+        },
+        {
+          "title": "Prisoner's Daughter",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Drama"
+          ],
+          "description": "Als hij de diagnose terminale kanker krijgt, wordt Max na twaalf jaar vrijgelaten uit de gevangenis. Hij heeft nog maar één wens: zich verzoenen met zijn dochter Maxine en zijn kleinzoon die hij nog nooit heeft ontmoet.",
+          "imdb": "tt4671326",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/p/gd/prisoner-s-daughter-1-10446747482-Z-Qrd.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/prisoner-s-daughter"
+        },
+        {
+          "title": "Kandahar",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Nadat zijn missie is ontmaskerd, moet een undercover CIA-agent die diep in vijandig gebied in Afghanistan vastzit, zich samen met zijn Afghaanse vertaler een weg banen naar een extractiepunt in Kandahar.",
+          "imdb": "tt5761544",
+          "imdbRating": 6.1,
+          "image": "https://tvgidsassets.nl/upload/k/gd/kandahar-1-9654539181-Z-MuF.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/kandahar"
+        },
+        {
+          "title": "Maybe I Do",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "De jonge Allen en Michelle zijn toe aan de volgende stap in hun relatie. Wanneer ze een etentje plannen met allebei hun ouders, blijkt bij die ontmoeting dat zij elkaar al behoorlijk goed kennen.",
+          "imdb": "tt20879602",
+          "imdbRating": 5,
+          "image": "https://tvgidsassets.nl/upload/m/gd/maybe-i-do-1-9349506811-Z-oSj.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/maybe-i-do"
+        },
+        {
+          "title": "Poker Face",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Actie"
+          ],
+          "description": "",
+          "imdb": "tt14714980",
+          "imdbRating": 5.2,
+          "image": "https://tvgidsassets.nl/upload/p/gd/poker-face-2022-1-10142857061-Z-VTn.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/poker-face"
+        },
+        {
+          "title": "Fall",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "",
+          "imdb": "tt15325794",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/b/origineel/binge_fall_.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/587541/fall"
+        },
+        {
+          "title": "Hot Seat",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "Een ex-hacker wordt gedwongen in te breken in bankinstellingen op hoog niveau. Daarnaast probeert een andere man het gebouw met boobytraps binnen te dringen om een jonge man van de hot seat te krijgen.",
+          "imdb": "tt15690300",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/h/gd/hot-seat-1-10446746822-Z-4nv.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/hot-seat"
+        },
+        {
+          "title": "Moonfall",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Actie"
+          ],
+          "description": "De maan komt in botsing met iets mysterieus waardoor ze van haar baan raakt en in ramkoers komt met planeet aarde.",
+          "imdb": "tt5834426",
+          "imdbRating": 5.2,
+          "image": "https://tvgidsassets.nl/upload/m/gd/moonfall-1-10358657772-Z-JvZ.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/moonfall"
+        }
+      ]
+    },
+    "prime": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/amazon-prime-video",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "De Grote Sinterklaasfilm en de Verdwenen Verlanglijstjes",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kinderen"
+          ],
+          "description": "In het kasteel van Sinterklaas lopen de voorbereidingen op rolletjes totdat Jean-Claude in het gips belandt en zijn nicht Tante Poets de boel komt overnemen.",
+          "imdb": "tt37673530",
+          "imdbRating": 5.3,
+          "image": "https://tvgidsassets.nl/upload/d/gd/de-grote-sinterklaasfilm-en-de-verdwenen-verlanglijstjes-1-10446749202-Z-oam.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/de-grote-sinterklaasfilm-en-de-verdwenen-verlanglijstjes"
+        },
+        {
+          "title": "Bullet Head",
+          "type": "movie",
+          "year": "2017",
+          "genres": [
+            "Misdaad"
+          ],
+          "description": "Na een gedurfde overval sluiten drie voortvluchtigen zich op in een pakhuis om de politie te ontwijken. Daarbinnen bevindt zich nog een groter gevaar.",
+          "imdb": "tt6204340",
+          "imdbRating": 5.4,
+          "image": "https://tvgidsassets.nl/upload/b/gd/bullet-head-1-7803145582-F-0d1.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/bullet-head"
+        },
+        {
+          "title": "De film van Rutger, Thomas & Paco",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Familie"
+          ],
+          "description": "Rutger en Thomas zijn ten einde raad als hun geliefde hond Paco wordt ontvoerd. Iedereen denkt dat zij het zelf hebben gedaan, maar de gemene Tiffy Woefels zit erachter: ze wil van Paco een grote ster maken.",
+          "imdb": "tt36650010",
+          "imdbRating": 5.4,
+          "image": "https://tvgidsassets.nl/upload/d/gd/de-film-van-rutger-thomas-and-paco-1-10446748892-F-nEa.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/de-film-van-rutger-thomas-paco"
+        },
+        {
+          "title": "Fashion Girls",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Volgt een groep tieners die leren van hun lichaam te houden door middel van inclusieve modeontwerpen en vriendschap.",
+          "imdb": "tt15823456",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/f/gd/fashion-girls-1-10446748822-F-MTZ.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/fashion-girls"
+        },
+        {
+          "title": "Flow",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Cat is een solitair dier, maar als zijn thuis wordt verwoest door een grote overstroming, vindt hij onderdak op een boot waar verschillende soorten dieren leven. Ondanks hun verschillen moet hij met hen samenwerken.",
+          "imdb": "tt4772188",
+          "imdbRating": 7.8,
+          "image": "https://tvgidsassets.nl/upload/f/origineel/Flow-poster-0501.jpg",
+          "trailer": "https://www.youtube.com/watch?v=eD06LQzWFTc",
+          "url": "https://www.tvgids.nl/binge-kijktip/2011121/flow"
+        },
+        {
+          "title": "200% wolf",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Wanneer de eigenzinnige wens van Freddy Lupin hem in een weerwolf verandert en een ondeugende maangeest op aarde deponeert, moet Freddy de kosmische orde herstellen voordat de aarde en de maan met elkaar botsen.",
+          "imdb": "tt27722575",
+          "imdbRating": 5.7,
+          "image": "https://tvgidsassets.nl/upload/2/gd/200-wolf-1-10446748652-Z-g3l.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/200-wolf"
+        },
+        {
+          "title": "Confession",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "",
+          "imdb": "tt11920630",
+          "imdbRating": 5.9,
+          "image": "https://tvgidsassets.nl/upload/c/gd/confession-2023-1-10446748602-Z-O5C.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/confession-2023"
+        },
+        {
+          "title": "Dikkie Dik en de verdwenen knuffel",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Kinderen"
+          ],
+          "description": "Dikkie Dik ontdekt tot zijn grote schrik dat Beer, zijn allerliefste knuffel, plotseling verdwenen is. Gelukkig komt Dikkie Diks vriendinnetje Poes Muis te hulp, want zonder Beer kan hij niet slapen.",
+          "imdb": "tt32439489",
+          "imdbRating": 7.2,
+          "image": "https://tvgidsassets.nl/upload/d/gd/dikkie-dik-en-de-verdwenen-knuffel-1-10446748522-Z-sen.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/dikkie-dik-en-de-verdwenen-knuffel"
+        },
+        {
+          "title": "Boy Kills World",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Boy is doofstom met een levendige verbeeldingskracht. Wanneer zijn familie wordt vermoord, vlucht Boy naar de jungle en wordt hij door een mysterieuze sjamaan getraind.",
+          "imdb": "tt13923084",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/b/origineel/Boy-Kills-World-poster-3.jpg",
+          "trailer": "https://www.youtube.com/watch?v=tztCsUyiQv8",
+          "url": "https://www.tvgids.nl/binge-kijktip/914001/boy-kills-world"
+        },
+        {
+          "title": "Breathe",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "De luchttoevoer zal in de nabije toekomst schaars zijn, waardoor een moeder en dochter moeten vechten om te overleven wanneer twee vreemden arriveren die wanhopig op zoek zijn naar een zuurstofrijk toevluchtsoord.",
+          "imdb": "tt11540468",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/b/gd/breathe-1-10446748362-Z-T3A.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/breathe-2024"
+        },
+        {
+          "title": "Land of Bad",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een speciale eenheid van het Amerikaanse leger wordt in een hinderlaag gelokt tijdens een missie om inlichtingenmateriaal terug te halen en hun enige overgebleven hoop ligt bij een dronepiloot van de luchtmacht.",
+          "imdb": "tt19864802",
+          "imdbRating": 6.6,
+          "image": "https://tvgidsassets.nl/upload/l/origineel/Land-of-Bad-poster.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/914061/land-of-bad"
+        },
+        {
+          "title": "The Great Escaper",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Drama"
+          ],
+          "description": "De 89-jarige veteraan Bernard Jordan ontsnapt uit het verzorgingstehuis om de 70ste herdenking van D-Day in Normandië bij te wonen.",
+          "imdb": "tt14124080",
+          "imdbRating": 7,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-great-escaper-1-10446748432-Z-d9Y.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-great-escaper"
+        },
+        {
+          "title": "Teddy's Kerstfeest",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Avontuur"
+          ],
+          "description": "Tijdens Maria’s bezoek aan de kerstmarkt ontdekt ze plotseling een ongelofelijk geheim: de liefste teddybeer Teddy heeft zijn hoofd bewogen, hij leeft. Ze wil hem voor zich winnen, maar Teddy heeft andere plannen.",
+          "imdb": "tt21054736",
+          "imdbRating": 6.1,
+          "image": "https://tvgidsassets.nl/upload/t/gd/teddy-s-kerstfeest-1-10446748282-F-SCE.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/teddy-s-kerstfeest"
+        },
+        {
+          "title": "Saints & Sinners",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Terwijl Ierland in de greep is van politiek geweld, leidt Finbar Murphy een rustig leven in een kustplaats. De rust verdwijnt met de komst van een groep terroristen die zich in het dorp komt schuilhouden na een aanslag.",
+          "imdb": "tt15782690",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/s/gd/saints-and-sinners-1-10446748212-Z-rtt.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/saints-sinners"
+        },
+        {
+          "title": "Hijacked: 97 Minutes to Live",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "De tijd tikt als een gekaapt 767-vliegtuig een dreigende ramp tegemoet gaat wanneer de brandstofvoorraad afneemt, met nog maar 97 minuten te gaan.",
+          "imdb": "tt16496386",
+          "imdbRating": 3.8,
+          "image": "https://tvgidsassets.nl/upload/h/gd/hijacked-97-minutes-to-live-1-10446748152-Z-Low.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/hijacked-97-minutes-to-live"
+        },
+        {
+          "title": "Silent Night",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een gekwelde vader is er getuige van dat zijn zoontje sterft wanneer hij op kerstavond in het kruisvuur van een bende terechtkomt. Terwijl hij herstelt van een wond maakt hij van wraak zijn levensmissie.",
+          "imdb": "tt15799866",
+          "imdbRating": 5.3,
+          "image": "https://tvgidsassets.nl/upload/s/gd/silent-night-2023-1-10446747732-Z-KdS.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/silent-night-2023"
+        },
+        {
+          "title": "The Kill Room",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actiekomedie"
+          ],
+          "description": "Wanneer kunsthandelaar Patrice de crimineel Gordon helpt om via haar kunstgalerie geld wit te wassen, heeft ze iets nodig om te verkopen. Als zijn hitman een schilderij in elkaar flanst, wordt hij onbedoeld een sensatie.",
+          "imdb": "tt11908172",
+          "imdbRating": 5.5,
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Kill-Room.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/898911/the-kill-room"
+        },
+        {
+          "title": "The Expendables 4",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Op een vrachtschip worden er kernwapens gestolen door terroristen. Om een mogelijke Derde Wereldoorlog te voorkomen, worden Barney Ross, Lee Christmas en de andere leden van de Expendables ingeschakeld.",
+          "imdb": "tt3291150",
+          "imdbRating": 4.8,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-expendables-4-1-10446747812-Z-91R.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-expendables-4"
+        },
+        {
+          "title": "Sympathy for the Devil",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "James wordt in zijn auto overvallen door een mysterieuze man die hem onmiddellijk onder schot houdt. Gaandeweg blijkt de passagier niet alleen gevaarlijk, maar ook compleet krankzinnig te zijn.",
+          "imdb": "tt21991654",
+          "imdbRating": 5.5,
+          "image": "https://tvgidsassets.nl/upload/s/gd/sympathy-for-the-devil-1-10446747622-Z-pGd.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/sympathy-for-the-devil"
+        },
+        {
+          "title": "Back on the Strip",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Nadat hij gedumpt wordt door de vrouw van zijn dromen, verhuist Merlin naar Las Vegas om als goochelaar aan de slag te gaan. Onverwacht wordt hij daar aangenomen bij de mannelijke strippersgroep ‘The Chocolate Chips’.",
+          "imdb": "tt6048442",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/b/gd/back-on-the-strip-1-10446747552-Z-bNm.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/back-on-the-strip"
+        }
+      ]
+    },
+    "videoland": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/videoland",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "A Suite Holiday Romance",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Sabrina verblijft tijdens de feestdagen in een luxe hotel in New York om memoires te schrijven. Daar ontmoet ze de Britse Ian, met wie ze verliefd wordt. Beiden blijken zich anders voor te doen dan ze zijn.",
+          "imdb": "tt38354975",
+          "imdbRating": 6.5,
+          "image": "https://tvgidsassets.nl/upload/a/gd/a-suite-holiday-romance-1-10446749392-Z-Omp.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/a-suite-holiday-romance"
+        },
+        {
+          "title": "The Santa Class",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Kate neemt de noodlijdende kerstmannenschool van haar vader over. Wanneer ze een man met geheugenverlies vindt die mogelijk de echte Kerstman is, probeert ze hem te helpen en tegelijk de school van sluiting te redden.",
+          "imdb": "tt32684804",
+          "imdbRating": 6.9,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-santa-class-1-10443959002-Z-V47.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-santa-class"
+        },
+        {
+          "title": "Tidings for the Season",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Nieuwslezer Adam ontmoet vlak voor de feestdagen Robbie, zijn grootste fan. Robbie vraagt hem om ook positieve verhalen te brengen. De jongen en zijn moeder Lucy leren hem wat echt belangrijk is.",
+          "imdb": "tt38353925",
+          "imdbRating": 6.5,
+          "image": "https://tvgidsassets.nl/upload/t/gd/tidings-for-the-season-1-10446748952-Z-qu8.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/tidings-for-the-season"
+        },
+        {
+          "title": "De Grote Sinterklaasfilm en de Verdwenen Verlanglijstjes",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kinderen"
+          ],
+          "description": "In het kasteel van Sinterklaas lopen de voorbereidingen op rolletjes totdat Jean-Claude in het gips belandt en zijn nicht Tante Poets de boel komt overnemen.",
+          "imdb": "tt37673530",
+          "imdbRating": 5.3,
+          "image": "https://tvgidsassets.nl/upload/d/gd/de-grote-sinterklaasfilm-en-de-verdwenen-verlanglijstjes-1-10446749202-Z-oam.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/de-grote-sinterklaasfilm-en-de-verdwenen-verlanglijstjes"
+        },
+        {
+          "title": "She's Making A List",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Isabel beoordeelt welke kinderen op de brave of stoute lijst van de Kerstman komen. Wanneer ze verliefd wordt op de vader van een ondeugend meisje, begint ze aan haar regels te twijfelen.",
+          "imdb": "tt38354965",
+          "imdbRating": 6.2,
+          "image": "https://tvgidsassets.nl/upload/s/gd/she-s-making-a-list-1-10446749362-Z-0Id.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/she-s-making-a-list"
+        },
+        {
+          "title": "A Royal Montana Christmas",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Romantiek"
+          ],
+          "description": "Een prinses die voor de feestdagen even tot rust wil komen, reist naar een ranch in Montana en ontmoet daar een charmante gids.",
+          "imdb": "tt36364046",
+          "imdbRating": 5.9,
+          "image": "https://tvgidsassets.nl/upload/a/gd/a-royal-montana-christmas-1-10446749342-Z-tak.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/a-royal-montana-christmas"
+        },
+        {
+          "title": "A Make Or Break Holiday",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Liv en Daniel vieren voor het eerst Kerstmis met beide families. Als ergernissen tot een ruzie leiden, besluiten ze tijdelijk uit elkaar te gaan. Om de feestdagen niet te verpesten, doen ze tegenover hun familie alsof.",
+          "imdb": "tt38354998",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/a/gd/a-make-or-break-holiday-1-10446749312-Z-IyI.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/a-make-or-break-holiday"
+        },
+        {
+          "title": "A Keller Christmas Vacation",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Anne en Ben nemen hun drie volwassen kinderen mee op een kerstcruise over de Donau. Tijdens de reis zorgen romantiek en een familiegeheim ervoor dat ze weer naar elkaar toegroeien.",
+          "imdb": "tt38353730",
+          "imdbRating": 6.3,
+          "image": "https://tvgidsassets.nl/upload/a/gd/a-keller-christmas-vacation-1-10446748972-Z-LQB.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/a-keller-christmas-vacation"
+        },
+        {
+          "title": "Christmas On Duty",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Rivalen Blair en Josh moeten tijdens de kerstdagen samenwerken wanneer een sneeuwstorm de cadeaulevering op hun legerbasis verhindert.",
+          "imdb": "tt37133902",
+          "imdbRating": 5.5,
+          "image": "https://tvgidsassets.nl/upload/c/gd/christmas-on-duty-1-10446749282-Z-iyN.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/christmas-on-duty"
+        },
+        {
+          "title": "Christmas Above The Clouds",
+          "type": "movie",
+          "year": "2025",
+          "genres": [
+            "Kerst"
+          ],
+          "description": "Ella Neezer probeert Kerstmis te ontvluchten, maar het neemt een onverwachte wending. Geesten uit haar verleden, heden en toekomst dwingen haar stil te staan bij de keuzes die haar succesvol, maar ook eenzaam maakten.",
+          "imdb": "tt38183872",
+          "imdbRating": 6.8,
+          "image": "https://tvgidsassets.nl/upload/c/gd/christmas-above-the-clouds-1-10446749252-Z-dVW.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/christmas-above-the-clouds"
+        },
+        {
+          "title": "Boy Kills World",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Boy is doofstom met een levendige verbeeldingskracht. Wanneer zijn familie wordt vermoord, vlucht Boy naar de jungle en wordt hij door een mysterieuze sjamaan getraind.",
+          "imdb": "tt13923084",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/b/origineel/Boy-Kills-World-poster-3.jpg",
+          "trailer": "https://www.youtube.com/watch?v=tztCsUyiQv8",
+          "url": "https://www.tvgids.nl/binge-kijktip/914001/boy-kills-world"
+        },
+        {
+          "title": "Breathe",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "De luchttoevoer zal in de nabije toekomst schaars zijn, waardoor een moeder en dochter moeten vechten om te overleven wanneer twee vreemden arriveren die wanhopig op zoek zijn naar een zuurstofrijk toevluchtsoord.",
+          "imdb": "tt11540468",
+          "imdbRating": 4.3,
+          "image": "https://tvgidsassets.nl/upload/b/gd/breathe-1-10446748362-Z-T3A.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/breathe-2024"
+        },
+        {
+          "title": "Killing Gunther",
+          "type": "movie",
+          "year": "2017",
+          "genres": [
+            "Actiekomedie"
+          ],
+          "description": "Een groep excentrieke huurmoordenaars is Gunther, 's werelds meest beruchte huurmoordenaar, helemaal zat en besluit hem te doden. Dit is makkelijker gezegd dan gedaan, Gunther is ze steeds een stapje voor.",
+          "imdb": "tt5689068",
+          "imdbRating": 4.8,
+          "image": "https://tvgidsassets.nl/upload/k/gd/killing-gunther-2-10287692532-H-mWj.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/killing-gunther"
+        },
+        {
+          "title": "Six Minutes to Midnight",
+          "type": "movie",
+          "year": "2020",
+          "genres": [
+            "Drama"
+          ],
+          "description": "Zeventien dagen voor de start van de Tweede Wereldoorlog verdwijnt een Engelse leraar van een privéschool met twintig Duitse tienermeisjes. Thomas Miller krijgt de opdracht om in het geheim uit te vinden wat er gebeurd is.",
+          "imdb": "tt5114840",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/s/gd/six-minutes-to-midnight-1-10446739882-F-GIH.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/six-minutes-to-midnight"
+        },
+        {
+          "title": "The Great Escaper",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Drama"
+          ],
+          "description": "De 89-jarige veteraan Bernard Jordan ontsnapt uit het verzorgingstehuis om de 70ste herdenking van D-Day in Normandië bij te wonen.",
+          "imdb": "tt14124080",
+          "imdbRating": 7,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-great-escaper-1-10446748432-Z-d9Y.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-great-escaper"
+        },
+        {
+          "title": "Land of Bad",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een speciale eenheid van het Amerikaanse leger wordt in een hinderlaag gelokt tijdens een missie om inlichtingenmateriaal terug te halen en hun enige overgebleven hoop ligt bij een dronepiloot van de luchtmacht.",
+          "imdb": "tt19864802",
+          "imdbRating": 6.6,
+          "image": "https://tvgidsassets.nl/upload/l/origineel/Land-of-Bad-poster.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/914061/land-of-bad"
+        },
+        {
+          "title": "200% wolf",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Wanneer de eigenzinnige wens van Freddy Lupin hem in een weerwolf verandert en een ondeugende maangeest op aarde deponeert, moet Freddy de kosmische orde herstellen voordat de aarde en de maan met elkaar botsen.",
+          "imdb": "tt27722575",
+          "imdbRating": 5.7,
+          "image": "https://tvgidsassets.nl/upload/2/gd/200-wolf-1-10446748652-Z-g3l.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/200-wolf"
+        },
+        {
+          "title": "Saints & Sinners",
+          "type": "movie",
+          "year": "2023",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Terwijl Ierland in de greep is van politiek geweld, leidt Finbar Murphy een rustig leven in een kustplaats. De rust verdwijnt met de komst van een groep terroristen die zich in het dorp komt schuilhouden na een aanslag.",
+          "imdb": "tt15782690",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/s/gd/saints-and-sinners-1-10446748212-Z-rtt.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/saints-sinners"
+        },
+        {
+          "title": "Flow",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Cat is een solitair dier, maar als zijn thuis wordt verwoest door een grote overstroming, vindt hij onderdak op een boot waar verschillende soorten dieren leven. Ondanks hun verschillen moet hij met hen samenwerken.",
+          "imdb": "tt4772188",
+          "imdbRating": 7.8,
+          "image": "https://tvgidsassets.nl/upload/f/origineel/Flow-poster-0501.jpg",
+          "trailer": "https://www.youtube.com/watch?v=eD06LQzWFTc",
+          "url": "https://www.tvgids.nl/binge-kijktip/2011121/flow"
+        },
+        {
+          "title": "Dikkie Dik en de verdwenen knuffel",
+          "type": "movie",
+          "year": "2024",
+          "genres": [
+            "Kinderen"
+          ],
+          "description": "Dikkie Dik ontdekt tot zijn grote schrik dat Beer, zijn allerliefste knuffel, plotseling verdwenen is. Gelukkig komt Dikkie Diks vriendinnetje Poes Muis te hulp, want zonder Beer kan hij niet slapen.",
+          "imdb": "tt32439489",
+          "imdbRating": 7.2,
+          "image": "https://tvgidsassets.nl/upload/d/gd/dikkie-dik-en-de-verdwenen-knuffel-1-10446748522-Z-sen.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/dikkie-dik-en-de-verdwenen-knuffel"
+        }
+      ]
+    },
+    "disney": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/disney_plus",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "Transformers",
+          "type": "movie",
+          "year": "2007",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Tiener Sam Witwicky krijgt zijn eerste auto: een oude, gele Camaro. Maar de wagen is geen gewoon voertuig maar een buitenaardse robot. Hij hoort bij de zogenoemde Autobots die de mensen en de aarde tegen de vijandige Decepticons beschermen. Sam en zijn vriendin komen in een galactische strijd terecht.",
+          "imdb": "tt0418279",
+          "imdbRating": 7.1,
+          "image": "https://tvgidsassets.nl/upload/t/gd/transformers-1-9474589721-F-FFB.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/transformers"
+        },
+        {
+          "title": "Adios Amigos",
+          "type": "movie",
+          "year": "2016",
+          "genres": [
+            "Drama"
+          ],
+          "description": "Drie vrienden met een lichamelijke handicap gaan op een wilde roadtrip naar Spanje in de hoop dat ze daar hun eerste seksuele ervaring zullen opdoen.",
+          "imdb": "tt5259134",
+          "imdbRating": 6.6,
+          "image": "https://tvgidsassets.nl/upload/a/gd/adios-amigos-1-8088532262-F-HVG.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/adios-amigos"
+        }
+      ]
+    },
+    "hbo": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/hbo-max",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "Moonfall",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Actie"
+          ],
+          "description": "De maan komt in botsing met iets mysterieus waardoor ze van haar baan raakt en in ramkoers komt met planeet aarde.",
+          "imdb": "tt5834426",
+          "imdbRating": 5.2,
+          "image": "https://tvgidsassets.nl/upload/m/gd/moonfall-1-10358657772-Z-JvZ.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/moonfall"
+        },
+        {
+          "title": "The Ice Road",
+          "type": "movie",
+          "year": "2021",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "Nadat een diamantmijn in het verre noorden van Canada is ingestort, zet een man alles op alles om de gevangen mijnwerkers te redden.",
+          "imdb": "tt3758814",
+          "imdbRating": 5.7,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-ice-road-1-7842242332-Z-431.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-ice-road"
+        },
+        {
+          "title": "Honest Thief",
+          "type": "movie",
+          "year": "2020",
+          "genres": [
+            "Actie"
+          ],
+          "description": "De beruchte bankovervaller Tom besluit zichzelf aan te geven. Maar als hij de FBI belt en bekent wordt hij vierkant uitgelachen. Na wat aandringen gaan agenten Nivens en Hall op onderzoek uit en ontdekken dat Tom de waarheid spreekt! Zij hebben alleen eigen plannen met Toms’ gestolen geld…",
+          "imdb": "tt1838556",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/h/gd/honest-thief-1-7872914402-F-zM6.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/honest-thief"
+        },
+        {
+          "title": "The Survivor",
+          "type": "movie",
+          "year": "2021",
+          "genres": [
+            "Biografie"
+          ],
+          "description": "Een overlevende van de Holocaust die in Auschwitz werd gedwongen tegen andere gevangenen te vechten, gaat boksen in New York om aansluiting met zijn verleden te vinden.",
+          "imdb": "tt9242528",
+          "imdbRating": 6.7,
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-survivor-1-7873321172-F-o1X.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/the-survivor"
+        },
+        {
+          "title": "Blacklight",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Actie"
+          ],
+          "description": "FBI-agent Travis Block ontdekt een complot waarbij onschuldige burgers het doelwit zijn. Hij steekt hier een stokje voor.",
+          "imdb": "tt14060094",
+          "imdbRating": 4.9,
+          "image": "https://tvgidsassets.nl/upload/b/gd/blacklight-1-9638331591-Z-cLi.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/blacklight"
+        },
+        {
+          "title": "Fall",
+          "type": "movie",
+          "year": "2022",
+          "genres": [
+            "Thriller"
+          ],
+          "description": "",
+          "imdb": "tt15325794",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/b/origineel/binge_fall_.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/587541/fall"
+        },
+        {
+          "title": "Soof 2",
+          "type": "movie",
+          "year": "2016",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Na een flinke dosis relatietherapie lijkt de koek voor Soof en Kasper echt op. Soof probeert het van de zonnige kant te bekijken, maar is de controle over haar toch al chaotische leven volledig kwijt.",
+          "imdb": "tt5589768",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/s/gd/soof-2-1-7800644192-Z-3c6.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/soof-2"
+        },
+        {
+          "title": "All You Need Is Love",
+          "type": "movie",
+          "year": "2018",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Net voor de jaarlijkse kerstspecial wordt de populaire tv-presentator Maarten ter Horst vermist. Hierop volgt een maffe zoektocht naar zijn vervanger en de nodige romantiek.",
+          "imdb": "tt8161226",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/a/gd/all-you-need-is-love-2018-1-7803868252-F-vDA.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/all-you-need-is-love"
+        },
+        {
+          "title": "Midway",
+          "type": "movie",
+          "year": "2019",
+          "genres": [
+            "Oorlog"
+          ],
+          "description": "De Amerikaanse marine weet zich te herstellen nadat de Japanners dachten de Amerikaanse vloot in Pearl Harbor geheel tot zinken te hebben gebracht. Ze gaan opnieuw de strijd aan, dit keer om het strategische eiland Midway.",
+          "imdb": "tt6924650",
+          "imdbRating": 6.7,
+          "image": "https://tvgidsassets.nl/upload/m/gd/midway-1-7588794682-Z-vDz.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/midway"
+        },
+        {
+          "title": "Angel Has Fallen",
+          "type": "movie",
+          "year": "2018",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Mike Banning is benoemd tot hoofd van de Secret Service. Maar wanneer er een aanslag op de Amerikaanse president wordt gepleegd, is Banning ineens de hoofdverdachte.",
+          "imdb": "tt6189022",
+          "imdbRating": 6.4,
+          "image": "https://tvgidsassets.nl/upload/a/gd/angel-has-fallen-1-7800564202-Z-x9v.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/angel-has-fallen"
+        },
+        {
+          "title": "The Meg",
+          "type": "movie",
+          "year": "2018",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Een onderzeeër wordt aangevallen door een enorm wezen dat voorheen als uitgestorven werd beschouwd. De duikboot ligt nu uitgeschakeld op de bodem van de diepste geul in de Stille Oceaan met de bemanning nog aan boord.",
+          "imdb": "tt4779682",
+          "imdbRating": 5.7,
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Meg-poster.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/83341/the-meg"
+        }
+      ]
+    },
+    "skyshowtime": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/nieuw/skyshowtime",
+      "note": "Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.",
+      "fetched": "2026-11-30",
+      "items": [
+        {
+          "title": "Renesse",
+          "type": "movie",
+          "year": "2016",
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Puber Bas krijgt van zijn stervende opa het advies om niet te lang wachten met vrouwen versieren. Hij besluit het advies op te volgen in de zomervakantie. Samen met zijn vreemde neef Thijs en twee vrienden Luca en Daniel gaat Bas naar Renesse. Maar zijn gênante vrienden maken zijn kansen om een meisje te scoren met de dag kleiner.",
+          "imdb": "tt4809458",
+          "imdbRating": 5,
+          "image": "https://tvgidsassets.nl/upload/r/gd/renesse-1-10446740262-F-A9Y.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/renesse"
+        },
+        {
+          "title": "Soof 2",
+          "type": "movie",
+          "year": "2016",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Na een flinke dosis relatietherapie lijkt de koek voor Soof en Kasper echt op. Soof probeert het van de zonnige kant te bekijken, maar is de controle over haar toch al chaotische leven volledig kwijt.",
+          "imdb": "tt5589768",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/s/gd/soof-2-1-7800644192-Z-3c6.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/soof-2"
+        },
+        {
+          "title": "Zwaar verliefd!",
+          "type": "movie",
+          "year": "2018",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Als Isa, een jonge, sympathieke en succesvolle dierenarts op een dag de labrador van Ruben redt van een chocoladevergiftiging, valt ze als een blok voor zijn baasje.",
+          "imdb": "tt7442044",
+          "imdbRating": 5.9,
+          "image": "https://tvgidsassets.nl/upload/z/gd/zwaar-verliefd-1-7803867742-F-2d9.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/zwaar-verliefd"
+        },
+        {
+          "title": "Voor elkaar gemaakt",
+          "type": "movie",
+          "year": "2017",
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Nu hij onvruchtbaar is, heeft Felix ineens een kinderwens. Zijn broer ontdekt dat de donatie die hij ooit deed bij de spermabank bij Jip terecht is gekomen. Felix wil vader worden van haar ongeboren kind.",
+          "imdb": "tt5749956",
+          "imdbRating": 6.2,
+          "image": "https://tvgidsassets.nl/upload/v/gd/voor-elkaar-gemaakt-2-10446740722-H-Rnm.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/voor-elkaar-gemaakt"
+        },
+        {
+          "title": "Dora (2024)",
+          "type": "tv",
+          "year": "2024",
+          "genres": [
+            "Animatie"
+          ],
+          "description": "Volg Dora, 's werelds grootste ontdekkingsreiziger, Boots en de rest van hun vrienden terwijl ze grotere uitdagingen dan ooit aangaan, obstakels overwinnen en vrienden helpen.",
+          "imdb": "tt15387926",
+          "imdbRating": 3.6,
+          "image": "https://tvgidsassets.nl/upload/d/gd/dora-2024-dora-2024-1-9039503701-SG-Mkn.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/serie/dora-2024"
+        },
+        {
+          "title": "All You Need Is Love",
+          "type": "movie",
+          "year": "2018",
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Net voor de jaarlijkse kerstspecial wordt de populaire tv-presentator Maarten ter Horst vermist. Hierop volgt een maffe zoektocht naar zijn vervanger en de nodige romantiek.",
+          "imdb": "tt8161226",
+          "imdbRating": 6,
+          "image": "https://tvgidsassets.nl/upload/a/gd/all-you-need-is-love-2018-1-7803868252-F-vDA.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/all-you-need-is-love"
+        },
+        {
+          "title": "Adios Amigos",
+          "type": "movie",
+          "year": "2016",
+          "genres": [
+            "Drama"
+          ],
+          "description": "Drie vrienden met een lichamelijke handicap gaan op een wilde roadtrip naar Spanje in de hoop dat ze daar hun eerste seksuele ervaring zullen opdoen.",
+          "imdb": "tt5259134",
+          "imdbRating": 6.6,
+          "image": "https://tvgidsassets.nl/upload/a/gd/adios-amigos-1-8088532262-F-HVG.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/adios-amigos"
+        },
+        {
+          "title": "Transformers",
+          "type": "movie",
+          "year": "2007",
+          "genres": [
+            "Actie"
+          ],
+          "description": "Tiener Sam Witwicky krijgt zijn eerste auto: een oude, gele Camaro. Maar de wagen is geen gewoon voertuig maar een buitenaardse robot. Hij hoort bij de zogenoemde Autobots die de mensen en de aarde tegen de vijandige Decepticons beschermen. Sam en zijn vriendin komen in een galactische strijd terecht.",
+          "imdb": "tt0418279",
+          "imdbRating": 7.1,
+          "image": "https://tvgidsassets.nl/upload/t/gd/transformers-1-9474589721-F-FFB.jpg",
+          "trailer": "",
+          "url": "https://www.tvgids.nl/film/transformers"
         }
       ]
     }

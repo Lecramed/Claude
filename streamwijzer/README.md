@@ -3,7 +3,7 @@
 Eén overzicht van **Netflix, HBO Max, SkyShowtime, Prime Video, Videoland en Disney+** (aanbod in Nederland):
 
 - **Top 10** per dienst (films, series of allebei)
-- **Net verschenen**: recent uitgekomen films en series met nieuwe afleveringen
+- **Net verschenen**: per dienst wat er recent is toegevoegd (volgens TVgids.nl)
 - **Zoeken over alle diensten tegelijk**, met per titel bij welke dienst(en) hij staat
 - Detailvenster met afbeeldingen, beschrijving, genres, cast, beschikbaarheid en **trailer** (YouTube)
 - **Originele titels** (bij talen met een ander schrift, zoals Japans of Koreaans, de vertaalde titel); de Nederlandse titel staat in het detailvenster
@@ -39,9 +39,12 @@ De data komt van [TMDB](https://www.themoviedb.org/); de beschikbaarheid per die
   (zelfde uitgever als Binge; robots.txt staat alles toe). Elke titel wordt aangevuld met de gegevens die Binge.nl
   voor hetzelfde ID heeft (type, jaar, IMDb, genres, beschrijving, afbeelding) en de trailer van de TV Gids-pagina.
   Ook hier staat de meetmethode niet vermeld.
+- **Net verschenen**: per dienst de nieuwste 20 titels uit de lijsten "Nieuw op …" van TVgids.nl
+  (nieuwste eerst). TV Gids vermeldt geen datum van toevoeging, dus de app toont ook geen datum.
+  Elke titel wordt aangevuld met Binge's gegevens (IMDb, afbeelding) en de trailer van de TV Gids-pagina.
+  Zonder deze lijst (bijvoorbeeld als het ophalen mislukt) valt de app met een TMDB-sleutel terug op
+  "recent uitgekomen volgens TMDB", en zegt dat er ook bij.
 - De app verzint nooit titels, afbeeldingen of cijfers. Wat er niet is, blijft leeg.
-- **Net verschenen**: films die de afgelopen ~5 maanden uitkwamen en series met afleveringen in de afgelopen 30 dagen,
-  gesorteerd op populariteit. TMDB houdt niet bij op welke datum een titel aan een dienst is toegevoegd.
 
 ## Officiële lijsten bijwerken
 

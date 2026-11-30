@@ -169,6 +169,40 @@
     ? `<a class="imdb" href="https://www.imdb.com/title/${esc(e.imdb)}/" target="_blank" rel="noopener" title="Bekijk op IMDb">IMDb${e.imdbRating ? ' ' + Number(e.imdbRating).toFixed(1) : ''}</a>`
     : `<a class="imdb" href="https://www.imdb.com/find/?q=${encodeURIComponent(e.title)}&amp;s=tt" target="_blank" rel="noopener" title="Zoek op IMDb">IMDb</a>`;
 
+  // ---- Nieuwe releases per dienst (TVgids.nl, nieuwste eerst, zonder datum) ----
+  const newList = (key) => official && official.newReleases && official.newReleases[key];
+  function newSub(l) {
+    return `<span class="src">${esc(l.source)}</span> recent toegevoegd, nieuwste eerst · geen datum vermeld · opgehaald ${nlDate(l.fetched)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">bron</a>`;
+  }
+  const newItems = (l) => l.items.filter(e => state.type === 'all' || e.type === state.type);
+  // Zonder sleutel: compacte kaarten met de gegevens uit de bron.
+  function newCards(l, limit) {
+    const q = state.query.toLowerCase();
+    const items = newItems(l).filter(e => !q || e.title.toLowerCase().includes(q)).slice(0, limit);
+    if (!items.length) return '<p class="empty">Geen titels van dit type.</p>';
+    return `<ul class="row nrow">${items.map(e => `
+      <li class="ncard" title="${esc(e.description || '')}">
+        <a class="nimg" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} op TVgids.nl">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ''}</a>
+        <span class="t">${esc(e.title)}</span>
+        <span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span>
+        <span class="nlinks">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
+      </li>`).join('')}</ul>`;
+  }
+  // Met sleutel: koppelen aan TMDB (via IMDb-ID), anders kaart met link naar de bron.
+  async function newResolved(l, limit) {
+    const items = newItems(l).slice(0, limit);
+    const rows = await Promise.all(items.map(async e => {
+      let it = null;
+      try { it = e.imdb ? await TMDB.findImdb(e.imdb, e.type) : null; } catch {}
+      if (!it) { try { it = await TMDB.find(e.title, e.type); } catch {} }
+      return { e, it };
+    }));
+    return rows.map(({ e, it }) => {
+      const sub = esc([typeLabel(e.type), e.year, e.imdbRating ? `IMDb ${Number(e.imdbRating).toFixed(1)}` : ''].filter(Boolean).join(' · '));
+      return it ? card(it, { sub }) : card({ id: 'n' + e.url, type: e.type, title: e.title, poster: e.image }, { sub, href: e.url, hrefName: l.source });
+    });
+  }
+
   // Binge-lijst (films en series door elkaar) met TMDB-sleutel: koppelen via IMDb-ID, anders op naam.
   async function bingeRow(list) {
     const entries = list.all.filter(e => state.type === 'all' || e.type === state.type);
@@ -271,12 +305,15 @@
         <div class="block" style="--c:${p.color}">
           <div class="block-h"><h2><i></i>${esc(p.name)}</h2><button class="more" data-p="${p.key}">Alles op ${esc(p.name)} →</button></div>
           ${tops[p.key].map(s => section(s.id, s.title, s.sub)).join('')}
-          ${section('new-' + p.key, 'Net verschenen', '', null)}
+          ${section('new-' + p.key, 'Net verschenen', newList(p.key) ? newSub(newList(p.key)) : 'Recent uitgekomen volgens TMDB', null)}
         </div>`).join('')}`;
     refreshFavSection();
     PROVIDERS.forEach(p => {
       loadSections(tops[p.key], tok);
-      freshFor(p).then(r => tok === renderToken && fill('new-' + p.key, plainRow(r.items.slice(0, 20), { fresh: true }))).catch(e => tok === renderToken && fail('new-' + p.key, e));
+      const nl = newList(p.key);
+      (nl ? newResolved(nl, 20).then(cards => cards.length ? `<div class="row">${cards.join('')}</div>` : '<p class="empty">Geen titels van dit type.</p>')
+          : freshFor(p).then(r => plainRow(r.items.slice(0, 20), { fresh: true })))
+        .then(html => tok === renderToken && fill('new-' + p.key, html)).catch(e => tok === renderToken && fail('new-' + p.key, e));
     });
   }
 
@@ -287,10 +324,18 @@
       <div class="intro" style="--c:${p.color}"><h1><i></i>${esc(p.name)}</h1><p>Top 10 en nieuwe releases in Nederland.</p></div>
       ${favSectionHtml()}
       ${tops.map(s => section(s.id, s.title, s.sub)).join('')}
-      <section class="sec" id="newgrid"><header class="sec-h"><h2>Net verschenen op ${esc(p.name)}</h2><p>Recent uitgekomen films en series met nieuwe afleveringen</p></header>
+      <section class="sec" id="newgrid"><header class="sec-h"><h2>Net verschenen op ${esc(p.name)}</h2><p>${newList(p.key) ? newSub(newList(p.key)) : 'Recent uitgekomen volgens TMDB'}</p></header>
         <div class="grid" id="grid"></div><div class="loadmore"></div></section>`;
     loadSections(tops, tok);
     refreshFavSection();
+    if (newList(p.key)) {
+      $('#grid').innerHTML = '<span class="spinner"></span>';
+      newResolved(newList(p.key), 20).then(cards => {
+        if (tok !== renderToken) return;
+        $('#grid').innerHTML = cards.length ? cards.join('') : '<p class="empty">Geen titels van dit type.</p>';
+      }).catch(e => { if (tok === renderToken) $('#grid').innerHTML = `<p class="empty">Kon niet laden: ${esc(e.message)}</p>`; });
+      return;
+    }
 
     let page = 1;
     const grid = $('#grid'), lm = $('.loadmore');
@@ -377,6 +422,14 @@
         <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span></span>
         <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
       </li>`;
+    const newBlock = (p) => {
+      const nl = newList(p.key);
+      if (!nl) return '';
+      return `<div class="tlists"><div class="tlist">
+        <h3>Net verschenen</h3>
+        <p class="sub">${newSub(nl)}</p>
+      </div></div>${newCards(nl, 20)}`;
+    };
     const blocks = withList.map(p => {
       const l = lists[p.key];
       if (l.all) {
@@ -388,6 +441,7 @@
             <p class="sub">${listSub(l)}</p>
             ${rows.length ? `<ol>${rows.map(rowB).join('')}</ol>` : '<p class="empty">Geen treffers.</p>'}
           </div></div>
+          ${newBlock(p)}
         </div>`;
       }
       const cols = types().map(t => {
@@ -401,6 +455,7 @@
       return `<div class="block" style="--c:${p.color}">
         <div class="block-h"><h2><i></i>${esc(p.name)}</h2></div>
         <div class="tlists">${cols}</div>
+        ${newBlock(p)}
       </div>`;
     }).join('');
     const missing = without.length ? `<div class="block nolist">

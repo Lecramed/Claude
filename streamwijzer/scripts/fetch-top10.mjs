@@ -152,15 +152,7 @@ async function tvgids(url) {
       } catch (err) { console.error(`  (geen extra gegevens voor ${e.name}: ${err.message})`); }
     }
     // Trailer staat vaak alleen op de TV Gids-pagina van de titel (in het trailerblok).
-    if (item && !item.trailer && e.url) {
-      try {
-        await sleep(300);
-        const page = await getHtml(e.url);
-        const i = page.indexOf('tip-trailer');
-        const yt = i >= 0 && page.slice(i, i + 4000).match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
-        if (yt) item.trailer = `https://www.youtube.com/watch?v=${yt[1]}`;
-      } catch {}
-    }
+    if (item && !item.trailer && e.url) item.trailer = await trailerFrom(e.url);
     // Zonder Binge-gegevens: alleen wat TV Gids zelf geeft.
     all.push(item ? { ...item, title: e.name || item.title, url: e.url, image: item.image || e.item?.image || '' }
                   : { rank: e.position, title: e.name, type: '', year: '', imdb: '', imdbRating: null, genres: [], description: '', image: e.item?.image || '', trailer: '', seasons: '', url: e.url });
@@ -172,6 +164,97 @@ async function tvgids(url) {
     method: 'TVgids.nl vermeldt niet hoe deze lijst gemeten wordt.',
     fetched: new Date().toISOString().slice(0, 10),
     all,
+  };
+}
+
+// Trailer uit het trailerblok van een TV Gids-titelpagina (leeg als er geen is).
+async function trailerFrom(url) {
+  try {
+    await sleep(300);
+    const page = await getHtml(url);
+    const i = page.indexOf('tip-trailer');
+    const yt = i >= 0 && page.slice(i, i + 4000).match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
+    return yt ? `https://www.youtube.com/watch?v=${yt[1]}` : '';
+  } catch { return ''; }
+}
+
+// ---- TVgids.nl "Nieuw op …" (recent toegevoegd, nieuwste eerst; zonder datum) ----
+const TVGIDS_NEW = {
+  netflix:     'https://www.tvgids.nl/streaming/nieuw/netflix',
+  prime:       'https://www.tvgids.nl/streaming/nieuw/amazon-prime-video',
+  videoland:   'https://www.tvgids.nl/streaming/nieuw/videoland',
+  disney:      'https://www.tvgids.nl/streaming/nieuw/disney_plus',
+  hbo:         'https://www.tvgids.nl/streaming/nieuw/hbo-max',
+  skyshowtime: 'https://www.tvgids.nl/streaming/nieuw/skyshowtime',
+};
+const NEW_MAX = 20;
+const decode1 = (t) => t.replace(/&amp;/g, '&').replace(/&#39;|&#039;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&eacute;/g, 'é').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).trim();
+// TV Gids codeert soms dubbel (&amp;amp;), dus decoderen tot er niets meer verandert.
+const decode = (t) => { let prev; do { prev = t; t = decode1(t); } while (t !== prev); return t; };
+
+async function tvgidsNew(url) {
+  const html = await getHtml(url);
+  if (!/Nieuw op /.test(html)) throw new Error('TV Gids: geen "Nieuw op"-pagina');
+  // Elk item: link naar /film/… of /serie/…, type, genre, jaar, beschrijving en het ID in de MijnGids-knop.
+  const blocks = html.split('<div class="list-item">').slice(1);
+  const items = [];
+  for (const b of blocks) {
+    // Link is /film/slug, /serie/slug of /binge-kijktip/ID/slug.
+    const href = b.match(/<a href="\/(film|serie|binge-kijktip\/\d+)\/([^"?#\/]+)">/) || [];
+    const id = (b.match(/data-id="(\d+)"/) || [])[1];
+    const title = (b.match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || [])[1];
+    if (!href[1] || !title) continue;
+    const kind = ((b.match(/class="detail-meta__type">([^<]*)</) || [])[1] || '').trim().toLowerCase();
+    const isFilm = kind ? kind === 'film' : href[1] === 'film';
+    const metas = [...b.matchAll(/class="detail-meta__genre[^"]*">([^<]*)</g)].map(m => decode(m[1]));
+    items.push({
+      title: decode(title),
+      type: isFilm ? 'movie' : 'tv',
+      genres: metas.filter(x => !/^\d{4}$/.test(x)),
+      year: metas.find(x => /^\d{4}$/.test(x)) || '',
+      description: decode(((b.match(/<div class="list-item__descr">([\s\S]*?)<\/div>/) || [])[1] || '').replace(/<[^>]+>/g, '')),
+      url: `https://www.tvgids.nl/${href[1]}/${href[2]}`,
+      ldUrl: `https://www.tvgids.nl/${href[1]}/${href[2]}`,
+      id, slug: href[2],
+    });
+    if (items.length >= NEW_MAX) break;
+  }
+  if (!items.length) throw new Error('TV Gids: geen titels gevonden, paginaopbouw veranderd?');
+
+  // Plaatjes uit de gestructureerde lijst (in de HTML staat een placeholder).
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).flatMap(d => d['@graph'] || [d]);
+  const list = ld.find(x => x['@type'] === 'ItemList');
+  const imgByUrl = new Map((list?.itemListElement || []).map(e => [e.url, e.item?.image || '']));
+
+  const out = [];
+  for (const it of items) {
+    let extra = null;
+    if (it.id) {
+      try {
+        await sleep(300);
+        const p = payloadsOf(await getHtml(`https://www.binge.nl/${it.type === 'movie' ? 'film' : 'serie'}/${it.id}/${it.slug}`)).find(x => String(x.id) === it.id);
+        if (p) extra = fromPayload(p, 0);
+      } catch {}
+    }
+    out.push({
+      title: it.title,
+      type: it.type,
+      year: it.year || extra?.year || '',
+      genres: it.genres.length ? it.genres : (extra?.genres || []),
+      description: it.description || extra?.description || '',
+      imdb: extra?.imdb || '',
+      imdbRating: extra?.imdbRating ?? null,
+      image: extra?.image || imgByUrl.get(it.ldUrl) || '',
+      trailer: extra?.trailer || await trailerFrom(it.url),
+      url: it.url,
+    });
+  }
+  return {
+    source: 'TVgids.nl',
+    url,
+    note: 'Recent toegevoegd, nieuwste eerst. TV Gids vermeldt geen datum van toevoeging.',
+    fetched: new Date().toISOString().slice(0, 10),
+    items: out,
   };
 }
 
@@ -205,8 +288,22 @@ async function main() {
     }
   }
 
+  // Nieuwe releases per dienst
+  out.newReleases = { ...(previous.newReleases || {}) };
+  if (!localFile) for (const [key, url] of Object.entries(TVGIDS_NEW)) {
+    try {
+      const l = await tvgidsNew(url);
+      const prev = previous.newReleases?.[key];
+      if (prev && JSON.stringify({ ...prev, fetched: 0 }) === JSON.stringify({ ...l, fetched: 0 })) l.fetched = prev.fetched;
+      out.newReleases[key] = l;
+      console.log(`✓ nieuw ${key}: ${l.items.length} titels`);
+    } catch (e) {
+      console.error(`✗ nieuw ${key}: ${e.message} (vorige lijst blijft staan)`);
+    }
+  }
+
   if (!Object.keys(out.lists).length) { console.error('Geen enkele lijst opgehaald.'); process.exit(1); }
-  if (JSON.stringify(out.lists) === JSON.stringify(previous.lists)) {
+  if (JSON.stringify([out.lists, out.newReleases]) === JSON.stringify([previous.lists, previous.newReleases || {}])) {
     console.log('Geen wijzigingen, bestand niet aangepast.');
     return;
   }
