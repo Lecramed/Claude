@@ -45,3 +45,7 @@ js/main.js      Paginalogica: productgrids, filters, checkout, FAQ, contactformu
 - Koppel een echte betaalprovider (Mollie, Stripe) aan de afreken-flow.
 - Vervang de gegenereerde SVG-stenen door echte productfoto's.
 - Host de site via GitHub Pages, Netlify of Vercel — het is 100% statisch.
+
+---
+
+Zie ook [`streamwijzer/`](streamwijzer/): een overzicht van nieuwe releases en top 10's op Nederlandse streamingdiensten.

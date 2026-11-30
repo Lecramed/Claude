@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamWijzer</title>
+  <meta name="description" content="Nieuwe releases en top 10's van Netflix, HBO Max, SkyShowtime, Prime Video en Videoland op één plek.">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-home>Stream<span>Wijzer</span></a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Zoek films en series op alle diensten…" autocomplete="off" aria-label="Zoeken">
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Instellingen" aria-label="Instellingen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <nav class="filters" aria-label="Filters">
+    <div class="chips" id="providerChips" role="tablist"></div>
+    <div class="seg" id="typeSeg">
+      <button data-type="all" class="on">Alles</button>
+      <button data-type="movie">Films</button>
+      <button data-type="tv">Series</button>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot">
+    Data en afbeeldingen via <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>,
+    beschikbaarheid via JustWatch (regio NL). Deze app gebruikt de TMDB API maar is niet door TMDB goedgekeurd of gecertificeerd.
+    <span id="modeNote"></span>
+  </footer>
+
+  <!-- Detail -->
+  <dialog id="detail" class="detail" aria-label="Details"></dialog>
+
+  <!-- Settings / onboarding -->
+  <dialog id="settings" class="settings">
+    <form method="dialog" id="settingsForm">
+      <h2>TMDB-sleutel instellen</h2>
+      <p>StreamWijzer haalt titels, afbeeldingen, trailers en beschikbaarheid op bij <strong>The Movie Database</strong>. Dat is gratis:</p>
+      <ol>
+        <li>Maak een account op <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+        <li>Ga naar <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Instellingen → API</a> en vraag een sleutel aan.</li>
+        <li>Plak de <em>API Key</em> of het <em>API Read Access Token</em> hieronder.</li>
+      </ol>
+      <label for="keyInput">API-sleutel of token</label>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="bijv. 3f2a… of eyJhbGciOi…">
+      <p class="hint">De sleutel wordt alleen in deze browser bewaard.</p>
+      <p class="err" id="keyErr" hidden></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="demoBtn">Bekijk demo zonder sleutel</button>
+        <button type="submit" class="primary" id="saveKey" value="save">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/providers.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/tmdb.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
