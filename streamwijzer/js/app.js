@@ -101,7 +101,7 @@
     const target = `data-id="${it.id}" data-type="${it.type}"`;
     registry.set(favKey(it), it);
     const on = isFav(it);
-    const heart = `<button class="fav${on ? ' on' : ''}" data-fav="${favKey(it)}" aria-pressed="${on}" title="${on ? 'Verwijder uit favorieten' : 'Zet bij favorieten'}" aria-label="Favoriet: ${esc(it.title)}">♥</button>`;
+    const heart = opts.href ? '' : `<button class="fav${on ? ' on' : ''}" data-fav="${favKey(it)}" aria-pressed="${on}" title="${on ? 'Verwijder uit favorieten' : 'Zet bij favorieten'}" aria-label="Favoriet: ${esc(it.title)}">♥</button>`;
     const body = `
         <span class="poster">
           ${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${esc(it.title)}</span>`}
@@ -112,7 +112,9 @@
           <span class="t">${esc(it.title)}</span>
           <span class="s">${sub}</span>
         </span>`;
-    const open = `<button class="open" ${target} title="${esc(it.title)}">${body}</button>`;
+    const open = opts.href
+      ? `<a class="open" href="${esc(opts.href)}" target="_blank" rel="noopener" title="${esc(it.title)} op ${esc(opts.hrefName || 'de bron')}">${body}</a>`
+      : `<button class="open" ${target} title="${esc(it.title)}">${body}</button>`;
     return `
       <div class="card">
         ${opts.rank ? `<span class="rank">${opts.rank}</span><span class="col">${open}${heart}</span>` : open + heart}
@@ -157,6 +159,33 @@
   function officialSub(l) {
     return `<span class="off">Officiële lijst</span> ${nlDate(l.from)} – ${nlDate(l.to)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.source)}</a>`;
   }
+  function listSub(l) {
+    if (!l.all) return officialSub(l);
+    return `<span class="src">Binge.nl</span> afgelopen ${esc(l.period)} · meetmethode niet vermeld · opgehaald ${nlDate(l.fetched)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">bron</a>`;
+  }
+  const typeLabel = (t) => (t === 'tv' ? 'Serie' : 'Film');
+  const imdbBadge = (e) => e.imdb
+    ? `<a class="imdb" href="https://www.imdb.com/title/${esc(e.imdb)}/" target="_blank" rel="noopener" title="Bekijk op IMDb">IMDb${e.imdbRating ? ' ' + Number(e.imdbRating).toFixed(1) : ''}</a>`
+    : `<a class="imdb" href="https://www.imdb.com/find/?q=${encodeURIComponent(e.title)}&amp;s=tt" target="_blank" rel="noopener" title="Zoek op IMDb">IMDb</a>`;
+
+  // Binge-lijst (films en series door elkaar) met TMDB-sleutel: koppelen via IMDb-ID, anders op naam.
+  async function bingeRow(list) {
+    const entries = list.all.filter(e => state.type === 'all' || e.type === state.type);
+    const rows = await Promise.all(entries.map(async e => {
+      let it = null;
+      try { it = e.imdb ? await TMDB.findImdb(e.imdb, e.type) : null; } catch {}
+      if (!it) { try { it = await TMDB.find(e.title, e.type); } catch {} }
+      return { e, it };
+    }));
+    if (!rows.length) return '<p class="empty">Geen titels van dit type in deze lijst.</p>';
+    return `<div class="row ranked">${rows.map(({ e, it }) => {
+      const sub = esc([typeLabel(e.type), e.year, e.imdbRating ? `IMDb ${Number(e.imdbRating).toFixed(1)}` : ''].filter(Boolean).join(' · '));
+      if (it) return card(it, { rank: e.rank, sub });
+      // Geen TMDB-match: toon Binge's eigen afbeelding en link naar Binge.
+      return card({ id: 'b' + e.rank, type: e.type, title: e.title, poster: e.image }, { rank: e.rank, sub, href: e.url, hrefName: 'Binge.nl' });
+    }).join('')}</div>`;
+  }
+
   async function officialRow(list, type) {
     const rows = await Promise.all(list[type].slice(0, 10).map(async e => {
       let it = null;
@@ -175,6 +204,10 @@
   function topSections(p, prefix, compact) {
     const off = official && official.lists && official.lists[p.key];
     const word = (t) => (t === 'movie' ? 'films' : 'series');
+    if (off && off.all) return [{
+      id: `${prefix}-all`, title: 'Top 10', sub: listSub(off),
+      load: () => bingeRow(off),
+    }];
     if (off) return types().map(t => ({
       id: `${prefix}-${t}`, title: `Top 10 ${word(t)}`, sub: officialSub(off),
       load: () => officialRow(off, t),
@@ -326,19 +359,36 @@
     const without = provs.filter(p => !lists[p.key]);
     const word = (t) => (t === 'movie' ? 'films' : 'series');
     const cta = window.SW_PREVIEW
-      ? 'Met een TMDB-sleutel in je eigen versie van de app zie je ook posters, de andere diensten, zoeken in alles, IMDb-scores en trailers.'
-      : '<button class="primary" data-open-settings>TMDB-sleutel instellen</button> voor posters, de andere diensten, zoeken in alles, IMDb-scores en trailers.';
+      ? 'Met een TMDB-sleutel in je eigen versie van de app krijg je ook posters bij de Netflix-lijst, populaire titels op HBO Max en SkyShowtime (volgens TMDB), nieuwe releases en zoeken in alle titels.'
+      : '<button class="primary" data-open-settings>TMDB-sleutel instellen</button> voor posters bij de Netflix-lijst, populaire titels op HBO Max en SkyShowtime (volgens TMDB), nieuwe releases en zoeken in alle titels.';
 
     const row = (e, t) => {
       const bits = [seasonLabel(e.season) || (t === 'tv' ? 'Serie' : 'Film'), e.weeks > 1 ? `${e.weeks} weken in top 10` : 'nieuw binnen'];
       return `<li>
         <span class="r">${e.rank}</span>
         <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc(bits.join(' · '))}</span></span>
-        <a class="imdb" href="https://www.imdb.com/find/?q=${encodeURIComponent(e.title)}&amp;s=tt" target="_blank" rel="noopener" title="Zoek op IMDb">IMDb</a>
+        <span class="tl-links">${imdbBadge(e)}</span>
       </li>`;
     };
+    const rowB = (e) => `<li title="${esc(e.description || '')}">
+        <span class="r">${e.rank}</span>
+        ${e.image ? `<img class="thumb" src="${esc(e.image)}" alt="" loading="lazy">` : ''}
+        <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span></span>
+        <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Trailer op YouTube" aria-label="Trailer van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
+      </li>`;
     const blocks = withList.map(p => {
       const l = lists[p.key];
+      if (l.all) {
+        const rows = l.all.filter(e => (state.type === 'all' || e.type === state.type) && (!q || e.title.toLowerCase().includes(q)));
+        return `<div class="block" style="--c:${p.color}">
+          <div class="block-h"><h2><i></i>${esc(p.name)}</h2></div>
+          <div class="tlists"><div class="tlist">
+            <h3>Top 10</h3>
+            <p class="sub">${listSub(l)}</p>
+            ${rows.length ? `<ol>${rows.map(rowB).join('')}</ol>` : '<p class="empty">Geen treffers.</p>'}
+          </div></div>
+        </div>`;
+      }
       const cols = types().map(t => {
         const rows = (l[t] || []).filter(e => !q || e.title.toLowerCase().includes(q));
         return `<div class="tlist">
@@ -354,12 +404,12 @@
     }).join('');
     const missing = without.length ? `<div class="block nolist">
         <p><strong>${without.map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' en $1')}</strong>
-        ${without.length > 1 ? 'publiceren' : 'publiceert'} geen openbare top 10, dus die laat StreamWijzer hier leeg.</p>
+        ${without.length > 1 ? 'hebben' : 'heeft'} geen openbare top 10 die StreamWijzer kan gebruiken, dus die blijft hier leeg.</p>
       </div>` : '';
     return `
       <div class="intro">
-        <h1>${q ? `Zoeken: “${esc(state.query)}”` : 'Officiële top 10'}</h1>
-        <p>${q ? 'In de openbare lijsten.' : 'Wat Nederland nu het meest kijkt, rechtstreeks uit de openbare lijsten.'}</p>
+        <h1>${q ? `Zoeken: “${esc(state.query)}”` : 'Top 10 in Nederland'}</h1>
+        <p>${q ? 'In de openbare lijsten.' : 'Wat Nederland nu het meest kijkt, uit openbare lijsten. Bij elke lijst staat de bron.'}</p>
       </div>
       ${blocks}
       ${missing}
@@ -494,6 +544,12 @@
     } finally { $('#saveKey').disabled = false; $('#saveKey').textContent = 'Opslaan'; }
   });
   sdlg.addEventListener('click', e => { if (e.target === sdlg) sdlg.close(); });
+
+  // Afbeelding die niet laadt: weghalen in plaats van een kapot icoon.
+  document.addEventListener('error', e => {
+    const el = e.target;
+    if (el && el.tagName === 'IMG') { if (el.classList.contains('thumb')) el.remove(); else el.style.visibility = 'hidden'; }
+  }, true);
 
   // ---------- Start ----------
   readHash();

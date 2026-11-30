@@ -144,6 +144,13 @@ window.TMDB = (() => {
     return res.find(r => n(r.title) === n(title) || n(r.local) === n(title) || n(r.original) === n(title)) || res[0] || null;
   }
 
+  // Zoek een titel op via het IMDb-ID (nauwkeuriger dan op naam).
+  async function findImdb(imdbId, type) {
+    const d = await get(`/find/${imdbId}`, { external_source: 'imdb_id', language: LANG });
+    const r = ((type === 'movie' ? d.movie_results : d.tv_results) || []).find(x => x.poster_path);
+    return r ? norm(r, type) : null;
+  }
+
   // Welke van onze diensten hebben deze titel in NL?
   async function availability(type, id) {
     const d = await get(`/${type}/${id}/watch/providers`);
@@ -212,5 +219,5 @@ window.TMDB = (() => {
     return genreMap;
   }
 
-  return { setKey, setOmdb, hasAccess, hasKey, hasOmdb, verify, verifyOmdb, imdb, displayTitle, img, top, fresh, search, find, availability, parseProviders, details, genres };
+  return { setKey, setOmdb, hasAccess, hasKey, hasOmdb, verify, verifyOmdb, imdb, displayTitle, img, top, fresh, search, find, findImdb, availability, parseProviders, details, genres };
 })();

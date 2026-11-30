@@ -271,7 +271,15 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
 .tl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tl-main .t { font-weight: 600; overflow-wrap: anywhere; }
 .tl-main .s { color: var(--muted); font-size: 13px; }
-.tlist .imdb { flex: none; }
+.tl-links { flex: none; display: flex; align-items: center; gap: 8px; }
+.thumb { flex: none; width: 64px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: var(--bg3); }
+.trailer {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-size: 11px;
+}
+.trailer:hover { border-color: var(--fg); }
+.src { display: inline-block; background: var(--bg3); color: var(--fg); font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 4px; text-transform: uppercase; letter-spacing: .03em; }
+a.open { color: inherit; text-decoration: none; }
 .nolist p { margin: 0; padding: 0 24px; color: var(--muted); }
 .nolist strong { color: var(--fg); }
 .keycta { margin: 28px 24px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); color: var(--muted); font-size: 14px; }
@@ -279,4 +287,6 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
 @media (max-width: 640px) {
   .tlists, .nolist p { padding-left: 16px; padding-right: 16px; }
   .keycta { margin: 24px 16px 0; }
+  .thumb { width: 48px; }
+  .tlist li { gap: 10px; }
 }

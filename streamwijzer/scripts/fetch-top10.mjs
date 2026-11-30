@@ -6,7 +6,9 @@
 //           node scripts/fetch-top10.mjs --file x.tsv   (lokaal TSV-bestand i.p.v. downloaden)
 //
 // Bronnen:
-//   Netflix: officiële wekelijkse top 10 per land (Netflix Tudum), country_iso2 = NL.
+//   Netflix:              officiële wekelijkse top 10 per land (Netflix Tudum), country_iso2 = NL.
+//   Prime Video, Videoland: toplijsten van Binge.nl (robots.txt staat automatisch ophalen toe).
+//                         Binge vermeldt niet hoe de lijsten gemeten worden; dat staat ook zo in de app.
 
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -66,6 +68,51 @@ async function netflix(localFile) {
   };
 }
 
+// ---- Binge.nl ----
+const BINGE = {
+  prime:     'https://www.binge.nl/lijst/133/top-10-prime-video',
+  videoland: 'https://www.binge.nl/lijst/123/top-10-videoland',
+};
+
+async function binge(url) {
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; streamwijzer-top10/1.0)' } });
+  if (!r.ok) throw new Error(`Binge: HTTP ${r.status}`);
+  const html = await r.text();
+  const payloads = [...html.matchAll(/<script class="payload"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  if (payloads.length < 5) throw new Error(`Binge: maar ${payloads.length} titels gevonden, paginaopbouw veranderd?`);
+  const period = (html.match(/afgelopen (week|maand)/) || [])[1] || '';
+  const num = (v) => (v == null || v === '' ? null : Number(v));
+  const all = payloads
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .slice(0, 10)
+    .map((p, i) => {
+      const tv = p.is_series === true || p.is_series === 'true' || p.item_type !== 'film';
+      const rating = tv ? (num(p.rating_series) ?? num(p.rating_program)) : (num(p.rating_program) ?? num(p.rating_series));
+      return {
+        rank: i + 1,
+        title: p.title,
+        type: tv ? 'tv' : 'movie',
+        year: p.year || '',
+        imdb: p.imdb_url_series && tv ? p.imdb_url_series : (p.imdb || p.imdb_url_program || ''),
+        imdbRating: rating,
+        genres: p.genres || [],
+        description: p.short_description || p.description || '',
+        image: p.formatted_image || '',
+        trailer: /^https:\/\/www\.youtube\.com\/watch\?v=/.test(p.trailer || '') ? p.trailer : '',
+        seasons: p.seasons_amount || '',
+        url: p.deeplink || '',
+      };
+    });
+  return {
+    source: 'Binge.nl',
+    url,
+    period: period || 'onbekend',
+    method: 'Binge.nl vermeldt niet hoe deze lijst gemeten wordt.',
+    fetched: new Date().toISOString().slice(0, 10),
+    all,
+  };
+}
+
 async function main() {
   const fileArg = process.argv.indexOf('--file');
   const localFile = fileArg > -1 ? process.argv[fileArg + 1] : null;
@@ -76,10 +123,19 @@ async function main() {
   const out = { updated: new Date().toISOString(), country: COUNTRY, lists: { ...previous.lists } };
   const errors = [];
 
-  for (const [key, fn] of Object.entries({ netflix })) {
+  const sources = {
+    netflix: () => netflix(localFile),
+    ...(localFile ? {} : Object.fromEntries(Object.entries(BINGE).map(([k, url]) => [k, () => binge(url)]))),
+  };
+  for (const [key, fn] of Object.entries(sources)) {
     try {
-      out.lists[key] = await fn(localFile);
-      console.log(`✓ ${key}: ${out.lists[key].movie.length} films, ${out.lists[key].tv.length} series (t/m ${out.lists[key].to})`);
+      const l = await fn();
+      // Ophaaldatum telt niet als wijziging; alleen de lijst zelf.
+      const prev = previous.lists[key];
+      if (prev && l.fetched && JSON.stringify({ ...prev, fetched: 0 }) === JSON.stringify({ ...l, fetched: 0 })) l.fetched = prev.fetched;
+      out.lists[key] = l;
+      const n = l.all ? `${l.all.length} titels (${l.period})` : `${l.movie.length} films, ${l.tv.length} series (t/m ${l.to})`;
+      console.log(`✓ ${key}: ${n}`);
     } catch (e) {
       errors.push(`${key}: ${e.message}`);
       console.error(`✗ ${key}: ${e.message} (vorige lijst blijft staan)`);

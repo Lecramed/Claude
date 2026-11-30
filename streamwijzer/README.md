@@ -31,8 +31,13 @@ De data komt van [TMDB](https://www.themoviedb.org/); de beschikbaarheid per die
 - **Top 10, officieel (Netflix)**: de wekelijkse top 10 van Netflix voor Nederland, uit de openbare
   bestanden van Netflix Tudum. `scripts/fetch-top10.mjs` haalt die op en schrijft `data/top10.json`;
   de app koppelt de titels aan TMDB voor posters en details. Bij de lijst staat de week en de bron.
-- **Top 10, overige diensten**: HBO Max, SkyShowtime, Prime Video en Videoland publiceren geen openbaar
-  top 10-bestand. Daar toont de app de populairste titels volgens TMDB, met het label "geen openbare top 10".
+- **Top 10, Prime Video en Videoland**: de toplijsten van [Binge.nl](https://www.binge.nl/toplijsten)
+  (Prime Video: afgelopen week, Videoland: afgelopen maand). Binge vermeldt niet hoe ze meten; dat staat ook
+  bij de lijst in de app. Binge's robots.txt staat automatisch ophalen toe. Per titel komen ook IMDb-ID en -score,
+  genres, beschrijving, afbeelding en trailerlink mee.
+- **HBO Max en SkyShowtime**: hiervoor is geen bruikbare openbare top 10 gevonden. Zonder TMDB-sleutel blijven
+  ze leeg; met sleutel toont de app de populairste titels volgens TMDB, met het label "geen openbare top 10".
+- De app verzint nooit titels, afbeeldingen of cijfers. Wat er niet is, blijft leeg.
 - **Net verschenen**: films die de afgelopen ~5 maanden uitkwamen en series met afleveringen in de afgelopen 30 dagen,
   gesorteerd op populariteit. TMDB houdt niet bij op welke datum een titel aan een dienst is toegevoegd.
 
@@ -42,6 +47,8 @@ De data komt van [TMDB](https://www.themoviedb.org/); de beschikbaarheid per die
 cd streamwijzer
 node scripts/fetch-top10.mjs
 ```
+
+Zit je achter een proxy, start het dan met `NODE_USE_ENV_PROXY=1` (Node 22.21 of nieuwer).
 
 De workflow `.github/workflows/streamwijzer-top10.yml` doet dit dagelijks en commit `data/top10.json`
 als er iets veranderd is. GitHub draait geplande workflows alleen op de **standaardbranch**, dus de workflow

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T19:56:42.596Z",
+  "updated": "2026-11-30T20:20:23.817Z",
   "country": "NL",
   "lists": {
     "netflix": {
@@ -130,6 +130,349 @@
           "title": "A Couple of Lies",
           "season": "A Couple of Lies: Limited Series",
           "weeks": 4
+        }
+      ]
+    },
+    "prime": {
+      "source": "Binge.nl",
+      "url": "https://www.binge.nl/lijst/133/top-10-prime-video",
+      "period": "week",
+      "method": "Binge.nl vermeldt niet hoe deze lijst gemeten wordt.",
+      "fetched": "2026-11-30",
+      "all": [
+        {
+          "rank": 1,
+          "title": "Temptation Island",
+          "type": "tv",
+          "year": "2016",
+          "imdb": "tt0313135",
+          "imdbRating": 5.3,
+          "genres": [
+            "Reality",
+            "Dating"
+          ],
+          "description": "Realityshow waarin vier stellen een ultieme relatietest ondergaan.",
+          "image": "https://tvgidsassets.nl/upload/t/gd/temptation-island-temptation-island-1-7801537802-SY-58l.jpg",
+          "trailer": "https://www.youtube.com/watch?v=VfWfRZHj1kE",
+          "seasons": "5 seizoenen",
+          "url": "https://www.binge.nl/serie/120391/temptation-island"
+        },
+        {
+          "rank": 2,
+          "title": "The Boys",
+          "type": "tv",
+          "year": "2019",
+          "imdb": "tt1190634",
+          "imdbRating": 8.5,
+          "genres": [
+            "Actie",
+            "Misdaad",
+            "Drama",
+            "Superhelden"
+          ],
+          "description": "Een groep burgerwachten neemt het op tegen corrupte superhelden die hun superkrachten misbruiken.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Boys-s5-poster-deze-week-staand.jpg",
+          "trailer": "https://www.youtube.com/watch?v=XNQbH1SDPRk&t=3s",
+          "seasons": "5 seizoenen",
+          "url": "https://www.binge.nl/kijktip/121991/serie/the-boys"
+        },
+        {
+          "rank": 3,
+          "title": "Hakken over de Sloot: Influencers van Streek",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt36220598",
+          "imdbRating": 5.8,
+          "genres": [
+            "Reality"
+          ],
+          "description": "Robbert Rodenburg neemt influencers mee naar het platteland om te zwoegen voor een prijzenpot.",
+          "image": "https://tvgidsassets.nl/upload/h/origineel/hakkenoverdeslootmetrobertrodenburgbinge.jpg",
+          "trailer": "https://www.youtube.com/watch?v=nFYls9HtwDE",
+          "seasons": "2 seizoenen",
+          "url": "https://www.binge.nl/kijktip/2117861/serie/hakken-over-de-sloot-influencers-van-streek"
+        },
+        {
+          "rank": 4,
+          "title": "Invincible",
+          "type": "tv",
+          "year": "2021",
+          "imdb": "tt6741278",
+          "imdbRating": 8.7,
+          "genres": [
+            "Animatie",
+            "Superhelden",
+            "Actie",
+            "Avontuur",
+            "Sciencefiction"
+          ],
+          "description": "Als Mark Grayson op zijn zeventiende zijn superkrachten erft, wordt hij net als zijn vader een van de grootste superhelden op aarde. Al zijn dromen komen uit – tot een schokkende gebeurtenis alles verandert.",
+          "image": "https://tvgidsassets.nl/upload/i/origineel/Invincible-s4-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=ZnfUeVeMKjY",
+          "seasons": "4 seizoenen",
+          "url": "https://www.binge.nl/kijktip/123081/serie/invincible"
+        },
+        {
+          "rank": 5,
+          "title": "Bad Slippers",
+          "type": "movie",
+          "year": "2026",
+          "imdb": "tt37981174",
+          "imdbRating": 5.9,
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Na een crypto-oplichting belandt een gladde verkoper midden in een chaotische kunstroof, waarbij oplichters, Picasso's en een verloren pantoffel leiden tot hilarische – en dodelijke – gevolgen.\r\n",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/Bad-Slipper-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=3e_E2496PA8",
+          "seasons": "",
+          "url": "https://www.binge.nl/kijktip/3382672/film/bad-slippers"
+        },
+        {
+          "rank": 6,
+          "title": "Now You See Me 3",
+          "type": "movie",
+          "year": "2025",
+          "imdb": "tt4712810",
+          "imdbRating": 5.9,
+          "genres": [
+            "Thriller",
+            "Misdaad"
+          ],
+          "description": "De Horsemen vormen een nieuw team om een kostbaar juweel te stelen, maar raken verwikkeld in een strijd met een gevaarlijke misdaadfamilie.\r\n",
+          "image": "https://tvgidsassets.nl/upload/n/gd/now-you-see-me-3-2-10327862642-H-3qZ.jpg",
+          "trailer": "https://www.youtube.com/watch?v=Xtc_FSSoDeM",
+          "seasons": "",
+          "url": "https://www.binge.nl/film/3491262/now-you-see-me-3"
+        },
+        {
+          "rank": 7,
+          "title": "Verliefd op Curacao",
+          "type": "movie",
+          "year": "2026",
+          "imdb": "tt37797014",
+          "imdbRating": 5.8,
+          "genres": [
+            "Romantische komedie"
+          ],
+          "description": "Lars staat op het punt te trouwen, maar zijn moeder is al een tijdje single. Om haar niet alleen te laten, nodigt hij haar uit voor een vakantie naar Curaçao. Wat hij haar niet vertelt? Het is eigenlijk voor singles.\r\n",
+          "image": "https://tvgidsassets.nl/upload/v/gd/verliefd-op-curacao-1-10287693772-F-mLm.jpg",
+          "trailer": "https://www.youtube.com/watch?v=EncBAC8FD5c",
+          "seasons": "",
+          "url": "https://www.binge.nl/film/3383002/verliefd-op-curacao"
+        },
+        {
+          "rank": 8,
+          "title": "Young Sherlock",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "tt8599532",
+          "imdbRating": 7.5,
+          "genres": [
+            "Mysterie",
+            "Avontuur",
+            "Actie"
+          ],
+          "description": "Een jonge, ruwe Sherlock Holmes raakt verwikkeld in zijn eerste moordzaak, die uitmondt in een wereldwijde samenzwering en zijn leven voorgoed verandert.\r\n",
+          "image": "https://tvgidsassets.nl/upload/y/origineel/Young-Sherlock-poster-s1.jpg",
+          "trailer": "https://www.youtube.com/watch?v=rXMrTALO2ME",
+          "seasons": "1 seizoen",
+          "url": "https://www.binge.nl/kijktip/3204752/serie/young-sherlock"
+        },
+        {
+          "rank": 9,
+          "title": "The Stolen Girl",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt28228082",
+          "imdbRating": 6.4,
+          "genres": [
+            "Thriller",
+            "Drama",
+            "Misdaad"
+          ],
+          "description": "De wereld van een moeder van twee kinderen staat op zijn kop als ze besluit haar negenjarige dochter te laten logeren bij haar nieuwe beste vriendin.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Stolen-Girl-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=V4bQuYwFtOQ&t=6s",
+          "seasons": "1 seizoen",
+          "url": "https://www.binge.nl/kijktip/2019001/serie/the-stolen-girl"
+        },
+        {
+          "rank": 10,
+          "title": "Crime 101",
+          "type": "movie",
+          "year": "2026",
+          "imdb": "tt32430579",
+          "imdbRating": 6.8,
+          "genres": [
+            "Actie"
+          ],
+          "description": "Davis is een geraffineerde dief die met zijn gewaagde roofovervallen de politie voor een raadsel stelt. Tijdens de voorbereidingen op zijn grootste en hopelijk laatste klapper, kruist hij het pad van Sharon. ",
+          "image": "https://tvgidsassets.nl/upload/c/origineel/Crime-101-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=f5y-cziwmMw",
+          "seasons": "",
+          "url": "https://www.binge.nl/kijktip/3382702/film/crime-101"
+        }
+      ]
+    },
+    "videoland": {
+      "source": "Binge.nl",
+      "url": "https://www.binge.nl/lijst/123/top-10-videoland",
+      "period": "maand",
+      "method": "Binge.nl vermeldt niet hoe deze lijst gemeten wordt.",
+      "fetched": "2026-11-30",
+      "all": [
+        {
+          "rank": 1,
+          "title": "Married at First Sight",
+          "type": "tv",
+          "year": "2016",
+          "imdb": "tt15254812",
+          "imdbRating": null,
+          "genres": [
+            "Reality",
+            "Dating"
+          ],
+          "description": "Realityprogramma waarin singles die elkaar nog nooit hebben gezien na wetenschappelijk onderzoek met elkaar worden gematcht. De deelnemers zien elkaar voor het eerst op hun bruiloft.",
+          "image": "https://tvgidsassets.nl/upload/m/origineel/marriedatfirstsight.jpg",
+          "trailer": "https://www.youtube.com/watch?v=h84j4Im8Dec",
+          "seasons": "9 seizoenen",
+          "url": "https://www.binge.nl/kijktip/173041/serie/married-at-first-sight"
+        },
+        {
+          "rank": 2,
+          "title": "The Devil Wears Prada",
+          "type": "movie",
+          "year": "2006",
+          "imdb": "tt0458352",
+          "imdbRating": 7,
+          "genres": [
+            "Komedie"
+          ],
+          "description": "De net afgestudeerde journaliste Andrea Sachs krijgt een kans bij het hippe modemagazine 'Runway'. Haar functie als assistente van de kille en arrogante hoofdredactrice zorgt voor veel heftige momenten.",
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-devil-wears-prada-1-9569881161-Z-TNv.jpg",
+          "trailer": "",
+          "seasons": "",
+          "url": "https://www.binge.nl/film/86641/the-devil-wears-prada"
+        },
+        {
+          "rank": 3,
+          "title": "Goede Tijden, Slechte Tijden (GTST)",
+          "type": "tv",
+          "year": "1990",
+          "imdb": "tt0096597",
+          "imdbRating": 3.5,
+          "genres": [
+            "Soap",
+            "Drama"
+          ],
+          "description": "Volg de perikelen rondom verschillende families in het plaatsje Meerdijk.",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/bingepostervangoedetijdenslechtetijdenrtltvier.jpg",
+          "trailer": "https://www.youtube.com/watch?v=T1L1hJqgRuE",
+          "seasons": "54 seizoenen",
+          "url": "https://www.binge.nl/kijktip/2422031/serie/goede-tijden-slechte-tijden-gtst"
+        },
+        {
+          "rank": 4,
+          "title": "Schiphol Airport",
+          "type": "tv",
+          "year": "2024",
+          "imdb": "tt37518291",
+          "imdbRating": 8.2,
+          "genres": [
+            "Reality",
+            "Infotainment"
+          ],
+          "description": "We volgen de personen die allemaal op hun eigen wijze verantwoordelijk zijn voor het functioneren van luchthaven Schiphol.",
+          "image": "https://tvgidsassets.nl/upload/s/gd/schiphol-airport-aflevering-1-1-10422326802-SG-icl.jpg",
+          "trailer": "https://www.youtube.com/watch?v=tUXrb_Yj_mo&list=PL68Umcu7j-rSDZNm8J7UhIi1nP3beggx6",
+          "seasons": "3 seizoenen",
+          "url": "https://www.binge.nl/serie/1007161/schiphol-airport"
+        },
+        {
+          "rank": 5,
+          "title": "De Bachelorette",
+          "type": "tv",
+          "year": "2020",
+          "imdb": "tt12373660",
+          "imdbRating": null,
+          "genres": [
+            "Reality",
+            "Dating"
+          ],
+          "description": "Vrijgezelle mannen proberen het hart van de bachelorette te veroveren. Gaat ze haar ware liefde vinden?",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/bingepostervoordebachelorettedivakashinbeate.jpg",
+          "trailer": "https://www.youtube.com/watch?v=rrVLG7ixEL0",
+          "seasons": "3 seizoenen",
+          "url": "https://www.binge.nl/kijktip/764421/serie/de-bachelorette"
+        },
+        {
+          "rank": 6,
+          "title": "Football Island",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "",
+          "imdbRating": null,
+          "genres": [
+            "Reality",
+            "Competitie",
+            "Spel"
+          ],
+          "description": "Elf bekende voetballers tekenen op de valreep voor een nieuw elftal op Voetbaleiland, waar ze onder leiding van Frank Evenblij een unieke competitie spelen.\r\n",
+          "image": "https://tvgidsassets.nl/upload/f/gd/football-island-aflevering-1-1-10369117682-SY-IBq.jpg",
+          "trailer": "https://www.youtube.com/watch?v=pxV4oDfgAZo",
+          "seasons": "1 seizoen",
+          "url": "https://www.binge.nl/serie/3217502/football-island"
+        },
+        {
+          "rank": 7,
+          "title": "Married At First Sight Australië",
+          "type": "tv",
+          "year": "2015",
+          "imdb": "tt4771108",
+          "imdbRating": 6.2,
+          "genres": [
+            "Reality",
+            "Dating"
+          ],
+          "description": "In samenwerking met toonaangevende relatie-experts worden acht Australische singles zorgvuldig gematcht tot vier getrouwde stellen, die elkaar - voor de allereerste keer - ontmoeten op hun bruiloft.",
+          "image": "https://tvgidsassets.nl/upload/m/gd/married-at-first-sight-australie-married-at-first-sight-australie-1-7801571252-SY-q6g.jpg",
+          "trailer": "https://www.youtube.com/watch?v=F9ygkTc6f2I",
+          "seasons": "9 seizoenen",
+          "url": "https://www.binge.nl/serie/726371/married-at-first-sight-australie"
+        },
+        {
+          "rank": 8,
+          "title": "Kees Van Der Spek Ontmaskert",
+          "type": "tv",
+          "year": "2024",
+          "imdb": "",
+          "imdbRating": null,
+          "genres": [
+            "Misdaad",
+            "Human interest"
+          ],
+          "description": "Kees van der Spek trekt met de verborgen camera de wijde wereld in om fraudeurs, afpersers en andere criminelen te ontmaskeren.",
+          "image": "https://tvgidsassets.nl/upload/k/gd/kees-van-der-spek-ontmaskert-kees-van-der-spek-ontmaskert-1-7801917092-SG-k1K.jpg",
+          "trailer": "https://www.youtube.com/watch?v=ZXLJK9fsfu4",
+          "seasons": "4 seizoenen",
+          "url": "https://www.binge.nl/serie/1032991/kees-van-der-spek-ontmaskert"
+        },
+        {
+          "rank": 9,
+          "title": "The Real Housewives Van Het Zuiden",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt31531564",
+          "imdbRating": 6.2,
+          "genres": [
+            "Reality"
+          ],
+          "description": "We volgen acht vermogende vrouwen uit Zuid-Nederland met uiteenlopende achtergronden. Eén ding is zeker: glamour, vriendschap en drama gaan hand in hand.",
+          "image": "https://tvgidsassets.nl/upload/t/gd/the-real-housewives-van-het-zuiden-the-real-housewives-van-het-zuiden-1-8938640331-SG-PPj.jpg",
+          "trailer": "https://www.youtube.com/watch?v=kRHzH5MfEM4",
+          "seasons": "2 seizoenen",
+          "url": "https://www.binge.nl/serie/1943601/the-real-housewives-van-het-zuiden"
         }
       ]
     }
