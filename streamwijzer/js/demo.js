@@ -14,7 +14,8 @@ window.DEMO = (() => {
     const words = title.split(' ');
     const lines = [];
     words.forEach(wd => { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length < 12) lines[lines.length - 1] = l + ' ' + wd; else lines.push(wd); });
-    const text = lines.map((l, i) => `<text x="24" y="${h - 40 - (lines.length - 1 - i) * 38}" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff">${l}</text>`).join('');
+    const x = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const text = lines.map((l, i) => `<text x="24" y="${h - 40 - (lines.length - 1 - i) * 38}" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#fff">${x(l)}</text>`).join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,45%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360},60%,12%)"/></linearGradient></defs>
       <rect width="100%" height="100%" fill="url(#g)"/>
@@ -48,6 +49,23 @@ window.DEMO = (() => {
     });
   }
 
+  // Item voor een titel van buiten de demodata, met gegenereerde poster (komt uit een Netflix-lijst).
+  function makeItem(title, type) {
+    let h = 0; for (const c of title + type) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const hue = hues[h % hues.length];
+    const it = {
+      id: 20000 + (h % 1e6), media_type: type,
+      [type === 'movie' ? 'title' : 'name']: title,
+      [type === 'movie' ? 'release_date' : 'first_air_date']: '',
+      poster_path: poster(title, hue), backdrop_path: poster(title, hue, 780, 440),
+      vote_average: 0, vote_count: 0, popularity: 0, genre_ids: [],
+      overview: 'Deze titel staat in de officiële Netflix top 10 voor Nederland. In de demo zijn poster en beschrijving niet echt; met een TMDB-sleutel zie je de echte gegevens en trailer.',
+      _age: 0, _provs: [8],
+    };
+    if (!items.some(x => x.id === it.id)) items.push(it);
+    return it;
+  }
+
   const providersFor = (it) => ({ results: { NL: { link: '', flatrate: it._provs.map(id => ({ provider_id: id })) } } });
   const delay = (v) => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 120));
 
@@ -62,8 +80,10 @@ window.DEMO = (() => {
       return delay({ results: list.slice((page - 1) * 20, page * 20), total_pages: Math.max(1, Math.ceil(list.length / 20)) });
     }
     if ((m = path.match(/^\/search\/(movie|tv)$/))) {
-      const q = String(params.query).toLowerCase();
-      return delay({ results: items.filter(it => it.media_type === m[1] && (it.title || it.name).toLowerCase().includes(q)) });
+      const q = String(params.query);
+      let res = items.filter(it => it.media_type === m[1] && (it.title || it.name).toLowerCase() === q.toLowerCase());
+      if (!res.length) res = [makeItem(q, m[1])];
+      return delay({ results: res });
     }
     if (path === '/search/multi') {
       const q = String(params.query).toLowerCase();

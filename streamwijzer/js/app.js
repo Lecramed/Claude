@@ -20,6 +20,7 @@
     state.query = h.get('q') || '';
   }
   function writeHash() {
+    if (window.SW_PREVIEW) return;
     const h = new URLSearchParams();
     if (state.provider !== 'all') h.set('p', state.provider);
     if (state.type !== 'all') h.set('t', state.type);

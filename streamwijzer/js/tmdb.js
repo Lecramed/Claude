@@ -11,7 +11,7 @@ window.TMDB = (() => {
   };
 
   let key = store.get('sw_key') || '';
-  let demo = store.get('sw_demo') === '1';
+  let demo = !!window.SW_PREVIEW || store.get('sw_demo') === '1';
 
   function setKey(k) { key = (k || '').trim(); store.set('sw_key', key || null); mem.clear(); setDemo(false); }
   function setDemo(on) { demo = !!on; store.set('sw_demo', on ? '1' : null); mem.clear(); }
