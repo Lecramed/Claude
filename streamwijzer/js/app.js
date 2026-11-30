@@ -161,9 +161,10 @@
   }
   function listSub(l) {
     if (!l.all) return officialSub(l);
-    return `<span class="src">Binge.nl</span> afgelopen ${esc(l.period)} · meetmethode niet vermeld · opgehaald ${nlDate(l.fetched)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">bron</a>`;
+    const when = l.period === 'nu' ? 'populair nu' : `afgelopen ${esc(l.period)}`;
+    return `<span class="src">${esc(l.source)}</span> ${when} · meetmethode niet vermeld · opgehaald ${nlDate(l.fetched)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">bron</a>`;
   }
-  const typeLabel = (t) => (t === 'tv' ? 'Serie' : 'Film');
+  const typeLabel = (t) => (t === 'tv' ? 'Serie' : t === 'movie' ? 'Film' : '');
   const imdbBadge = (e) => e.imdb
     ? `<a class="imdb" href="https://www.imdb.com/title/${esc(e.imdb)}/" target="_blank" rel="noopener" title="Bekijk op IMDb">IMDb${e.imdbRating ? ' ' + Number(e.imdbRating).toFixed(1) : ''}</a>`
     : `<a class="imdb" href="https://www.imdb.com/find/?q=${encodeURIComponent(e.title)}&amp;s=tt" target="_blank" rel="noopener" title="Zoek op IMDb">IMDb</a>`;
@@ -182,7 +183,7 @@
       const sub = esc([typeLabel(e.type), e.year, e.imdbRating ? `IMDb ${Number(e.imdbRating).toFixed(1)}` : ''].filter(Boolean).join(' · '));
       if (it) return card(it, { rank: e.rank, sub });
       // Geen TMDB-match: toon Binge's eigen afbeelding en link naar Binge.
-      return card({ id: 'b' + e.rank, type: e.type, title: e.title, poster: e.image }, { rank: e.rank, sub, href: e.url, hrefName: 'Binge.nl' });
+      return card({ id: 'b' + e.rank, type: e.type, title: e.title, poster: e.image }, { rank: e.rank, sub, href: e.url, hrefName: list.source });
     }).join('')}</div>`;
   }
 
@@ -264,7 +265,7 @@
   function renderHome(tok) {
     const tops = Object.fromEntries(PROVIDERS.map(p => [p.key, topSections(p, 'top-' + p.key, true)]));
     main.innerHTML = `
-      <div class="intro"><h1>Wat is er nieuw?</h1><p>De populairste en nieuwste ${typeWord()} op vijf Nederlandse streamingdiensten.</p></div>
+      <div class="intro"><h1>Wat is er nieuw?</h1><p>De populairste en nieuwste ${typeWord()} op zes Nederlandse streamingdiensten.</p></div>
       ${favSectionHtml()}
       ${PROVIDERS.map(p => `
         <div class="block" style="--c:${p.color}">
@@ -359,8 +360,8 @@
     const without = provs.filter(p => !lists[p.key]);
     const word = (t) => (t === 'movie' ? 'films' : 'series');
     const cta = window.SW_PREVIEW
-      ? 'Met een TMDB-sleutel in je eigen versie van de app krijg je ook posters bij de Netflix-lijst, populaire titels op HBO Max en SkyShowtime (volgens TMDB), nieuwe releases en zoeken in alle titels.'
-      : '<button class="primary" data-open-settings>TMDB-sleutel instellen</button> voor posters bij de Netflix-lijst, populaire titels op HBO Max en SkyShowtime (volgens TMDB), nieuwe releases en zoeken in alle titels.';
+      ? 'Met een TMDB-sleutel in je eigen versie van de app krijg je ook posters bij de Netflix-lijst, nieuwe releases per dienst, zoeken in alle titels en trailers in de app.'
+      : '<button class="primary" data-open-settings>TMDB-sleutel instellen</button> voor posters bij de Netflix-lijst, nieuwe releases per dienst, zoeken in alle titels en trailers in de app.';
 
     const row = (e, t) => {
       const bits = [seasonLabel(e.season) || (t === 'tv' ? 'Serie' : 'Film'), e.weeks > 1 ? `${e.weeks} weken in top 10` : 'nieuw binnen'];
@@ -374,7 +375,7 @@
         <span class="r">${e.rank}</span>
         ${e.image ? `<img class="thumb" src="${esc(e.image)}" alt="" loading="lazy">` : ''}
         <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span></span>
-        <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Trailer op YouTube" aria-label="Trailer van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
+        <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
       </li>`;
     const blocks = withList.map(p => {
       const l = lists[p.key];
@@ -473,7 +474,7 @@
             ${(d.genres || []).length ? `<p class="genres">${d.genres.map(g => `<span>${esc(g.name)}</span>`).join('')}</p>` : ''}
             <div class="where">
               <h3>Te zien op</h3>
-              ${av.ours.length ? av.ours.map(p => `<span class="pchip" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`).join('') : '<span class="muted">Niet op Netflix, HBO Max, SkyShowtime, Prime Video of Videoland (abonnement).</span>'}
+              ${av.ours.length ? av.ours.map(p => `<span class="pchip" style="--c:${p.color}"><i></i>${esc(p.name)}</span>`).join('') : '<span class="muted">Niet op Netflix, HBO Max, SkyShowtime, Prime Video, Videoland of Disney+ (abonnement).</span>'}
               ${av.link ? `<a class="jw" href="${esc(av.link)}" target="_blank" rel="noopener">Alle kijkopties →</a>` : ''}
             </div>
             <div class="d-actions">

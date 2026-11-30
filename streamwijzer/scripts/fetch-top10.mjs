@@ -8,7 +8,9 @@
 // Bronnen:
 //   Netflix:              officiële wekelijkse top 10 per land (Netflix Tudum), country_iso2 = NL.
 //   Prime Video, Videoland: toplijsten van Binge.nl (robots.txt staat automatisch ophalen toe).
-//                         Binge vermeldt niet hoe de lijsten gemeten worden; dat staat ook zo in de app.
+//   Disney+, HBO Max, SkyShowtime: "Populair op …" van TVgids.nl (zelfde uitgever als Binge, robots.txt
+//                         staat alles toe), per titel aangevuld met de gegevens van Binge.nl.
+//   Binge en TV Gids vermelden niet hoe de lijsten gemeten worden; dat staat ook zo in de app.
 
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -74,40 +76,100 @@ const BINGE = {
   videoland: 'https://www.binge.nl/lijst/123/top-10-videoland',
 };
 
+const UA = { 'user-agent': 'Mozilla/5.0 (compatible; streamwijzer-top10/1.0)' };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function getHtml(url) {
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) throw new Error(`${new URL(url).host}: HTTP ${r.status}`);
+  return r.text();
+}
+const payloadsOf = (html) => [...html.matchAll(/<script class="payload"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+const num = (v) => (v == null || v === '' ? null : Number(v));
+
+// Eén titel uit Binge's data, in het formaat van de app.
+function fromPayload(p, rank) {
+  const tv = p.is_series === true || p.is_series === 'true' || p.item_type !== 'film';
+  const rating = tv ? (num(p.rating_series) ?? num(p.rating_program)) : (num(p.rating_program) ?? num(p.rating_series));
+  return {
+    rank,
+    title: p.title,
+    type: tv ? 'tv' : 'movie',
+    year: p.year || '',
+    imdb: p.imdb_url_series && tv ? p.imdb_url_series : (p.imdb || p.imdb_url_program || ''),
+    imdbRating: rating,
+    genres: p.genres || [],
+    description: p.short_description || p.description || '',
+    image: p.formatted_image || '',
+    trailer: /^https:\/\/www\.youtube\.com\/watch\?v=/.test(p.trailer || '') ? p.trailer : '',
+    seasons: p.seasons_amount || '',
+    url: p.deeplink || '',
+  };
+}
+
 async function binge(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; streamwijzer-top10/1.0)' } });
-  if (!r.ok) throw new Error(`Binge: HTTP ${r.status}`);
-  const html = await r.text();
-  const payloads = [...html.matchAll(/<script class="payload"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const html = await getHtml(url);
+  const payloads = payloadsOf(html);
   if (payloads.length < 5) throw new Error(`Binge: maar ${payloads.length} titels gevonden, paginaopbouw veranderd?`);
   const period = (html.match(/afgelopen (week|maand)/) || [])[1] || '';
-  const num = (v) => (v == null || v === '' ? null : Number(v));
   const all = payloads
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
     .slice(0, 10)
-    .map((p, i) => {
-      const tv = p.is_series === true || p.is_series === 'true' || p.item_type !== 'film';
-      const rating = tv ? (num(p.rating_series) ?? num(p.rating_program)) : (num(p.rating_program) ?? num(p.rating_series));
-      return {
-        rank: i + 1,
-        title: p.title,
-        type: tv ? 'tv' : 'movie',
-        year: p.year || '',
-        imdb: p.imdb_url_series && tv ? p.imdb_url_series : (p.imdb || p.imdb_url_program || ''),
-        imdbRating: rating,
-        genres: p.genres || [],
-        description: p.short_description || p.description || '',
-        image: p.formatted_image || '',
-        trailer: /^https:\/\/www\.youtube\.com\/watch\?v=/.test(p.trailer || '') ? p.trailer : '',
-        seasons: p.seasons_amount || '',
-        url: p.deeplink || '',
-      };
-    });
+    .map((p, i) => fromPayload(p, i + 1));
   return {
     source: 'Binge.nl',
     url,
     period: period || 'onbekend',
     method: 'Binge.nl vermeldt niet hoe deze lijst gemeten wordt.',
+    fetched: new Date().toISOString().slice(0, 10),
+    all,
+  };
+}
+
+// ---- TVgids.nl "Populair op …" ----
+const TVGIDS = {
+  disney:      'https://www.tvgids.nl/streaming/disney_plus',
+  hbo:         'https://www.tvgids.nl/streaming/hbo-max',
+  skyshowtime: 'https://www.tvgids.nl/streaming/skyshowtime',
+};
+
+async function tvgids(url) {
+  const html = await getHtml(url);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const graph = ld.flatMap(d => d['@graph'] || [d]);
+  const list = graph.find(x => x['@type'] === 'ItemList' && /^Populair op/.test(x.name || ''));
+  if (!list || !list.itemListElement || list.itemListElement.length < 5) throw new Error('TV Gids: lijst "Populair op …" niet gevonden, paginaopbouw veranderd?');
+
+  const all = [];
+  for (const e of list.itemListElement.sort((a, b) => a.position - b.position).slice(0, 10)) {
+    const m = (e.url || '').match(/\/binge-kijktip\/(\d+)\/([^/?#]+)/);
+    let item = null;
+    if (m) {
+      // Aanvullen met Binge's gegevens voor deze titel (zelfde ID).
+      try {
+        await sleep(300);
+        const p = payloadsOf(await getHtml(`https://www.binge.nl/serie/${m[1]}/${m[2]}`)).find(x => String(x.id) === m[1]);
+        if (p) item = fromPayload(p, e.position);
+      } catch (err) { console.error(`  (geen extra gegevens voor ${e.name}: ${err.message})`); }
+    }
+    // Trailer staat vaak alleen op de TV Gids-pagina van de titel (in het trailerblok).
+    if (item && !item.trailer && e.url) {
+      try {
+        await sleep(300);
+        const page = await getHtml(e.url);
+        const i = page.indexOf('tip-trailer');
+        const yt = i >= 0 && page.slice(i, i + 4000).match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/);
+        if (yt) item.trailer = `https://www.youtube.com/watch?v=${yt[1]}`;
+      } catch {}
+    }
+    // Zonder Binge-gegevens: alleen wat TV Gids zelf geeft.
+    all.push(item ? { ...item, title: e.name || item.title, url: e.url, image: item.image || e.item?.image || '' }
+                  : { rank: e.position, title: e.name, type: '', year: '', imdb: '', imdbRating: null, genres: [], description: '', image: e.item?.image || '', trailer: '', seasons: '', url: e.url });
+  }
+  return {
+    source: 'TVgids.nl',
+    url,
+    period: 'nu',
+    method: 'TVgids.nl vermeldt niet hoe deze lijst gemeten wordt.',
     fetched: new Date().toISOString().slice(0, 10),
     all,
   };
@@ -126,6 +188,7 @@ async function main() {
   const sources = {
     netflix: () => netflix(localFile),
     ...(localFile ? {} : Object.fromEntries(Object.entries(BINGE).map(([k, url]) => [k, () => binge(url)]))),
+    ...(localFile ? {} : Object.fromEntries(Object.entries(TVGIDS).map(([k, url]) => [k, () => tvgids(url)]))),
   };
   for (const [key, fn] of Object.entries(sources)) {
     try {

@@ -1,6 +1,6 @@
 # StreamWijzer
 
-Eén overzicht van **Netflix, HBO Max, SkyShowtime, Prime Video en Videoland** (aanbod in Nederland):
+Eén overzicht van **Netflix, HBO Max, SkyShowtime, Prime Video, Videoland en Disney+** (aanbod in Nederland):
 
 - **Top 10** per dienst (films, series of allebei)
 - **Net verschenen**: recent uitgekomen films en series met nieuwe afleveringen
@@ -35,8 +35,10 @@ De data komt van [TMDB](https://www.themoviedb.org/); de beschikbaarheid per die
   (Prime Video: afgelopen week, Videoland: afgelopen maand). Binge vermeldt niet hoe ze meten; dat staat ook
   bij de lijst in de app. Binge's robots.txt staat automatisch ophalen toe. Per titel komen ook IMDb-ID en -score,
   genres, beschrijving, afbeelding en trailerlink mee.
-- **HBO Max en SkyShowtime**: hiervoor is geen bruikbare openbare top 10 gevonden. Zonder TMDB-sleutel blijven
-  ze leeg; met sleutel toont de app de populairste titels volgens TMDB, met het label "geen openbare top 10".
+- **Disney+, HBO Max en SkyShowtime**: de lijsten "Populair op …" van [TVgids.nl](https://www.tvgids.nl/streaming/populair/)
+  (zelfde uitgever als Binge; robots.txt staat alles toe). Elke titel wordt aangevuld met de gegevens die Binge.nl
+  voor hetzelfde ID heeft (type, jaar, IMDb, genres, beschrijving, afbeelding) en de trailer van de TV Gids-pagina.
+  Ook hier staat de meetmethode niet vermeld.
 - De app verzint nooit titels, afbeeldingen of cijfers. Wat er niet is, blijft leeg.
 - **Net verschenen**: films die de afgelopen ~5 maanden uitkwamen en series met afleveringen in de afgelopen 30 dagen,
   gesorteerd op populariteit. TMDB houdt niet bij op welke datum een titel aan een dienst is toegevoegd.

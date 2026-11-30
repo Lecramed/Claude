@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T20:20:23.817Z",
+  "updated": "2026-11-30T20:27:16.909Z",
   "country": "NL",
   "lists": {
     "netflix": {
@@ -473,6 +473,563 @@
           "trailer": "https://www.youtube.com/watch?v=kRHzH5MfEM4",
           "seasons": "2 seizoenen",
           "url": "https://www.binge.nl/serie/1943601/the-real-housewives-van-het-zuiden"
+        }
+      ]
+    },
+    "disney": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/disney_plus",
+      "period": "nu",
+      "method": "TVgids.nl vermeldt niet hoe deze lijst gemeten wordt.",
+      "fetched": "2026-11-30",
+      "all": [
+        {
+          "rank": 1,
+          "title": "Percy Jackson and the Olympians",
+          "type": "tv",
+          "year": "2023",
+          "imdb": "tt12324366",
+          "imdbRating": 7,
+          "genres": [
+            "Avontuur",
+            "Actie",
+            "Familie"
+          ],
+          "description": "De 12-jarige moderne halfgod Percy Jackson heeft net zijn nieuwe bovennatuurlijke krachten leren kennen als de hemelgod Zeus hem ervan beschuldigt zijn bliksemschicht te hebben gestolen.",
+          "image": "https://tvgidsassets.nl/upload/p/origineel/Percy-Jackson-serie-poster%202.jpg",
+          "trailer": "https://www.youtube.com/watch?v=nD45l6hCyN8",
+          "seasons": "3 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/823271/percy-jackson-and-the-olympians"
+        },
+        {
+          "rank": 2,
+          "title": "VisionQuest",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "tt23112594",
+          "imdbRating": 7.7,
+          "genres": [
+            "Superhelden",
+            "Sciencefiction",
+            "Fantasy"
+          ],
+          "description": "Na de gebeurtenissen in WandaVision heeft White Vision moeite om verbinding te maken met de herinneringen die hem zijn toevertrouwd, omdat hij de bijbehorende emoties of gevoelens mist.",
+          "image": "https://tvgidsassets.nl/upload/v/origineel/VisionQuest-poster-1410.jpg",
+          "trailer": "https://www.youtube.com/watch?v=sXKnmgmbkoE",
+          "seasons": "1 seizoen",
+          "url": "https://www.tvgids.nl/binge-kijktip/4563622/visionquest"
+        },
+        {
+          "rank": 3,
+          "title": "Rivals",
+          "type": "tv",
+          "year": "2024",
+          "imdb": "tt21906238",
+          "imdbRating": 7.9,
+          "genres": [
+            "Drama"
+          ],
+          "description": "'Rivals' speelt zich af in de meedogenloze wereld van tv, waar het ieder voor zich is.",
+          "image": "https://tvgidsassets.nl/upload/r/origineel/Rivals_seks.jpg",
+          "trailer": "",
+          "seasons": "2 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/1048101/rivals"
+        },
+        {
+          "rank": 4,
+          "title": "Grey's anatomy",
+          "type": "tv",
+          "year": "2005",
+          "imdb": "tt0413573",
+          "imdbRating": 7.6,
+          "genres": [
+            "Drama",
+            "Romantiek"
+          ],
+          "description": "Het persoonlijke en professionele leven van een groep chirurgen in een ziekenhuis in Seattle wordt gevolgd.",
+          "image": "https://tvgidsassets.nl/upload/g/origineel/greysanatomy2.jpg",
+          "trailer": "",
+          "seasons": "9 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/123231/grey-s-anatomy"
+        },
+        {
+          "rank": 5,
+          "title": "The Walking Dead",
+          "type": "tv",
+          "year": "2010",
+          "imdb": "tt1520211",
+          "imdbRating": 8.1,
+          "genres": [
+            "Drama",
+            "Horror"
+          ],
+          "description": "Tijdens de zombie-apocalyps neemt sheriff Rick Grimes de leiding over een groep mensen en helpt hen te overleven.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/thewalkingdead.jpg",
+          "trailer": "",
+          "seasons": "9 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/125601/the-walking-dead"
+        },
+        {
+          "rank": 6,
+          "title": "The Lowdown",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt31289994",
+          "imdbRating": 7.3,
+          "genres": [
+            "Biografie",
+            "Drama",
+            "Historisch"
+          ],
+          "description": "Lee Raybon, een fanatieke waarheidszoeker uit Tulsa, jaagt op corruptie terwijl zijn speurwerk botst met zijn rol als vader.\r\n",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Lowdown-s1-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=cE9bq37W3Qo",
+          "seasons": "1 seizoen",
+          "url": "https://www.tvgids.nl/binge-kijktip/3165562/the-lowdown"
+        },
+        {
+          "rank": 7,
+          "title": "The Office",
+          "type": "tv",
+          "year": "2005",
+          "imdb": "tt0386676",
+          "imdbRating": 9,
+          "genres": [
+            "Komedie",
+            "Sitcom"
+          ],
+          "description": "Een mockumentary over het leven van een aantal typische kantoorwerkers in een papierbedrijf, waar de werkdagen bestaan uit botsende ego's, ongepast gedrag en verveling.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/theoffice.jpg",
+          "trailer": "",
+          "seasons": "9 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/115731/the-office"
+        },
+        {
+          "rank": 8,
+          "title": "Gilmore Girls",
+          "type": "tv",
+          "year": "2000",
+          "imdb": "tt0238784",
+          "imdbRating": 8.2,
+          "genres": [
+            "Komedie",
+            "Drama",
+            "Coming of age"
+          ],
+          "description": "De onafhankelijke, alleenstaande moeder Lorelai voedt haar begaafde, studerende dochter Rory op, die haar doorlopend op een gevatte manier van repliek dient.",
+          "image": "https://tvgidsassets.nl/upload/g/origineel/Gilmore_Girls_Binge.jpg",
+          "trailer": "",
+          "seasons": "7 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/131701/gilmore-girls"
+        },
+        {
+          "rank": 9,
+          "title": "The Nightmare Before Christmas",
+          "type": "movie",
+          "year": "1993",
+          "imdb": "tt0107688",
+          "imdbRating": 7.9,
+          "genres": [
+            "Animatie",
+            "Familie",
+            "Musical",
+            "Kerst"
+          ],
+          "description": "Pompoenkoning Jack Skellington probeert Kerstmis over te nemen.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Nightmare-Before-Christmas-poster.jpg",
+          "trailer": "",
+          "seasons": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/91551/the-nightmare-before-christmas"
+        },
+        {
+          "rank": 10,
+          "title": "Avengers Endgame: Encore",
+          "type": "movie",
+          "year": "2026",
+          "imdb": "tt4154796",
+          "imdbRating": null,
+          "genres": [
+            "Superhelden",
+            "Actie",
+            "Fantasy",
+            "Sciencefiction",
+            "Avontuur"
+          ],
+          "description": "Na de verdwijning van de helft van de wereldbevolking bundelen de overgebleven Avengers hun krachten om hun dierbaren terug te halen en Thanos te verslaan. Deze versie bevat extra beeldmateriaal.",
+          "image": "https://tvgidsassets.nl/upload/a/origineel/Avengers-Endgame-Encore-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=L2NAh3CIdig",
+          "seasons": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/4900332/avengers-endgame-encore"
+        }
+      ]
+    },
+    "hbo": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/hbo-max",
+      "period": "nu",
+      "method": "TVgids.nl vermeldt niet hoe deze lijst gemeten wordt.",
+      "fetched": "2026-11-30",
+      "all": [
+        {
+          "rank": 1,
+          "title": "From",
+          "type": "tv",
+          "year": "2022",
+          "imdb": "tt9813792",
+          "imdbRating": 7.7,
+          "genres": [
+            "Horror",
+            "Mysterie",
+            "Drama"
+          ],
+          "description": "Het mysterie van een nachtmerrieachtige stad in Midden-Amerika die iedereen die binnenkomt in de val lokt wordt ontrafeld.",
+          "image": "https://tvgidsassets.nl/upload/f/origineel/From-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=pDHqAj4eJcM",
+          "seasons": "3 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/820841/from"
+        },
+        {
+          "rank": 2,
+          "title": "The Gilded Age",
+          "type": "tv",
+          "year": "2022",
+          "imdb": "tt4406178",
+          "imdbRating": 8.1,
+          "genres": [
+            "Drama",
+            "Historisch",
+            "Kostuumdrama"
+          ],
+          "description": "New York, 1882. De 'Gilded Age' is in volle gang wanneer Marian Brook, een jonge weesdochter van een zuidelijke generaal, intrekt bij haar conventionele tantes in New York City. Met de hulp van Peggy Scott, een Afro-Amerikaanse vrouw die zich voordoet als haar dienstmeisje, probeert Marian een plek voor zichzelf te creëren tussen haar rijke buren, terwijl ze worstelt met de regels en haar behoefte om haar eigen weg in te slaan. ",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-gilded-age-s4-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=MqRa6X31lUk",
+          "seasons": "4 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/312811/the-gilded-age"
+        },
+        {
+          "rank": 3,
+          "title": "The Good Daughter",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "tt31842126",
+          "imdbRating": 7.7,
+          "genres": [
+            "Thriller",
+            "Misdaad",
+            "Drama"
+          ],
+          "description": "De zussen Charlotte en Samantha Quinn worstelen al 28 jaar met een gewelddadig verleden. Wanneer Charlotte getuige is van een nieuwe aanval, komen oude geheimen aan het licht.",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-Godd-Daughter-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=TEVgV_pdavU",
+          "seasons": "1 seizoen",
+          "url": "https://www.tvgids.nl/binge-kijktip/4830572/the-good-daughter"
+        },
+        {
+          "rank": 4,
+          "title": "The End of Oak Street",
+          "type": "movie",
+          "year": "2026",
+          "imdb": "tt27165187",
+          "imdbRating": 6.1,
+          "genres": [
+            "Avontuur",
+            "Actie",
+            "Sciencefiction",
+            "Thriller"
+          ],
+          "description": "Na een mysterieuze kosmische gebeurtenis belandt het gezin Platt met hun buurt op een onbekende plek. In de onherkenbare omgeving moeten ze samenwerken om te overleven.",
+          "image": "https://tvgidsassets.nl/upload/e/origineel/End-of-Oak-Street-poster-binge.jpg",
+          "trailer": "https://www.youtube.com/watch?v=3oB9AxspVow",
+          "seasons": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/4585252/the-end-of-oak-street"
+        },
+        {
+          "rank": 5,
+          "title": "Game of Thrones",
+          "type": "tv",
+          "year": "2011",
+          "imdb": "tt0944947",
+          "imdbRating": 9.2,
+          "genres": [
+            "Fantasy",
+            "Actie",
+            "Avontuur",
+            "Drama"
+          ],
+          "description": "Een eeuwenoude machtsstrijd barst los: twee machtige geslachten - de regerende Baratheons en de verbannen Targaryens - maken zich op om de IJzeren Troon te claimen en over de Zeven Koninkrijken van Westeros te heersen.",
+          "image": "https://tvgidsassets.nl/upload/g/origineel/got.jpg",
+          "trailer": "",
+          "seasons": "8 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/136421/game-of-thrones"
+        },
+        {
+          "rank": 6,
+          "title": "Yaga",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "tt39980704",
+          "imdbRating": 6.5,
+          "genres": [
+            "Horror",
+            "Mysterie",
+            "Fantasy",
+            "Thriller"
+          ],
+          "description": "Follows a private investigator probing the disappearance of a young fishery heir, finding himself at odds with a local detective, a charismatic professor, and a labyrinth of enigmatic suspects and ancient magic.",
+          "image": "https://tvgidsassets.nl/upload/y/origineel/Yaga-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=NZgbgXAlK_Q",
+          "seasons": "1 seizoen",
+          "url": "https://www.tvgids.nl/binge-kijktip/4635902/yaga"
+        },
+        {
+          "rank": 7,
+          "title": "The White Lotus",
+          "type": "tv",
+          "year": "2021",
+          "imdb": "tt13406094",
+          "imdbRating": 8,
+          "genres": [
+            "Komedie",
+            "Drama"
+          ],
+          "description": "Een sociale satire die zich afspeelt in een exclusief Hawaiiaans resort, de serie volgt de vakanties van verschillende hotelgasten gedurende een week terwijl ze ontspannen en verjongen in het paradijs. Maar met elke dag die voorbijgaat, komt er een donkerdere complexiteit naar voren in deze beeldschone reizigers, de vrolijke medewerkers van het hotel en de idyllische omgeving zel",
+          "image": "https://tvgidsassets.nl/upload/t/origineel/The-White-Lotus-s3-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=zs6BCQuWt_4",
+          "seasons": "3 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/114611/the-white-lotus"
+        },
+        {
+          "rank": 8,
+          "title": "Supernatural",
+          "type": "tv",
+          "year": "2005",
+          "imdb": "tt0460681",
+          "imdbRating": 8.4,
+          "genres": [
+            "Fantasy",
+            "Avontuur",
+            "Drama"
+          ],
+          "description": "De broers Winchester bestrijden het bovennatuurlijke kwaad.",
+          "image": "https://tvgidsassets.nl/upload/s/origineel/Supernatural-poster.jpg",
+          "trailer": "",
+          "seasons": "9 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/123011/supernatural"
+        },
+        {
+          "rank": 9,
+          "title": "The Sopranos",
+          "type": "tv",
+          "year": "1999",
+          "imdb": "tt0141842",
+          "imdbRating": 9.2,
+          "genres": [
+            "Misdaad",
+            "Drama"
+          ],
+          "description": "Anthony \"Tony\" Soprano staat aan het hoofd van de DiMeo familie, een criminele organisatie met thuisbasis in Newark, New Jersey.",
+          "image": "https://tvgidsassets.nl/upload/s/origineel/Sopranos_55.jpg",
+          "trailer": "",
+          "seasons": "6 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/113851/the-sopranos"
+        },
+        {
+          "rank": 10,
+          "title": "True Detective",
+          "type": "tv",
+          "year": "2014",
+          "imdb": "tt2356777",
+          "imdbRating": 8.8,
+          "genres": [
+            "Misdaad",
+            "Drama",
+            "Thriller"
+          ],
+          "description": "Amerikaanse misdaadserie waarin politie-onderzoeken de persoonlijke en professionele geheimen van de betrokkenen blootleggen, zowel binnen als buiten de wet.",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/binge_true_detective_.jpg",
+          "trailer": "",
+          "seasons": "4 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/114481/true-detective"
+        }
+      ]
+    },
+    "skyshowtime": {
+      "source": "TVgids.nl",
+      "url": "https://www.tvgids.nl/streaming/skyshowtime",
+      "period": "nu",
+      "method": "TVgids.nl vermeldt niet hoe deze lijst gemeten wordt.",
+      "fetched": "2026-11-30",
+      "all": [
+        {
+          "rank": 1,
+          "title": "MobLand",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt31510819",
+          "imdbRating": 8.4,
+          "genres": [
+            "Misdaad",
+            "Drama"
+          ],
+          "description": "Twee rivaliserende misdaadfamilies strijden om de macht, met 'fixer' Harry Da Souza gevangen tussen hun loyaliteiten en conflicten.\r\n",
+          "image": "https://tvgidsassets.nl/upload/m/origineel/Mobland_345.jpeg",
+          "trailer": "https://www.youtube.com/watch?v=qKGgw7Ob5f4",
+          "seasons": "2 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/2287761/mobland"
+        },
+        {
+          "rank": 2,
+          "title": "Dexter: Resurrection",
+          "type": "tv",
+          "year": "2025",
+          "imdb": "tt33043892",
+          "imdbRating": 9,
+          "genres": [
+            "Thriller",
+            "Misdaad",
+            "Drama"
+          ],
+          "description": "Na uit een coma te ontwaken, gaat Dexter in New York op zoek naar zijn verdwenen zoon, terwijl zijn duistere verleden hem inhaalt.\r\n",
+          "image": "https://tvgidsassets.nl/upload/d/origineel/Dexter-Resurrection%20poster%2020250912.jpg",
+          "trailer": "https://www.youtube.com/watch?v=nTOf1FIsBcs",
+          "seasons": "2 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/2701591/dexter-resurrection"
+        },
+        {
+          "rank": 3,
+          "title": "Yellowjackets",
+          "type": "tv",
+          "year": "2021",
+          "imdb": "tt11041332",
+          "imdbRating": 7.7,
+          "genres": [
+            "Drama",
+            "Horror",
+            "Mysterie"
+          ],
+          "description": "",
+          "image": "https://tvgidsassets.nl/upload/y/origineel/Yellowjackers-s4-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=zDFHivyECDU",
+          "seasons": "4 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/314851/yellowjackets"
+        },
+        {
+          "rank": 4,
+          "title": "Dexter",
+          "type": "tv",
+          "year": "2006",
+          "imdb": "tt0773262",
+          "imdbRating": 8.6,
+          "genres": [
+            "Misdaad",
+            "Thriller"
+          ],
+          "description": "De vriendelijke medewerker van de Forensische Opsporingsdienst bij de politie in Miami, Dexter, blijkt een dubbelleven te leiden. 's Nachts is hij een serie moordenaar die de criminelen straft, die de politie overdag niet kan oppakken.",
+          "image": "https://tvgidsassets.nl/upload/d/origineel/dexter.jpg",
+          "trailer": "",
+          "seasons": "8 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/122431/dexter"
+        },
+        {
+          "rank": 5,
+          "title": "Lioness",
+          "type": "tv",
+          "year": "2023",
+          "imdb": "tt13111078",
+          "imdbRating": 7.9,
+          "genres": [
+            "Actie",
+            "Thriller",
+            "Drama"
+          ],
+          "description": "Cruz Manuelos is een ruwe doch gepassioneerde jonge marinier. Ze wordt gerekruteerd om deel uit te maken van het Lioness Engagement Team van de CIA.\r\n",
+          "image": "https://tvgidsassets.nl/upload/s/origineel/Special-Ops-Lioness-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=OrunH41K3Ps",
+          "seasons": "3 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/797351/special-ops-lioness"
+        },
+        {
+          "rank": 6,
+          "title": "Yellowstone",
+          "type": "tv",
+          "year": "2018",
+          "imdb": "tt4236770",
+          "imdbRating": 8.6,
+          "genres": [
+            "Drama",
+            "Western"
+          ],
+          "description": "Een familie die in Montana een grote ranch onderhoudt, moet het opnemen tegen anderen die het gemunt hebben op hun land. ",
+          "image": "https://tvgidsassets.nl/upload/y/origineel/yellowstone.jpg",
+          "trailer": "",
+          "seasons": "5 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/201891/yellowstone"
+        },
+        {
+          "rank": 7,
+          "title": "Scream",
+          "type": "movie",
+          "year": "1996",
+          "imdb": "tt0117571",
+          "imdbRating": 7.5,
+          "genres": [
+            "Horror"
+          ],
+          "description": "In Santa Rosa, de woonplaats van scholiere Sidney, is sinds kort een seriemoordenaar actief die het heeft voorzien op jongeren. Sidney en haar vrienden moeten hem zien te stoppen.",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/binge_scream_.jpg",
+          "trailer": "",
+          "seasons": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/51781/scream"
+        },
+        {
+          "rank": 8,
+          "title": "Marshals: A Yellowstone Story",
+          "type": "tv",
+          "year": "2026",
+          "imdb": "tt36849871",
+          "imdbRating": 6.2,
+          "genres": [
+            "Misdaad",
+            "Western",
+            "Drama"
+          ],
+          "description": "Kayce Dutton gebruikt zijn ervaring als cowboy en Navy SEAL om in Montana gerechtigheid te brengen, terwijl hij balanceert tussen familie, plicht en de mentale tol van zijn werk.\r\n",
+          "image": "https://tvgidsassets.nl/upload/m/origineel/Marshals-s1-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=QyAZ4mPkfws",
+          "seasons": "2 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/3204682/marshals"
+        },
+        {
+          "rank": 9,
+          "title": "Back to the Future",
+          "type": "movie",
+          "year": "1985",
+          "imdb": "tt0088763",
+          "imdbRating": 8.5,
+          "genres": [
+            "Komedie"
+          ],
+          "description": "Een tiener wordt dertig jaar teruggestuurd in de tijd in de DeLorean van zijn vriend dr. Emmett Brown. Hij moet ervoor zorgen dat zijn ouders op school verkering krijgen, zodat hij geboren wordt.",
+          "image": "https://tvgidsassets.nl/upload/b/origineel/Back_to_Future_Binge.jpg",
+          "trailer": "",
+          "seasons": "",
+          "url": "https://www.tvgids.nl/binge-kijktip/82501/back-to-the-future"
+        },
+        {
+          "rank": 10,
+          "title": "Landman",
+          "type": "tv",
+          "year": "2024",
+          "imdb": "tt14186672",
+          "imdbRating": 8.2,
+          "genres": [
+            "Drama"
+          ],
+          "description": "De familie Norris begeeft zich in de West-Texaanse olie-industrie. Hier moeten ze zich langs alle moeilijkheden die daarbij komen kijken navigeren.",
+          "image": "https://tvgidsassets.nl/upload/l/origineel/Landman-poster.jpg",
+          "trailer": "https://www.youtube.com/watch?v=7zxh49-bsIk",
+          "seasons": "2 seizoenen",
+          "url": "https://www.tvgids.nl/binge-kijktip/994221/landman"
         }
       ]
     }
