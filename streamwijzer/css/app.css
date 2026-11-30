@@ -299,7 +299,26 @@ a.open { color: inherit; text-decoration: none; }
 .nimg:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ncard .t { font-weight: 600; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ncard .s { color: var(--muted); font-size: 12px; }
-.nlinks { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.nlinks { display: flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 6px; }
+.nimg .noimg { font-size: 13px; }
 .nlinks .imdb { font-size: 12px; padding: 1px 6px; }
 .nlinks .trailer { width: 24px; height: 24px; font-size: 10px; }
 @media (max-width: 640px) { .nrow { grid-auto-columns: 140px; } }
+
+/* Favorieten zonder sleutel */
+.fav-inline {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line);
+  background: none; color: var(--muted); display: grid; place-items: center; font-size: 13px; line-height: 1;
+}
+.fav-inline:hover { border-color: #ff4d6d; color: #ff8fa3; }
+.fav-inline.on { border-color: #ff4d6d; background: #ff4d6d; color: #fff; }
+.fav-inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nimg { position: relative; }
+.nimg > a { display: block; width: 100%; height: 100%; }
+.nimg .fav-inline { position: absolute; top: 6px; right: 6px; background: rgba(0, 0, 0, .55); border-color: transparent; color: #fff; }
+.nimg .fav-inline.on { background: #ff4d6d; }
+.favs-sub { margin: 2px 0 0; padding: 0 24px; color: var(--muted); font-size: 13px; }
+.where { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.where b { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 25%, transparent); border: 1px solid var(--c); }
+.where em { font-size: 12px; color: var(--muted); font-style: normal; }
+@media (max-width: 640px) { .favs-sub { padding: 0 16px; } }

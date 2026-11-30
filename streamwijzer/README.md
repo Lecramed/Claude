@@ -9,7 +9,7 @@ Eén overzicht van **Netflix, HBO Max, SkyShowtime, Prime Video, Videoland en Di
 - **Originele titels** (bij talen met een ander schrift, zoals Japans of Koreaans, de vertaalde titel); de Nederlandse titel staat in het detailvenster
 - Alleen titels die echt bestaan en een poster hebben; niet-gekoppelde titels uit de officiële lijst worden overgeslagen
 - **IMDb**: link naar de IMDb-pagina bij elke titel, en met een optionele gratis [OMDb-sleutel](https://www.omdbapi.com/apikey.aspx) ook de IMDb-score, Rotten Tomatoes en Metascore
-- **Favorieten**: tik op het hartje; favorieten staan bovenaan (op een dienstpagina alleen wat op die dienst staat) en eerst in zoekresultaten. Ze worden in je browser bewaard
+- **Favorieten**: tik op het hartje, ook zonder TMDB-sleutel. Favorieten staan bovenaan, met erbij in welke lijst ze nu staan (bijv. "Netflix top 10 #3" of "Nieuw op Prime Video"); op een dienstpagina alleen wat op die dienst staat, en eerst in zoekresultaten. Ze worden herkend aan het IMDb-nummer en in je browser bewaard
 
 Gebouwd in gewone HTML/CSS/JavaScript, zonder build-stap.
 

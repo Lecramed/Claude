@@ -14,7 +14,16 @@
 
   // ---------- Favorieten (alleen in deze browser) ----------
   const FAV_KEY = 'sw_favs';
-  const favKey = (it) => `${it.type}:${it.id}`;
+  // Sleutel: bij voorkeur het IMDb-nummer, zodat een favoriet met en zonder TMDB-sleutel dezelfde blijft.
+  const favKey = (it) => it.favKey || `${it.type}:${it.id}`;
+  const entryKey = (e, type) => e.imdb ? `imdb:${e.imdb}` : `t:${type || e.type}:${String(e.title).toLowerCase()}`;
+  // Item uit een openbare lijst, met alles wat we nodig hebben om het later als favoriet te tonen.
+  function entryItem(e, type) {
+    const it = { favKey: entryKey(e, type), id: null, type: type || e.type, title: e.title, date: e.year || '',
+      image: e.image || '', imdb: e.imdb || '', imdbRating: e.imdbRating ?? null, trailer: e.trailer || '', url: e.url || '' };
+    registry.set(it.favKey, it);
+    return it;
+  }
   let favs = (() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } })();
   const favSet = () => new Set(favs.map(f => f.key));
   const isFav = (it) => favs.some(f => f.key === favKey(it));
@@ -22,18 +31,24 @@
   function toggleFav(it) {
     const k = favKey(it);
     if (favs.some(f => f.key === k)) favs = favs.filter(f => f.key !== k);
-    else favs.unshift({ key: k, id: it.id, type: it.type, title: it.title, poster: it.poster, date: it.date, vote: it.vote, added: Date.now() });
+    else favs.unshift({ key: k, id: typeof it.id === 'number' ? it.id : null, type: it.type, title: it.title, poster: it.poster || '', date: it.date || '', vote: it.vote || 0,
+      image: it.image || '', imdb: it.imdb || '', imdbRating: it.imdbRating ?? null, trailer: it.trailer || '', url: it.url || '', added: Date.now() });
     saveFavs();
     const on = isFav(it);
-    document.querySelectorAll(`[data-fav="${k}"]`).forEach(b => {
+    document.querySelectorAll(`[data-fav="${CSS.escape(k)}"]`).forEach(b => {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       b.title = on ? 'Verwijder uit favorieten' : 'Zet bij favorieten';
       if (b.classList.contains('fav-lg')) b.innerHTML = favLabel(on);
     });
-    refreshFavSection();
+    if (TMDB.hasAccess()) refreshFavSection();
+    else { const sec = document.getElementById('favs'); if (sec) sec.outerHTML = noKeyFavs(); }
   }
   const favLabel = (on) => on ? '♥ In favorieten' : '♡ Favoriet';
   const registry = new Map(); // key → item, voor de hartjes op kaarten
+  const heartBtn = (it) => {
+    const on = isFav(it);
+    return `<button class="fav-inline${on ? ' on' : ''}" data-fav="${esc(favKey(it))}" aria-pressed="${on}" title="${on ? 'Verwijder uit favorieten' : 'Zet bij favorieten'}" aria-label="Favoriet: ${esc(it.title)}">♥</button>`;
+  };
 
   // ---------- URL-state ----------
   function readHash() {
@@ -101,7 +116,7 @@
     const target = `data-id="${it.id}" data-type="${it.type}"`;
     registry.set(favKey(it), it);
     const on = isFav(it);
-    const heart = opts.href ? '' : `<button class="fav${on ? ' on' : ''}" data-fav="${favKey(it)}" aria-pressed="${on}" title="${on ? 'Verwijder uit favorieten' : 'Zet bij favorieten'}" aria-label="Favoriet: ${esc(it.title)}">♥</button>`;
+    const heart = `<button class="fav${on ? ' on' : ''}" data-fav="${esc(favKey(it))}" aria-pressed="${on}" title="${on ? 'Verwijder uit favorieten' : 'Zet bij favorieten'}" aria-label="Favoriet: ${esc(it.title)}">♥</button>`;
     const body = `
         <span class="poster">
           ${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${esc(it.title)}</span>`}
@@ -182,7 +197,7 @@
     if (!items.length) return '<p class="empty">Geen titels van dit type.</p>';
     return `<ul class="row nrow">${items.map(e => `
       <li class="ncard" title="${esc(e.description || '')}">
-        <a class="nimg" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} op TVgids.nl">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ''}</a>
+        <span class="nimg"><a href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} op TVgids.nl">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ''}</a>${heartBtn(entryItem(e))}</span>
         <span class="t">${esc(e.title)}</span>
         <span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span>
         <span class="nlinks">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
@@ -199,7 +214,8 @@
     }));
     return rows.map(({ e, it }) => {
       const sub = esc([typeLabel(e.type), e.year, e.imdbRating ? `IMDb ${Number(e.imdbRating).toFixed(1)}` : ''].filter(Boolean).join(' · '));
-      return it ? card(it, { sub }) : card({ id: 'n' + e.url, type: e.type, title: e.title, poster: e.image }, { sub, href: e.url, hrefName: l.source });
+      const base = entryItem(e);
+      return it ? card({ ...it, favKey: base.favKey, imdb: e.imdb }, { sub }) : card({ ...base, poster: e.image }, { sub, href: e.url, hrefName: l.source });
     });
   }
 
@@ -215,9 +231,10 @@
     if (!rows.length) return '<p class="empty">Geen titels van dit type in deze lijst.</p>';
     return `<div class="row ranked">${rows.map(({ e, it }) => {
       const sub = esc([typeLabel(e.type), e.year, e.imdbRating ? `IMDb ${Number(e.imdbRating).toFixed(1)}` : ''].filter(Boolean).join(' · '));
-      if (it) return card(it, { rank: e.rank, sub });
-      // Geen TMDB-match: toon Binge's eigen afbeelding en link naar Binge.
-      return card({ id: 'b' + e.rank, type: e.type, title: e.title, poster: e.image }, { rank: e.rank, sub, href: e.url, hrefName: list.source });
+      const base = entryItem(e);
+      if (it) return card({ ...it, favKey: base.favKey, imdb: e.imdb }, { rank: e.rank, sub });
+      // Geen TMDB-match: toon de eigen afbeelding van de bron en link ernaartoe.
+      return card({ ...base, poster: e.image }, { rank: e.rank, sub, href: e.url, hrefName: list.source });
     }).join('')}</div>`;
   }
 
@@ -231,7 +248,7 @@
     if (!ok.length) return '<p class="empty">Geen lijst beschikbaar.</p>';
     return `<div class="row ranked">${ok.map(({ e, it }) => {
       const bits = [seasonLabel(e.season) || (type === 'tv' ? 'Serie' : 'Film'), e.weeks > 1 ? `${e.weeks} wk in top 10` : 'Nieuw binnen'];
-      return card(it, { rank: e.rank, sub: esc(bits.join(' · ')) });
+      return card({ ...it, favKey: entryKey(e, type) }, { rank: e.rank, sub: esc(bits.join(' · ')) });
     }).join('')}</div>`;
   }
 
@@ -272,12 +289,19 @@
     const tok = renderToken;
     let list = favs.filter(f => state.type === 'all' || f.type === state.type);
     if (!list.length) { sec.hidden = true; return; }
-    const avail = await Promise.all(list.map(f => TMDB.availability(f.type, f.id).catch(() => ({ ours: [] }))));
+    // Favorieten van zonder sleutel hebben geen TMDB-id: opzoeken via IMDb, anders op naam.
+    const resolved = await Promise.all(list.map(async f => {
+      if (f.id) return { ...f, favKey: f.key };
+      let it = null;
+      try { it = f.imdb ? await TMDB.findImdb(f.imdb, f.type) : await TMDB.find(f.title, f.type); } catch {}
+      return it ? { ...it, favKey: f.key, imdb: f.imdb } : { ...f, favKey: f.key, poster: f.image };
+    }));
+    const avail = await Promise.all(resolved.map(f => typeof f.id === 'number' ? TMDB.availability(f.type, f.id).catch(() => ({ ours: [] })) : Promise.resolve({ ours: [] })));
     if (tok !== renderToken) return;
-    let rows = list.map((f, i) => ({ it: f, provs: avail[i].ours }));
+    let rows = resolved.map((f, i) => ({ it: f, provs: avail[i].ours }));
     if (state.provider !== 'all') rows = rows.filter(r => r.provs.some(p => p.key === state.provider));
     sec.hidden = !rows.length;
-    $('.sec-b', sec).innerHTML = `<div class="row">${rows.map(r => card(r.it, { provs: r.provs })).join('')}</div>`;
+    $('.sec-b', sec).innerHTML = `<div class="row">${rows.map(r => typeof r.it.id === 'number' ? card(r.it, { provs: r.provs }) : card(r.it, { href: r.it.url || `https://www.imdb.com/title/${r.it.imdb}/`, hrefName: 'de bron' })).join('')}</div>`;
   }
 
   const rankRow = (items) => items.length ? `<div class="row ranked">${items.map((it, i) => card(it, { rank: i + 1 })).join('')}</div>` : '<p class="empty">Niets gevonden.</p>';
@@ -396,6 +420,44 @@
     load();
   }
 
+  // Waar staat een favoriet nu in de openbare lijsten? (top 10 met plek, of "nieuw op")
+  function whereNow(f) {
+    const out = [];
+    const same = (e, t) => entryKey(e, t) === f.key;
+    for (const p of PROVIDERS) {
+      const l = official && official.lists && official.lists[p.key];
+      if (l) {
+        const hit = l.all ? l.all.find(e => same(e)) : ['movie', 'tv'].map(t => (l[t] || []).find(e => same(e, t))).find(Boolean);
+        if (hit) out.push({ p, label: `${p.name} top 10 #${hit.rank}` });
+      }
+      const nl = newList(p.key);
+      if (nl && nl.items.some(e => same(e))) out.push({ p, label: `Nieuw op ${p.name}` });
+    }
+    return out;
+  }
+  function noKeyFavs() {
+    let list = favs.filter(f => state.type === 'all' || f.type === state.type);
+    const rows = list.map(f => ({ f, where: whereNow(f) }))
+      .filter(r => state.provider === 'all' || r.where.some(w => w.p.key === state.provider));
+    if (!rows.length) return '<section id="favs" hidden></section>';
+    return `<section class="block favs" id="favs">
+      <div class="block-h"><h2><span class="heart">♥</span> Mijn favorieten</h2></div>
+      <p class="favs-sub">Bewaard in deze browser. Bij elke titel staat in welke lijst hij nu staat.</p>
+      <ul class="row nrow">${rows.map(({ f, where }) => {
+        const it = { ...f, favKey: f.key }; registry.set(f.key, it);
+        const img = f.image || (f.poster ? TMDB.img(f.poster, 'w342') : '');
+        const link = f.url || (f.imdb ? `https://www.imdb.com/title/${f.imdb}/` : '');
+        return `<li class="ncard">
+          <span class="nimg">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" aria-label="${esc(f.title)}">` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="noimg">${esc(f.title)}</span>`}${link ? '</a>' : ''}${heartBtn(it)}</span>
+          <span class="t">${esc(f.title)}</span>
+          <span class="s">${esc([typeLabel(f.type), year(f.date)].filter(Boolean).join(' · '))}</span>
+          <span class="where">${where.length ? where.map(w => `<b style="--c:${w.p.color}">${esc(w.label)}</b>`).join('') : '<em>Nu in geen enkele lijst</em>'}</span>
+          <span class="nlinks">${f.trailer ? `<a class="trailer" href="${esc(f.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(f.title)}">▶</a>` : ''}${f.imdb || f.title ? imdbBadge(f) : ''}</span>
+        </li>`;
+      }).join('')}</ul>
+    </section>`;
+  }
+
   // Zonder TMDB-sleutel: alleen de openbare lijsten, als tekst. Niets verzonnen, geen nepposters.
   function renderNoKey() {
     const lists = (official && official.lists) || {};
@@ -413,14 +475,14 @@
       return `<li>
         <span class="r">${e.rank}</span>
         <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc(bits.join(' · '))}</span></span>
-        <span class="tl-links">${imdbBadge(e)}</span>
+        <span class="tl-links">${imdbBadge(e)}${heartBtn(entryItem(e, t))}</span>
       </li>`;
     };
     const rowB = (e) => `<li title="${esc(e.description || '')}">
         <span class="r">${e.rank}</span>
         ${e.image ? `<img class="thumb" src="${esc(e.image)}" alt="" loading="lazy">` : ''}
         <span class="tl-main"><span class="t">${esc(e.title)}</span><span class="s">${esc([typeLabel(e.type), e.year, (e.genres || [])[0]].filter(Boolean).join(' · '))}</span></span>
-        <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}</span>
+        <span class="tl-links">${e.trailer ? `<a class="trailer" href="${esc(e.trailer)}" target="_blank" rel="noopener" title="Video op YouTube" aria-label="Video van ${esc(e.title)}">▶</a>` : ''}${imdbBadge(e)}${heartBtn(entryItem(e))}</span>
       </li>`;
     const newBlock = (p) => {
       const nl = newList(p.key);
@@ -467,6 +529,7 @@
         <h1>${q ? `Zoeken: “${esc(state.query)}”` : 'Top 10 in Nederland'}</h1>
         <p>${q ? 'In de openbare lijsten.' : 'Wat Nederland nu het meest kijkt, uit openbare lijsten. Bij elke lijst staat de bron.'}</p>
       </div>
+      ${noKeyFavs()}
       ${blocks}
       ${missing}
       <p class="keycta">${cta}</p>`;
@@ -499,7 +562,8 @@
       const title = TMDB.displayTitle(d);
       const local = d.title || d.name;
       const imdbId = d.external_ids?.imdb_id || d.imdb_id || '';
-      const favItem = { id: d.id, type, title, poster: d.poster_path, date: d.release_date || d.first_air_date || '', vote: d.vote_average || 0 };
+      const favItem = { id: d.id, type, title, poster: d.poster_path, date: d.release_date || d.first_air_date || '', vote: d.vote_average || 0,
+        imdb: imdbId, favKey: imdbId ? `imdb:${imdbId}` : undefined };
       registry.set(favKey(favItem), favItem);
       const date = d.release_date || d.first_air_date;
       const facts = [
