@@ -125,15 +125,17 @@ main { padding: 8px 0 40px; min-height: 60vh; outline: none; }
 }
 
 /* Top 10 met grote cijfers */
-.ranked .card { flex-direction: row; gap: 0; align-items: flex-end; }
-.ranked .card > .poster { width: var(--card); flex: none; }
-.ranked .card > .meta { display: none; }
+.ranked .card { flex-direction: row; gap: 0; align-items: flex-start; }
+.ranked .col { display: flex; flex-direction: column; gap: 6px; width: var(--card); flex: none; min-width: 0; }
 .rank {
-  flex: none; width: 46px; margin-right: -8px; z-index: 1;
+  --rh: 74px;
+  flex: none; width: 46px; margin-right: -8px; z-index: 1; margin-top: calc(var(--card) * 1.5 - var(--rh));
   font-size: 92px; font-weight: 900; line-height: .8; letter-spacing: -.08em; text-align: right;
   color: var(--bg); -webkit-text-stroke: 2px #6d6d80; paint-order: stroke;
 }
-.ranked .card:nth-child(n+10) .rank { font-size: 70px; letter-spacing: -.12em; }
+.ranked .card:nth-child(n+10) .rank { font-size: 70px; letter-spacing: -.12em; --rh: 56px; }
+.off { display: inline-block; background: var(--accent); color: #000; font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 4px; text-transform: uppercase; letter-spacing: .03em; }
+.sec-h p a { color: var(--muted); }
 .ranked .card:hover .rank { -webkit-text-stroke-color: var(--accent); }
 
 /* Skeletons */
@@ -219,8 +221,8 @@ dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
   .filters, .intro, .block-h, .sec-h { padding-left: 16px; padding-right: 16px; }
   .row { padding: 8px 16px 12px; scroll-padding: 0 16px; gap: 10px; }
   .row.ranked { grid-auto-columns: calc(var(--card) + 34px); }
-  .rank { width: 34px; font-size: 70px; }
-  .ranked .card:nth-child(n+10) .rank { font-size: 52px; }
+  .rank { width: 34px; font-size: 70px; --rh: 56px; }
+  .ranked .card:nth-child(n+10) .rank { font-size: 52px; --rh: 42px; }
   .grid { padding: 10px 16px; gap: 14px 10px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .block-h h2 { font-size: 20px; }
   .d-body { flex-direction: column; padding: 0 16px 20px; margin-top: -60px; gap: 14px; }

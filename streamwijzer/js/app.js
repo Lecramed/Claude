@@ -7,6 +7,11 @@
   const state = { provider: 'all', type: 'all', query: '', onlyOurs: true };
   let renderToken = 0;
 
+  // Openbare top 10-lijsten, opgehaald door scripts/fetch-top10.mjs.
+  let official = null;
+  const officialReady = fetch('data/top10.json', { cache: 'no-cache' })
+    .then(r => (r.ok ? r.json() : null)).then(d => { official = d; }).catch(() => {});
+
   // ---------- URL-state ----------
   function readHash() {
     const h = new URLSearchParams(location.hash.slice(1));
@@ -68,9 +73,9 @@
   function card(it, opts = {}) {
     const img = TMDB.img(it.poster);
     const tag = opts.fresh ? (isNewSeason(it) ? '<em class="tag">Nieuwe afl.</em>' : '<em class="tag">Nieuw</em>') : '';
-    return `
-      <button class="card" data-id="${it.id}" data-type="${it.type}" title="${esc(it.title)}">
-        ${opts.rank ? `<span class="rank">${opts.rank}</span>` : ''}
+    const sub = opts.sub ?? `${it.type === 'tv' ? 'Serie' : 'Film'}${year(it.date) ? ' · ' + year(it.date) : ''}${it.vote ? ` · <span class="star">★</span> ${it.vote.toFixed(1)}` : ''}`;
+    const target = it.id ? `data-id="${it.id}" data-type="${it.type}"` : `data-q="${esc(it.title)}"`;
+    const body = `
         <span class="poster">
           ${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<span class="noimg">${esc(it.title)}</span>`}
           ${tag}
@@ -78,8 +83,11 @@
         </span>
         <span class="meta">
           <span class="t">${esc(it.title)}</span>
-          <span class="s">${it.type === 'tv' ? 'Serie' : 'Film'}${year(it.date) ? ' · ' + year(it.date) : ''}${it.vote ? ` · <span class="star">★</span> ${it.vote.toFixed(1)}` : ''}</span>
-        </span>
+          <span class="s">${sub}</span>
+        </span>`;
+    return `
+      <button class="card" ${target} title="${esc(it.title)}">
+        ${opts.rank ? `<span class="rank">${opts.rank}</span><span class="col">${body}</span>` : body}
       </button>`;
   }
 
@@ -112,12 +120,57 @@
     return { items: out, more: res.some(r => r.totalPages > page) };
   }
 
+  const nlDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  function seasonLabel(s) {
+    if (!s) return '';
+    const part = s.includes(':') ? s.split(':').pop().trim() : s;
+    return part.replace(/^Season (\d+)/i, 'Seizoen $1').replace(/^Limited Series/i, 'Miniserie').replace(/^Part (\d+)/i, 'Deel $1').replace(/^Volume (\d+)/i, 'Deel $1');
+  }
+  function officialSub(l) {
+    return `<span class="off">Officiële lijst</span> ${nlDate(l.from)} – ${nlDate(l.to)} · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.source)}</a>`;
+  }
+  async function officialRow(list, type) {
+    const rows = await Promise.all(list[type].slice(0, 10).map(async e => {
+      let it = null;
+      try { it = await TMDB.find(e.title, type); } catch {}
+      return { e, it: it || { id: null, type, title: e.title } };
+    }));
+    if (!rows.length) return '<p class="empty">Geen lijst beschikbaar.</p>';
+    return `<div class="row ranked">${rows.map(({ e, it }) => {
+      const bits = [seasonLabel(e.season) || (type === 'tv' ? 'Serie' : 'Film'), e.weeks > 1 ? `${e.weeks} wk in top 10` : 'Nieuw binnen'];
+      return card(it, { rank: e.rank, sub: esc(bits.join(' · ')) });
+    }).join('')}</div>`;
+  }
+
+  // Top 10-secties voor een dienst: officieel waar beschikbaar, anders TMDB-populariteit.
+  function topSections(p, prefix, compact) {
+    const off = official && official.lists && official.lists[p.key];
+    const word = (t) => (t === 'movie' ? 'films' : 'series');
+    if (off) return types().map(t => ({
+      id: `${prefix}-${t}`, title: `Top 10 ${word(t)}`, sub: officialSub(off),
+      load: () => officialRow(off, t),
+    }));
+    const sub = 'Populair op TMDB · geen openbare top 10 beschikbaar';
+    if (compact) return [{ id: `${prefix}-all`, title: 'Top 10', sub, load: () => topFor(p).then(rankRow) }];
+    return types().map(t => ({
+      id: `${prefix}-${t}`, title: `Top 10 ${word(t)}`, sub,
+      load: () => TMDB.top(t, p).then(it => rankRow(it.slice(0, 10))),
+    }));
+  }
+  function loadSections(list, tok) {
+    list.forEach(s => s.load()
+      .then(html => tok === renderToken && fill(s.id, html))
+      .catch(e => tok === renderToken && fail(s.id, e)));
+  }
+
   const rankRow = (items) => items.length ? `<div class="row ranked">${items.map((it, i) => card(it, { rank: i + 1 })).join('')}</div>` : '<p class="empty">Niets gevonden.</p>';
   const plainRow = (items, opts = {}) => items.length ? `<div class="row">${items.map(it => card(it, opts)).join('')}</div>` : '<p class="empty">Niets gevonden.</p>';
 
   // ---------- Views ----------
-  function render() {
+  async function render() {
     const tok = ++renderToken;
+    await officialReady;
+    if (tok !== renderToken) return;
     if (!TMDB.hasAccess()) { main.innerHTML = welcome(); return; }
     $('#modeNote').textContent = TMDB.isDemo() ? ' · Demomodus: verzonnen titels.' : '';
     if (state.query) return renderSearch(tok);
@@ -128,31 +181,30 @@
   const typeWord = () => ({ all: 'titels', movie: 'films', tv: 'series' })[state.type];
 
   function renderHome(tok) {
+    const tops = Object.fromEntries(PROVIDERS.map(p => [p.key, topSections(p, 'top-' + p.key, true)]));
     main.innerHTML = `
       <div class="intro"><h1>Wat is er nieuw?</h1><p>De populairste en nieuwste ${typeWord()} op vijf Nederlandse streamingdiensten.</p></div>
       ${PROVIDERS.map(p => `
         <div class="block" style="--c:${p.color}">
           <div class="block-h"><h2><i></i>${esc(p.name)}</h2><button class="more" data-p="${p.key}">Alles op ${esc(p.name)} →</button></div>
-          ${section('top-' + p.key, 'Top 10', '', null)}
+          ${tops[p.key].map(s => section(s.id, s.title, s.sub)).join('')}
           ${section('new-' + p.key, 'Net verschenen', '', null)}
         </div>`).join('')}`;
     PROVIDERS.forEach(p => {
-      topFor(p).then(items => tok === renderToken && fill('top-' + p.key, rankRow(items))).catch(e => tok === renderToken && fail('top-' + p.key, e));
+      loadSections(tops[p.key], tok);
       freshFor(p).then(r => tok === renderToken && fill('new-' + p.key, plainRow(r.items.slice(0, 20), { fresh: true }))).catch(e => tok === renderToken && fail('new-' + p.key, e));
     });
   }
 
   function renderProvider(tok) {
     const p = providerByKey(state.provider);
-    const showMovie = state.type !== 'tv', showTv = state.type !== 'movie';
+    const tops = topSections(p, 'top', false);
     main.innerHTML = `
       <div class="intro" style="--c:${p.color}"><h1><i></i>${esc(p.name)}</h1><p>Top 10 en nieuwe releases in Nederland.</p></div>
-      ${showMovie ? section('top-movie', 'Top 10 films', '') : ''}
-      ${showTv ? section('top-tv', 'Top 10 series', '') : ''}
+      ${tops.map(s => section(s.id, s.title, s.sub)).join('')}
       <section class="sec" id="newgrid"><header class="sec-h"><h2>Net verschenen op ${esc(p.name)}</h2><p>Recent uitgekomen films en series met nieuwe afleveringen</p></header>
         <div class="grid" id="grid"></div><div class="loadmore"></div></section>`;
-    if (showMovie) TMDB.top('movie', p).then(it => tok === renderToken && fill('top-movie', rankRow(it.slice(0, 10)))).catch(e => tok === renderToken && fail('top-movie', e));
-    if (showTv) TMDB.top('tv', p).then(it => tok === renderToken && fill('top-tv', rankRow(it.slice(0, 10)))).catch(e => tok === renderToken && fail('top-tv', e));
+    loadSections(tops, tok);
 
     let page = 1;
     const grid = $('#grid'), lm = $('.loadmore');
@@ -223,6 +275,8 @@
     if (e.target.closest('[data-demo]')) { TMDB.setDemo(true); return update(); }
     const more = e.target.closest('.more[data-p]');
     if (more) { state.provider = more.dataset.p; update(); scrollTo({ top: 0 }); return; }
+    const q = e.target.closest('.card[data-q]');
+    if (q) { state.query = q.dataset.q; $('#q').value = state.query; state.onlyOurs = false; update(); scrollTo({ top: 0 }); return; }
     const c = e.target.closest('.card[data-id]');
     if (c) openDetail(c.dataset.type, +c.dataset.id);
   });

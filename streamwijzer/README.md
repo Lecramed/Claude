@@ -24,10 +24,24 @@ De sleutel wordt alleen in je eigen browser bewaard (localStorage). Zonder sleut
 
 De data komt van [TMDB](https://www.themoviedb.org/); de beschikbaarheid per dienst komt van JustWatch (regio NL).
 
-- **Top 10**: de populairste titels volgens TMDB die in NL in het abonnement van die dienst zitten.
-  Dit is *niet* de officiële Top 10 van Netflix of een andere dienst; daar bestaat geen openbare API voor.
+- **Top 10, officieel (Netflix)**: de wekelijkse top 10 van Netflix voor Nederland, uit de openbare
+  bestanden van Netflix Tudum. `scripts/fetch-top10.mjs` haalt die op en schrijft `data/top10.json`;
+  de app koppelt de titels aan TMDB voor posters en details. Bij de lijst staat de week en de bron.
+- **Top 10, overige diensten**: HBO Max, SkyShowtime, Prime Video en Videoland publiceren geen openbaar
+  top 10-bestand. Daar toont de app de populairste titels volgens TMDB, met het label "geen openbare top 10".
 - **Net verschenen**: films die de afgelopen ~5 maanden uitkwamen en series met afleveringen in de afgelopen 30 dagen,
   gesorteerd op populariteit. TMDB houdt niet bij op welke datum een titel aan een dienst is toegevoegd.
+
+## Officiële lijsten bijwerken
+
+```bash
+cd streamwijzer
+node scripts/fetch-top10.mjs
+```
+
+De workflow `.github/workflows/streamwijzer-top10.yml` doet dit dagelijks en commit `data/top10.json`
+als er iets veranderd is. GitHub draait geplande workflows alleen op de **standaardbranch**, dus de workflow
+werkt pas als deze code daar staat. Daarna kun je hem ook met de hand starten via *Actions → Run workflow*.
 
 ## Bestanden
 
@@ -38,4 +52,5 @@ js/providers.js   Diensten + TMDB provider-ID's (aanpasbaar)
 js/tmdb.js        TMDB-client met cache
 js/demo.js        Demodata zonder sleutel
 js/app.js         Weergaven, zoeken, filters, detailvenster
+scripts/fetch-top10.mjs  Haalt officiële top 10-lijsten op → data/top10.json
 ```

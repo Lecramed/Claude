@@ -127,6 +127,14 @@ window.TMDB = (() => {
     };
   }
 
+  // Zoek één titel (bijv. uit een officiële top 10) op naam en type.
+  async function find(title, type) {
+    const d = await get(`/search/${type}`, { query: title, language: LANG, include_adult: 'false' });
+    const res = (d.results || []).map(r => norm(r, type));
+    const n = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return res.find(r => n(r.title) === n(title) || n(r.original) === n(title)) || res[0] || null;
+  }
+
   // Welke van onze diensten hebben deze titel in NL?
   async function availability(type, id) {
     const d = await get(`/${type}/${id}/watch/providers`);
@@ -165,5 +173,5 @@ window.TMDB = (() => {
     return genreMap;
   }
 
-  return { setKey, setDemo, hasAccess, isDemo, verify, img, top, fresh, search, availability, parseProviders, details, genres };
+  return { setKey, setDemo, hasAccess, isDemo, verify, img, top, fresh, search, find, availability, parseProviders, details, genres };
 })();

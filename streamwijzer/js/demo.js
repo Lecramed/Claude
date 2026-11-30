@@ -61,6 +61,10 @@ window.DEMO = (() => {
       const page = Number(params.page || 1);
       return delay({ results: list.slice((page - 1) * 20, page * 20), total_pages: Math.max(1, Math.ceil(list.length / 20)) });
     }
+    if ((m = path.match(/^\/search\/(movie|tv)$/))) {
+      const q = String(params.query).toLowerCase();
+      return delay({ results: items.filter(it => it.media_type === m[1] && (it.title || it.name).toLowerCase().includes(q)) });
+    }
     if (path === '/search/multi') {
       const q = String(params.query).toLowerCase();
       return delay({ results: items.filter(it => (it.title || it.name).toLowerCase().includes(q)), total_pages: 1 });

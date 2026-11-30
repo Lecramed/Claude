@@ -1,0 +1,27 @@
+name: StreamWijzer top 10 bijwerken
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # dagelijks; Netflix publiceert de weeklijst op dinsdag
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node streamwijzer/scripts/fetch-top10.mjs
+      - name: Commit als er iets veranderd is
+        run: |
+          git add streamwijzer/data/top10.json
+          if git diff --cached --quiet; then echo "Niets veranderd"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git commit -m "StreamWijzer: top 10 bijgewerkt"
+          git push
