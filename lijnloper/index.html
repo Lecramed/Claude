@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lijnloper</title>
-<meta name="claude:search" content="Een simpele lijntekening-platformgame waarin je zelf je held tekent in T-pose. Je markeert kin, polsen, ellebogen, kruis en knieën, waarna je tekening een skelet krijgt en loopt, springt en valt in een pixelige schetsboekwereld. Lijkt op een doodle-platformer of draw-your-own-character game.">
+<meta name="claude:search" content="Een simpele lijntekening-platformgame waarin je zelf je held en je vijanden tekent. De held teken je in T-pose en je markeert kin, polsen, ellebogen, kruis en knieën. Vijanden zoals blobs krijgen drie bewegingspunten en schuiven en wiebelen als pudding. Het spel speelt schermvullend in een pixelige schetsboekwereld, zoals een doodle-platformer of draw-your-own-character game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#16151a);--ink:light-dark(#1d1b22,#efece4);--soft:light-dark(#e6e1d3,#2c2a33);--acc:#ff4f2e;--hi:#ffd84a;--card:light-dark(#ffffff,#201f26)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#16151a);--ink:light-dark(#1d1b22,#efece4);--soft:light-dark(#e6e1d3,#2c2a33);--acc:#ff4f2e;--pen:#2456c8;--hi:#ffd84a;--card:light-dark(#ffffff,#201f26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -22,45 +22,61 @@ main{padding:20px 16px 40px}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
 #dc{width:100%;aspect-ratio:1;background:#fbfaf6;border:3px solid var(--ink);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
 h2{font:700 26px/1.1 "Pixelify Sans",monospace;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;font:700 20px "Pixelify Sans",monospace}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button small{font:600 12px Inter,sans-serif;opacity:.7;margin-left:6px}
 .steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
 .steps li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:var(--card);border:2px solid var(--soft)}
 .steps li b{font:700 18px "Pixelify Sans",monospace;width:1.4em;text-align:center}
 .steps li.on{border-color:var(--acc)}
 .steps li.done{opacity:.55}
 .steps li.done b{color:var(--acc)}
+.steps small{margin-left:auto;opacity:.7}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 button.go{background:var(--acc);border-color:var(--acc);color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .hint{font-size:14px;opacity:.8;margin:0}
-#gameView{max-width:1100px;margin:0 auto}
-.stage{position:relative;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fbfaf6}
-#gc{width:100%;aspect-ratio:16/9;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font:700 20px "Pixelify Sans",monospace;color:#1d1b22;pointer-events:none}
-.hud span{background:#fbfaf6cc;padding:0 8px;border-radius:6px}
-#win{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#fbfaf6e6;color:#1d1b22;gap:10px}
-#win h2{font-size:clamp(30px,6vw,48px)}
-#win[hidden]{display:none}
-.pad{display:flex;justify-content:space-between;gap:10px;margin-top:12px;user-select:none;-webkit-user-select:none}
-.pad div{display:flex;gap:10px}
-.pad button{min-width:72px;min-height:64px;font:700 26px "Pixelify Sans",monospace;touch-action:none}
+.playbar{margin-top:18px;padding-top:16px;border-top:2px solid var(--soft)}
+.playbar .go{font:700 22px "Pixelify Sans",monospace;min-height:56px;padding:0 28px}
+
+#gameView{position:fixed;inset:0;z-index:10;background:#e9e4d6;display:grid;place-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#gc{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:8px;align-items:center;font:700 22px "Pixelify Sans",monospace;color:#1d1b22}
+.hud span{background:#fbfaf6d9;padding:2px 10px;border-radius:8px}
+.hud .sp{margin-left:auto}
+.hud button{background:#fbfaf6d9;color:#1d1b22;border-color:#1d1b22;min-height:40px;font-size:15px}
+.keys{position:absolute;left:12px;bottom:10px;font:600 13px Inter,sans-serif;color:#1d1b22;background:#fbfaf6d9;padding:4px 10px;border-radius:8px}
+#win{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#fbfaf6e6;color:#1d1b22;gap:10px;padding:16px}
+#win h2{font-size:clamp(34px,7vw,64px)}
+#win button{background:#fff;color:#1d1b22;border-color:#1d1b22}
+#win button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.pad{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;pointer-events:none}
+.pad div{display:flex;gap:12px}
+.pad button{pointer-events:auto;min-width:76px;min-height:76px;border-radius:50%;font:700 28px "Pixelify Sans",monospace;touch-action:none;background:#fbfaf6b3;color:#1d1b22;border-color:#1d1b22}
 @media(pointer:fine){.pad{display:none}}
+@media(pointer:coarse){.keys{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><div>
 <h1>Lijnloper</h1>
-<p>Teken je eigen held in T-pose, wijs de gewrichten aan en ren door een schetsboekwereld.</p>
+<p>Teken je eigen held en je eigen vijanden, geef ze gewrichten en speel schermvullend door een schetsboekwereld.</p>
 </div></header>
 
 <main>
 <section id="drawView" class="wrap">
   <canvas id="dc" width="600" height="600" aria-label="Tekenvel"></canvas>
   <div>
-    <h2 id="phaseTitle">1. Teken je figuur</h2>
-    <p id="phaseText" class="hint">Teken met muis, pen of vinger een figuur in T-pose: armen recht opzij, benen iets uit elkaar. Het grijze silhouet helpt je op weg.</p>
+    <div class="tabs" role="group" aria-label="Wat teken je?">
+      <button id="tabHero" aria-pressed="true">Held<small id="stHero"></small></button>
+      <button id="tabEnemy" aria-pressed="false">Vijand<small id="stEnemy"></small></button>
+    </div>
+    <h2 id="phaseTitle"></h2>
+    <p id="phaseText" class="hint"></p>
     <ol class="steps" id="steps" hidden></ol>
     <div class="row" id="drawBtns">
       <button id="undo">Ongedaan</button>
@@ -71,35 +87,37 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
     <div class="row" id="markBtns" hidden>
       <button id="back">Terug naar tekenen</button>
       <button id="resetPts">Punten opnieuw</button>
-      <button id="play" class="go" disabled>Speel!</button>
     </div>
     <p class="hint" id="markHint" hidden>Tip: sleep een geplaatst punt om het te verschuiven.</p>
-  </div>
-</section>
-
-<section id="gameView" hidden>
-  <div class="stage">
-    <canvas id="gc" width="400" height="225"></canvas>
-    <div class="hud"><span id="coins">● 0</span><span id="lives">↺ 0</span></div>
-    <div id="win" hidden>
-      <h2>Gehaald!</h2>
-      <p id="winText"></p>
-      <div class="row" style="justify-content:center">
-        <button id="again" class="go">Nog een keer</button>
-        <button id="redraw">Nieuwe tekening</button>
-      </div>
+    <div class="playbar">
+      <button id="play" class="go" disabled>Speel!</button>
+      <p class="hint" id="playHint" style="margin-top:8px"></p>
     </div>
   </div>
+</section>
+</main>
+
+<section id="gameView" hidden>
+  <canvas id="gc" width="400" height="225"></canvas>
+  <div class="hud">
+    <span id="coins">● 0</span><span id="lives">↺ 0</span>
+    <button id="fs" class="sp" aria-label="Volledig scherm">⛶ Volledig scherm</button>
+    <button id="edit">✎ Tekenen</button>
+  </div>
+  <div class="keys">← → lopen · spatie springen · spring op vijanden · R opnieuw · Esc tekenen</div>
   <div class="pad">
     <div><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button></div>
     <button data-k="jump" aria-label="Springen">▲</button>
   </div>
-  <div class="row" style="justify-content:space-between;align-items:center">
-    <p class="hint">Pijltjes of A/D om te lopen, spatie of W om te springen. R = terug naar start.</p>
-    <button id="edit">Tekening aanpassen</button>
+  <div id="win" hidden>
+    <h2>Gehaald!</h2>
+    <p id="winText"></p>
+    <div class="row" style="justify-content:center">
+      <button id="again" class="go">Nog een keer</button>
+      <button id="redraw">Terug naar tekenen</button>
+    </div>
   </div>
 </section>
-</main>
 
 <script>
 {
@@ -108,26 +126,38 @@ const PI=Math.PI, TAU=PI*2;
 const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}), mul=(a,k)=>({x:a.x*k,y:a.y*k});
 const len=a=>Math.hypot(a.x,a.y), nrm=a=>{const l=len(a)||1;return{x:a.x/l,y:a.y/l}}, lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const circ=(cx,cy,r,n=28)=>Array.from({length:n+1},(_,i)=>({x:cx+r*Math.cos(i/n*TAU),y:cy+r*Math.sin(i/n*TAU)}));
 
 /* ================= TEKENEN ================= */
 const dc=$('#dc'), dx=dc.getContext('2d');
-const GROUPS=[['Kin',['chin']],['Polsen',['wristL','wristR']],['Ellebogen',['elbowL','elbowR']],['Kruis',['groin']],['Knieën',['kneeL','kneeR']]];
-const ORDER=GROUPS.flatMap(g=>g[1]);
-const NAMES={chin:'kin',wristL:'linkerpols',wristR:'rechterpols',elbowL:'linkerelleboog',elbowR:'rechterelleboog',groin:'kruis',kneeL:'linkerknie',kneeR:'rechterknie'};
-let strokes=[], cur=null, mode='draw', pts={}, drag=null;
+const CFG={
+  hero:{groups:[['Kin',['chin']],['Polsen',['wristL','wristR']],['Ellebogen',['elbowL','elbowR']],['Kruis',['groin']],['Knieën',['kneeL','kneeR']]],
+    names:{chin:'kin',wristL:'linkerpols',wristR:'rechterpols',elbowL:'linkerelleboog',elbowR:'rechterelleboog',groin:'kruis',kneeL:'linkerknie',kneeR:'rechterknie'},
+    title:['1. Teken je held','2. Wijs 5 punten aan'],
+    text:['Teken met muis, pen of vinger een figuur in T-pose: armen recht opzij, benen iets uit elkaar. Het grijze silhouet helpt je op weg.','Klik de gewrichten aan in deze volgorde. Links en rechts mag je omwisselen, dat lossen we zelf op.']},
+  enemy:{groups:[['Voet',['foot']],['Midden',['mid']],['Top',['top']]],
+    names:{foot:'voet',mid:'midden',top:'top'},
+    title:['1. Teken een vijand','2. Wijs 3 bewegingspunten aan'],
+    text:['Teken een vijand, bijvoorbeeld een blob, slak of drol. Hij schuift over de grond en wiebelt als pudding.','Voet: blijft op de grond. Midden: zwiept heen en weer. Top: veert op en neer en slingert na bij het omdraaien.']}
+};
+const ORD=w=>CFG[w].groups.flatMap(g=>g[1]);
+let S={hero:{strokes:[],pts:{}},enemy:{strokes:[],pts:{}}}, who='hero', mode='draw', cur=null, drag=null;
+const O=()=>S[who];
+const complete=w=>S[w].strokes.length&&ORD(w).every(k=>S[w].pts[k]);
 
-try{const s=JSON.parse(localStorage.getItem('lijnloper')||'null');if(s&&Array.isArray(s.strokes)){strokes=s.strokes;pts=s.pts||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem('lijnloper',JSON.stringify({strokes,pts}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('lijnloper')||'null');
+  if(s&&s.hero)S=s;else if(s&&Array.isArray(s.strokes))S.hero={strokes:s.strokes,pts:s.pts||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('lijnloper',JSON.stringify(S))}catch(e){}};
 
 const pos=e=>{const r=dc.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height}};
-const nextKey=()=>ORDER.find(k=>!pts[k]);
+const nextKey=()=>ORD(who).find(k=>!O().pts[k]);
 
 dc.addEventListener('pointerdown',e=>{
-  dc.setPointerCapture(e.pointerId); const p=pos(e);
-  if(mode==='draw'){cur=[p];strokes.push(cur)}
+  dc.setPointerCapture(e.pointerId); const p=pos(e), o=O();
+  if(mode==='draw'){cur=[p];o.strokes.push(cur)}
   else{
-    drag=Object.keys(pts).find(k=>len(sub(pts[k],p))<22);
-    if(!drag){const k=nextKey(); if(k){pts[k]=p;drag=k}}
+    drag=Object.keys(o.pts).find(k=>len(sub(o.pts[k],p))<22);
+    if(!drag){const k=nextKey(); if(k){o.pts[k]=p;drag=k}}
     ui();
   }
   render();
@@ -135,69 +165,86 @@ dc.addEventListener('pointerdown',e=>{
 dc.addEventListener('pointermove',e=>{
   const p=pos(e);
   if(mode==='draw'&&cur){const l=cur[cur.length-1];if(len(sub(p,l))>2.5){cur.push(p);render()}}
-  else if(drag){pts[drag]=p;render()}
+  else if(drag){O().pts[drag]=p;render()}
 });
 const up=()=>{if(cur||drag)save();cur=null;drag=null;ui()};
 dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up);
 
 function render(){
+  const o=O(), ink=who==='hero'?'#1d1b22':'#2456c8';
   dx.fillStyle='#fbfaf6';dx.fillRect(0,0,600,600);
   dx.fillStyle='#e6e1d3';for(let x=15;x<600;x+=30)for(let y=15;y<600;y+=30)dx.fillRect(x-1,y-1,2,2);
   dx.lineCap=dx.lineJoin='round';
   if(mode==='draw'){ // gids-silhouet
     dx.strokeStyle='#e3ddcd';dx.lineWidth=14;dx.beginPath();
-    dx.arc(300,115,42,0,TAU);dx.moveTo(300,157);dx.lineTo(300,330);dx.moveTo(140,200);dx.lineTo(460,200);
-    dx.moveTo(300,330);dx.lineTo(255,425);dx.lineTo(240,530);dx.moveTo(300,330);dx.lineTo(345,425);dx.lineTo(360,530);dx.stroke();
+    if(who==='hero'){
+      dx.arc(300,115,42,0,TAU);dx.moveTo(300,157);dx.lineTo(300,330);dx.moveTo(140,200);dx.lineTo(460,200);
+      dx.moveTo(300,330);dx.lineTo(255,425);dx.lineTo(240,530);dx.moveTo(300,330);dx.lineTo(345,425);dx.lineTo(360,530);
+    }else{
+      dx.moveTo(150,470);dx.bezierCurveTo(130,330,220,230,300,230);dx.bezierCurveTo(380,230,470,330,450,470);dx.closePath();
+    }
+    dx.stroke();
   }
-  dx.strokeStyle='#1d1b22';dx.lineWidth=5;
-  for(const s of strokes){dx.beginPath();dx.moveTo(s[0].x,s[0].y);if(s.length===1)dx.lineTo(s[0].x+.1,s[0].y);for(const p of s)dx.lineTo(p.x,p.y);dx.stroke()}
+  dx.strokeStyle=ink;dx.lineWidth=5;
+  for(const s of o.strokes){dx.beginPath();dx.moveTo(s[0].x,s[0].y);if(s.length===1)dx.lineTo(s[0].x+.1,s[0].y);for(const p of s)dx.lineTo(p.x,p.y);dx.stroke()}
   if(mode==='mark'){
-    if(ORDER.every(k=>pts[k])){ // skelet-preview
-      const r=buildRig();dx.strokeStyle='#ff4f2e99';dx.lineWidth=4;
-      for(const b of r.bones){dx.beginPath();dx.moveTo(b.a.x,b.a.y);dx.lineTo(b.b.x,b.b.y);dx.stroke()}
+    if(complete(who)){ // skelet-preview
+      dx.strokeStyle='#ff4f2e99';dx.lineWidth=4;dx.beginPath();
+      if(who==='hero')for(const b of buildRig().bones){dx.moveTo(b.a.x,b.a.y);dx.lineTo(b.b.x,b.b.y)}
+      else{const P=o.pts;dx.moveTo(P.foot.x,P.foot.y);dx.lineTo(P.mid.x,P.mid.y);dx.lineTo(P.top.x,P.top.y)}
+      dx.stroke();
     }
     dx.font='600 13px Inter,sans-serif';dx.textAlign='center';
-    for(const k in pts){const p=pts[k];
+    for(const k in o.pts){const p=o.pts[k];
       dx.fillStyle='#ff4f2e';dx.beginPath();dx.arc(p.x,p.y,10,0,TAU);dx.fill();
       dx.strokeStyle='#fff';dx.lineWidth=3;dx.stroke();
-      dx.fillStyle='#1d1b22';dx.fillText(NAMES[k],p.x,p.y-16);
+      dx.fillStyle='#1d1b22';dx.fillText(CFG[who].names[k],p.x,p.y-16);
     }
     const k=nextKey();
-    if(k){dx.fillStyle='#1d1b22';dx.font='700 22px "Pixelify Sans",monospace';dx.textAlign='left';dx.fillText('Klik op: '+NAMES[k],16,34)}
+    if(k){dx.fillStyle='#1d1b22';dx.font='700 22px "Pixelify Sans",monospace';dx.textAlign='left';dx.fillText('Klik op: '+CFG[who].names[k],16,34)}
   }
 }
 
 function ui(){
-  const m=mode==='mark';
+  const m=mode==='mark',c=CFG[who],o=O();
+  $('#tabHero').setAttribute('aria-pressed',who==='hero');$('#tabEnemy').setAttribute('aria-pressed',who==='enemy');
+  $('#stHero').textContent=complete('hero')?'✓':'';$('#stEnemy').textContent=complete('enemy')?'✓':'';
   $('#drawBtns').hidden=m;$('#markBtns').hidden=!m;$('#steps').hidden=!m;$('#markHint').hidden=!m;
-  $('#phaseTitle').textContent=m?'2. Wijs 5 punten aan':'1. Teken je figuur';
-  $('#phaseText').textContent=m?'Klik de gewrichten aan in deze volgorde. Links en rechts mag je omwisselen, dat lossen we zelf op.':'Teken met muis, pen of vinger een figuur in T-pose: armen recht opzij, benen iets uit elkaar. Het grijze silhouet helpt je op weg.';
+  $('#phaseTitle').textContent=c.title[+m];$('#phaseText').textContent=c.text[+m];
   const nk=nextKey();
-  $('#steps').innerHTML=GROUPS.map((g,i)=>{const done=g[1].every(k=>pts[k]);const on=g[1].includes(nk);
-    return `<li class="${done?'done':''} ${on?'on':''}"><b>${done?'✓':i+1}</b>${g[0]} <small style="margin-left:auto;opacity:.7">${g[1].filter(k=>pts[k]).length}/${g[1].length}</small></li>`}).join('');
-  $('#play').disabled=!!nk;
-  $('#toMark').disabled=!strokes.length;
+  $('#steps').innerHTML=c.groups.map((g,i)=>{const done=g[1].every(k=>o.pts[k]);const on=g[1].includes(nk);
+    return `<li class="${done?'done':''} ${on?'on':''}"><b>${done?'✓':i+1}</b>${g[0]}<small>${g[1].filter(k=>o.pts[k]).length}/${g[1].length}</small></li>`}).join('');
+  $('#toMark').disabled=!o.strokes.length;
+  $('#play').disabled=!complete('hero');
+  $('#playHint').textContent=!complete('hero')?'Teken eerst je held en wijs zijn 5 punten aan.':
+    complete('enemy')?'Held en vijand zijn klaar.':'Nog geen vijand? Dan gebruiken we een standaard-blob.';
 }
-
-$('#undo').onclick=()=>{strokes.pop();save();render();ui()};
-$('#clear').onclick=()=>{strokes=[];pts={};save();render();ui()};
+const setWho=w=>{who=w;mode=complete(w)?'mark':'draw';render();ui()};
+$('#tabHero').onclick=()=>setWho('hero');$('#tabEnemy').onclick=()=>setWho('enemy');
+$('#undo').onclick=()=>{O().strokes.pop();save();render();ui()};
+$('#clear').onclick=()=>{S[who]={strokes:[],pts:{}};save();render();ui()};
 $('#toMark').onclick=()=>{mode='mark';render();ui()};
 $('#back').onclick=()=>{mode='draw';render();ui()};
-$('#resetPts').onclick=()=>{pts={};save();render();ui()};
-$('#demo').onclick=()=>{
-  const circ=(cx,cy,r,n=28)=>Array.from({length:n+1},(_,i)=>({x:cx+r*Math.cos(i/n*TAU),y:cy+r*Math.sin(i/n*TAU)}));
-  strokes=[circ(300,112,44),[{x:284,y:104},{x:285,y:112}],[{x:314,y:104},{x:315,y:112}],[{x:286,y:128},{x:300,y:136},{x:314,y:128}],
+$('#resetPts').onclick=()=>{O().pts={};save();render();ui()};
+
+const demoHero=()=>({strokes:[circ(300,112,44),[{x:284,y:104},{x:285,y:112}],[{x:314,y:104},{x:315,y:112}],[{x:286,y:128},{x:300,y:136},{x:314,y:128}],
     [{x:300,y:156},{x:298,y:240},{x:300,y:330}],[{x:160,y:196},{x:230,y:198},{x:300,y:194},{x:370,y:198},{x:440,y:196}],
     circ(147,196,13,14),circ(453,196,13,14),
     [{x:300,y:330},{x:262,y:425},{x:248,y:520},{x:222,y:524}],[{x:300,y:330},{x:338,y:425},{x:352,y:520},{x:378,y:524}],
-    [{x:262,y:168},{x:300,y:178},{x:338,y:168},{x:350,y:186}]];
-  pts={chin:{x:300,y:156},wristL:{x:160,y:196},elbowL:{x:230,y:198},elbowR:{x:370,y:198},wristR:{x:440,y:196},groin:{x:300,y:330},kneeL:{x:262,y:425},kneeR:{x:338,y:425}};
-  save();mode='mark';render();ui();
+    [{x:262,y:168},{x:300,y:178},{x:338,y:168},{x:350,y:186}]],
+  pts:{chin:{x:300,y:156},wristL:{x:160,y:196},elbowL:{x:230,y:198},elbowR:{x:370,y:198},wristR:{x:440,y:196},groin:{x:300,y:330},kneeL:{x:262,y:425},kneeR:{x:338,y:425}}});
+const demoBlob=()=>{
+  const body=[];for(let i=0;i<=48;i++){const a=PI+i/48*PI;body.push({x:300+Math.cos(a)*150,y:470+Math.sin(a)*(200+12*Math.sin(i*.9))})}
+  for(let i=0;i<=12;i++)body.push({x:450-i*25,y:470+(i%2?10:0)});
+  return{strokes:[body,circ(255,350,22,16),circ(345,350,22,16),[{x:260,y:345},{x:262,y:356}],[{x:340,y:345},{x:342,y:356}],
+    [{x:250,y:410},{x:275,y:400},{x:300,y:412},{x:325,y:400},{x:350,y:410}],[{x:290,y:270},{x:300,y:240},{x:315,y:262}]],
+    pts:{foot:{x:300,y:470},mid:{x:300,y:370},top:{x:300,y:270}}};
 };
+$('#demo').onclick=()=>{S[who]=who==='hero'?demoHero():demoBlob();save();mode='mark';render();ui()};
 
-/* ================= RIG ================= */
+/* ================= HELD-RIG ================= */
 function buildRig(){
-  const P=JSON.parse(JSON.stringify(pts));
+  const P=JSON.parse(JSON.stringify(S.hero.pts));
   for(const n of ['wrist','elbow','knee'])if(P[n+'L'].x>P[n+'R'].x)[P[n+'L'],P[n+'R']]=[P[n+'R'],P[n+'L']];
   const g=P.groin,c=P.chin;
   const tl=len(sub(c,g)), upv=nrm(sub(c,g));
@@ -217,25 +264,42 @@ function buildRig(){
   return{bones,g,tl};
 }
 const segD=(p,a,b)=>{const ab=sub(b,a),t=clamp(((p.x-a.x)*ab.x+(p.y-a.y)*ab.y)/((ab.x*ab.x+ab.y*ab.y)||1),0,1);return len(sub(p,add(a,mul(ab,t))))};
+function resample(s,step){
+  const out=[s[0]];let acc=0;
+  for(let i=1;i<s.length;i++){let a=s[i-1],b=s[i],d=len(sub(b,a));
+    while(d>0&&acc+d>=step){const t=(step-acc)/d;a=lerp(a,b,t);out.push(a);d=len(sub(b,a));acc=0}acc+=d}
+  out.push(s[s.length-1]);return out;
+}
+const bbox=strokes=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const p of s){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x0,y0,x1,y1}};
 
 const HERO_H=42;
 function makeHero(){
-  const r=buildRig();
-  let y0=1e9,y1=-1e9;for(const s of strokes)for(const p of s){y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
-  const scale=HERO_H/Math.max(40,y1-y0), step=.8/scale, sig=r.tl*.07;
-  const lines=strokes.map(s=>{
-    const out=[s[0]];let acc=0;
-    for(let i=1;i<s.length;i++){let a=s[i-1],b=s[i],d=len(sub(b,a));
-      while(acc+d>=step){const t=(step-acc)/d;a=lerp(a,b,t);out.push(a);d=len(sub(b,a));acc=0}acc+=d}
-    out.push(s[s.length-1]);
-    return out.map(p=>{
-      const ds=r.bones.map((b,i)=>[segD(p,b.a,b.b),i]).sort((u,v)=>u[0]-v[0]);
-      const w1=1,w2=Math.exp(-(ds[1][0]-ds[0][0])/sig),t=w1+w2;
-      return{x:p.x-r.g.x,y:p.y-r.g.y,b1:ds[0][1],w1:w1/t,b2:ds[1][1],w2:w2/t};
-    });
-  });
+  const r=buildRig(),bb=bbox(S.hero.strokes);
+  const scale=HERO_H/Math.max(40,bb.y1-bb.y0), step=.8/scale, sig=r.tl*.07;
+  const lines=S.hero.strokes.map(s=>resample(s,step).map(p=>{
+    const ds=r.bones.map((b,i)=>[segD(p,b.a,b.b),i]).sort((u,v)=>u[0]-v[0]);
+    const w2=Math.exp(-(ds[1][0]-ds[0][0])/sig),t=1+w2;
+    return{x:p.x-r.g.x,y:p.y-r.g.y,b1:ds[0][1],w1:1/t,b2:ds[1][1],w2:w2/t};
+  }));
   const bones=r.bones.map(b=>({p:b.p,ax:b.a.x-r.g.x,ay:b.a.y-r.g.y,rest:b.rest}));
   return{lines,bones,scale,ang:bones.map(b=>b.rest),tf:bones.map(()=>({c:1,s:0,x:0,y:0,ax:0,ay:0}))};
+}
+
+/* ================= VIJAND-RIG ================= */
+const EN_H=24;
+function makeEnemy(){
+  const E=complete('enemy')?S.enemy:demoBlob(),bb=bbox(E.strokes);
+  const scale=Math.min(EN_H/Math.max(20,bb.y1-bb.y0),38/Math.max(20,bb.x1-bb.x0)),f=E.pts.foot;
+  const H=['foot','mid','top'].map(k=>({x:(E.pts[k].x-f.x)*scale,y:(E.pts[k].y-f.y)*scale}));
+  const eps=(EN_H*.12)**2;
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  const lines=E.strokes.map(s=>resample(s,.8/scale).map(p=>{
+    const v={x:(p.x-f.x)*scale,y:(p.y-f.y)*scale};
+    minX=Math.min(minX,v.x);maxX=Math.max(maxX,v.x);minY=Math.min(minY,v.y);maxY=Math.max(maxY,v.y);
+    const w=H.map(h=>1/((v.x-h.x)**2+(v.y-h.y)**2+eps)),t=w[0]+w[1]+w[2];
+    v.w=w.map(q=>q/t);return v;
+  }));
+  return{lines,minX,maxX,minY,maxY,h:maxY-minY,cx:(minX+maxX)/2,hw:Math.max(5,(maxX-minX)*.4)};
 }
 
 /* ================= POSES ================= */
@@ -270,7 +334,6 @@ function pose(h,st,t){
   return a;
 }
 const wrapD=d=>((d+PI)%TAU+TAU)%TAU-PI;
-
 function deform(h,target,k){
   const B=h.bones,T=h.tf;
   for(let i=0;i<10;i++){h.ang[i]+=wrapD(target[i]-h.ang[i])*k;
@@ -282,10 +345,18 @@ function deform(h,target,k){
 const tp=(q,v)=>{const dx_=v.x-q.ax,dy_=v.y-q.ay;return[q.c*dx_-q.s*dy_+q.x,q.s*dx_+q.c*dy_+q.y]};
 
 /* ================= PIXEL-RENDERER ================= */
-const VW=400,VH=225,T=15;
-const gc=$('#gc'),gx=gc.getContext('2d'),img=gx.createImageData(VW,VH),buf=new Uint32Array(img.data.buffer);
+const VH=225,T=15;
+let VW=400;
+const gc=$('#gc'),gx=gc.getContext('2d');
+let img=gx.createImageData(VW,VH),buf=new Uint32Array(img.data.buffer);
+function fit(){
+  const W_=innerWidth,H_=innerHeight,nv=clamp(Math.round(VH*W_/H_),300,560);
+  if(nv!==VW){VW=nv;gc.width=VW;gc.height=VH;img=gx.createImageData(VW,VH);buf=new Uint32Array(img.data.buffer)}
+  const s=Math.min(W_/VW,H_/VH);gc.style.width=VW*s+'px';gc.style.height=VH*s+'px';
+}
+addEventListener('resize',()=>{if(running)fit()});
 const col=h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0};
-const PAPER=col('#fbfaf6'),RULE=col('#ece6d6'),FAINT=col('#d6cfbd'),INK=col('#1d1b22'),HATCH=col('#b9b09a'),RED=col('#ff4f2e'),GOLD=col('#e8a400'),YEL=col('#ffd84a');
+const PAPER=col('#fbfaf6'),RULE=col('#ece6d6'),FAINT=col('#d6cfbd'),INK=col('#1d1b22'),HATCH=col('#b9b09a'),RED=col('#ff4f2e'),GOLD=col('#e8a400'),YEL=col('#ffd84a'),PEN=col('#2456c8'),PENL=col('#8ea8e6');
 const px=(x,y,c)=>{x=x|0;y=y|0;if(x>=0&&y>=0&&x<VW&&y<VH)buf[y*VW+x]=c};
 function line(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
   const ddx=Math.abs(x1-x0),ddy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=ddx+ddy,n=0;
@@ -302,27 +373,29 @@ function buildLevel(){
   fill(0,20,12,14);coins(9,13,9);
   fill(24,45,12,14);fill(30,32,10,11);coins(30,32,7);fill(37,39,11,11,'^');coins(37,39,8);
   fill(48,51,9,9);coins(49,50,7);fill(54,57,7,7);coins(55,56,5);fill(60,63,9,9);coins(61,62,7);
-  fill(66,88,12,14);fill(70,71,10,11);fill(72,73,8,11);fill(74,75,6,11);coins(74,75,4);fill(78,80,11,11,'^');coins(84,86,10);
+  fill(66,88,12,14);fill(70,71,10,11);fill(72,73,8,11);fill(74,75,6,11);coins(74,75,4);fill(78,80,11,11,'^');coins(84,86,9);
   fill(92,104,12,14);fill(95,100,8,8);coins(96,99,6);fill(101,103,11,11,'^');
   fill(108,109,10,10);coins(108,109,8);fill(113,114,8,8);coins(113,114,6);
   fill(118,LW-1,12,14);fill(124,125,10,11);fill(128,129,9,11);coins(128,129,7);fill(133,135,11,11,'^');
   grid[11][143]='F';
 }
 const CHECKS=[0,66,92,118];
+const ENEMIES=[[14,12],[27,12],[61,9],[84,12],[97,12],[121,12],[139,12]];
 const solid=(tx,ty)=>tx<0||tx>=LW?true:ty<0||ty>=LH?false:grid[ty][tx]==='#';
 const at=(tx,ty)=>tx<0||tx>=LW||ty<0||ty>=LH?' ':grid[ty][tx];
 
 /* ================= GAME ================= */
-let hero,pl,cam=0,keys={},jumpBuf=0,coinCount=0,coinTotal=0,deaths=0,parts=[],running=false,won=false,time=0;
+let hero,enemy,foes=[],pl,cam=0,keys={},jumpBuf=0,coinCount=0,coinTotal=0,deaths=0,stomps=0,parts=[],running=false,won=false,time=0;
 const W=12;
-function spawn(cx){pl={x:cx*T+20,y:12*T-HERO_H,vx:0,vy:0,on:false,face:1,phase:0,coyote:0,land:0,off:null}}
+function spawn(cx){pl={x:cx*T+20,y:12*T-HERO_H,vx:0,vy:0,on:false,face:1,phase:0,coyote:0,land:0,off:null,inv:60}}
 function start(){
-  hero=makeHero();buildLevel();coinTotal=grid.flat().filter(c=>c==='o').length;
-  coinCount=0;deaths=0;parts=[];won=false;$('#win').hidden=true;spawn(0);cam=0;hud();
+  buildLevel();coinTotal=grid.flat().filter(c=>c==='o').length;
+  foes=ENEMIES.map(([tx,ty],i)=>({x:tx*T+7,y:ty*T,row:ty,dir:i%2?1:-1,vx:0,t:i*1.7,dead:0,sp:[0,1,2].map(()=>({dx:0,dy:0,vx:0,vy:0}))}));
+  coinCount=0;deaths=0;stomps=0;parts=[];won=false;$('#win').hidden=true;spawn(0);cam=0;hud();
 }
 function hud(){$('#coins').textContent=`● ${coinCount}/${coinTotal}`;$('#lives').textContent=`↺ ${deaths}`}
-function die(){deaths++;hud();let c=0;for(const k of CHECKS)if(pl.x/T>=k)c=k;
-  for(let i=0;i<20;i++)parts.push({x:pl.x+W/2,y:pl.y+HERO_H/2,vx:(Math.random()-.5)*4,vy:(Math.random()-.8)*4,l:40,c:RED});spawn(c)}
+function burst(x,y,n,c,sp=4){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*sp,vy:(Math.random()-.8)*sp,l:30+Math.random()*15,c})}
+function die(){deaths++;hud();let c=0;for(const k of CHECKS)if(pl.x/T>=k)c=k;burst(pl.x+W/2,pl.y+HERO_H/2,20,RED);spawn(c)}
 
 function collide(dx_,dy_){
   pl.x+=dx_;
@@ -335,6 +408,25 @@ function collide(dx_,dy_){
 }
 function dust(n){for(let i=0;i<n;i++)parts.push({x:pl.x+W/2+(Math.random()-.5)*10,y:pl.y+HERO_H-1,vx:(Math.random()-.5)*1.6,vy:-Math.random()*.8,l:18+Math.random()*10,c:HATCH})}
 
+const SK=[.4,.13,.07],SM=[0,1.2,2.4];
+function stepFoe(e){
+  e.t+=1/60;
+  if(e.dead){e.dead++;return}
+  const pulse=.5+.5*Math.sin(e.t*5);
+  // vooruit kijken: muur, stekels of afgrond => omdraaien
+  const fx=e.x+e.dir*(enemy.hw+2),tx=Math.floor(fx/T);
+  if(solid(tx,e.row-1)||at(tx,e.row-1)==='^'||!solid(tx,e.row))e.dir*=-1;
+  const nvx=e.dir*.6*(.25+pulse),ax=nvx-e.vx;e.vx=nvx;e.x+=e.vx;
+  const tg=[[0,0],[Math.sin(e.t*5)*1.3,Math.cos(e.t*10)*.5],[Math.sin(e.t*5-1)*2.2,1.4-pulse*3]];
+  e.sp.forEach((s,i)=>{s.vx+=(tg[i][0]-s.dx)*SK[i]-ax*SM[i]*2.2;s.vy+=(tg[i][1]-s.dy)*SK[i];s.vx*=.84;s.vy*=.84;s.dx+=s.vx;s.dy+=s.vy});
+  // botsing met speler
+  const l=e.x+enemy.cx*e.dir-enemy.hw,r=l+enemy.hw*2,top=e.y-enemy.h+3;
+  if(pl.x+W>l&&pl.x<r&&pl.y+HERO_H>top&&pl.y<e.y){
+    if(pl.vy>0&&pl.y+HERO_H-pl.vy<=top+7){e.dead=1;stomps++;pl.vy=keys.jump?-7:-4.6;pl.on=false;burst(e.x,e.y-enemy.h/2,14,PEN,3)}
+    else if(!pl.inv)die();
+  }
+}
+
 function step(){
   time+=1/60;
   const L=keys.left,R=keys.right;
@@ -343,34 +435,45 @@ function step(){
   else if(R&&!L){pl.vx=Math.min(pl.vx+acc,max);pl.face=1}
   else pl.vx*=pl.on?.72:.94;
   if(Math.abs(pl.vx)<.05)pl.vx=0;
-  pl.coyote=pl.on?6:pl.coyote-1;jumpBuf--;
+  pl.coyote=pl.on?6:pl.coyote-1;jumpBuf--;if(pl.inv)pl.inv--;
   if(jumpBuf>0&&pl.coyote>0){pl.vy=-6.4;pl.coyote=0;jumpBuf=0;pl.on=false;dust(4)}
   if(!keys.jump&&pl.vy<-2)pl.vy+=.5;
   pl.vy=Math.min(pl.vy+.32,8);
   collide(pl.vx,0);collide(0,pl.vy);
   if(pl.land>0)pl.land--;
   if(pl.on&&pl.vx)pl.phase+=Math.abs(pl.vx)*.13;
-  // pakken & gevaar
   const x0=Math.floor(pl.x/T),x1=Math.floor((pl.x+W)/T),y0=Math.floor(pl.y/T),y1=Math.floor((pl.y+HERO_H)/T);
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const c=at(tx,ty);
     if(c==='o'){grid[ty][tx]=' ';coinCount++;hud();for(let i=0;i<8;i++){const a=i/8*TAU;parts.push({x:tx*T+7,y:ty*T+7,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,l:16,c:GOLD})}}
     if(c==='^'&&pl.y+HERO_H>ty*T+8)return die();
-    if(c==='F'&&!won){won=true;$('#winText').textContent=`${coinCount} van de ${coinTotal} munten · ${deaths}× opnieuw begonnen`;$('#win').hidden=false}
+    if(c==='F'&&!won){won=true;$('#winText').textContent=`${coinCount} van de ${coinTotal} munten · ${stomps} vijanden geplet · ${deaths}× opnieuw begonnen`;$('#win').hidden=false}
   }
   if(pl.y>LH*T+40)return die();
+  for(const e of foes)stepFoe(e);
+  foes=foes.filter(e=>e.dead<24);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l--}
   parts=parts.filter(p=>p.l>0);
   const tc=clamp(pl.x+W/2-VW*.42+pl.face*20,0,LW*T-VW);cam+=(tc-cam)*.1;
+}
+
+function drawFoe(e,cx){
+  const X=e.x-cx;if(X<-60||X>VW+60)return;
+  const sq=e.dead?Math.max(.12,1-e.dead/8):1,wide=e.dead?1+(1-sq)*.6:1;
+  const S_=e.sp,base=e.y-1-enemy.maxY;
+  for(const ln of enemy.lines){let lx=null,ly=0;
+    for(const v of ln){
+      const ddx=v.w[0]*S_[0].dx+v.w[1]*S_[1].dx+v.w[2]*S_[2].dx,ddy=v.w[0]*S_[0].dy+v.w[1]*S_[1].dy+v.w[2]*S_[2].dy;
+      const x=X+(v.x*e.dir+ddx)*wide,y=e.y-1-(e.y-1-(base+v.y+ddy))*sq;
+      if(lx===null)px(x,y,PEN);else line(lx,ly,x,y,PEN);lx=x;ly=y}}
+  if(!e.dead){const sh=Math.round(enemy.hw*1.1);for(let k=-sh;k<=sh;k+=2)px(X+enemy.cx*e.dir+k,e.y,PENL)}
 }
 
 function draw(){
   buf.fill(PAPER);
   const cx=Math.round(cam);
   for(let y=14;y<VH;y+=15)for(let x=0;x<VW;x++)buf[y*VW+x]=RULE;
-  // heuvels & wolken (parallax)
   let ly=null;for(let x=0;x<=VW;x+=2){const w=x+cx*.35,y=140+16*Math.sin(w*.017)+7*Math.sin(w*.047);if(ly!==null)line(x-2,ly,x,y,FAINT);ly=y}
-  for(let i=0;i<9;i++){const x=((i*173-cx*.15)%(VW+200)+VW+200)%(VW+200)-80,y=26+(i*37%50);ellipse(x,y,14,6,FAINT);ellipse(x+12,y-5,10,7,FAINT);ellipse(x+24,y,12,5,FAINT)}
-  // tegels
+  for(let i=0;i<12;i++){const span=VW+200,x=((i*173-cx*.15)%span+span)%span-80,y=26+(i*37%50);ellipse(x,y,14,6,FAINT);ellipse(x+12,y-5,10,7,FAINT);ellipse(x+24,y,12,5,FAINT)}
   const t0=Math.floor(cx/T),t1=t0+Math.ceil(VW/T)+1;
   for(let ty=0;ty<LH;ty++)for(let tx=t0;tx<=t1;tx++){
     const c=at(tx,ty),X=tx*T-cx,Y=ty*T;
@@ -386,18 +489,19 @@ function draw(){
       const wv=Math.round(Math.sin(time*6)*2);line(X+5,top,X+26,top+7+wv,RED);line(X+26,top+7+wv,X+5,top+14,RED);for(let k=1;k<14;k+=2)line(X+5,top+k,X+5+(14-Math.abs(7-k))*1.4,top+7+wv*(k/14),RED);line(X-2,Y+T-1,X+9,Y+T-1,INK)}
   }
   for(const k of CHECKS.slice(1)){const X=k*T+4-cx,Y=12*T;line(X,Y-1,X,Y-18,INK);line(X+1,Y-18,X+8,Y-15,RED);line(X+8,Y-15,X+1,Y-12,RED)}
+  for(const e of foes)drawFoe(e,cx);
   // held
   const st={type:'idle',phase:pl.phase,vx:pl.vx};
   if(pl.land>0)st.type='land';else if(!pl.on)st.type=pl.vy<0?'jump':'fall';else if(Math.abs(pl.vx)>.15)st.type='walk';
   deform(hero,pose(hero,st,time),st.type==='walk'?.45:.25);
-  const s=hero.scale,f=pl.face,pts=[];let maxY=-1e9;
+  const s=hero.scale,f=pl.face,hp=[];let maxY=-1e9;
   for(const ln of hero.lines){const a=[];for(const v of ln){
     const p1=tp(hero.tf[v.b1],v),p2=tp(hero.tf[v.b2],v);
-    const x=(p1[0]*v.w1+p2[0]*v.w2)*s*f,y=(p1[1]*v.w1+p2[1]*v.w2)*s;a.push(x,y);if(y>maxY)maxY=y}pts.push(a)}
+    const x=(p1[0]*v.w1+p2[0]*v.w2)*s*f,y=(p1[1]*v.w1+p2[1]*v.w2)*s;a.push(x,y);if(y>maxY)maxY=y}hp.push(a)}
   const target=pl.on?pl.y+HERO_H-1-maxY:pl.y+HERO_H-1-hero.restFoot;
   pl.off=pl.off===null?target:pl.off+(target-pl.off)*(pl.on?.7:.3);
   const ox=pl.x+W/2-cx,oy=pl.off;
-  for(const a of pts){if(a.length===2)px(ox+a[0],oy+a[1],INK);for(let i=2;i<a.length;i+=2)line(ox+a[i-2],oy+a[i-1],ox+a[i],oy+a[i+1],INK)}
+  if(!(pl.inv&&(pl.inv>>2)%2))for(const a of hp){if(a.length===2)px(ox+a[0],oy+a[1],INK);for(let i=2;i<a.length;i+=2)line(ox+a[i-2],oy+a[i-1],ox+a[i],oy+a[i+1],INK)}
   for(const p of parts)px(p.x-cx,p.y,p.c);
   gx.putImageData(img,0,0);
 }
@@ -411,31 +515,39 @@ function loop(ts){
 }
 
 function play(){
-  start();
-  // voethoogte in rustpose (idle) bepalen
+  hero=makeHero();enemy=makeEnemy();start();
   deform(hero,pose(hero,{type:'idle'},0),1);let m=-1e9;
   for(const ln of hero.lines)for(const v of ln){const p1=tp(hero.tf[v.b1],v),p2=tp(hero.tf[v.b2],v);m=Math.max(m,(p1[1]*v.w1+p2[1]*v.w2)*hero.scale)}
   hero.restFoot=m;
-  $('#drawView').hidden=true;$('#gameView').hidden=false;running=true;last=0;requestAnimationFrame(loop);
-  gc.scrollIntoView({block:'nearest'});
+  $('#gameView').hidden=false;document.body.style.overflow='hidden';fit();
+  running=true;last=0;keys={};requestAnimationFrame(loop);
 }
-function stop(){running=false;$('#gameView').hidden=true;$('#drawView').hidden=false;render();ui()}
+function stop(){
+  running=false;$('#gameView').hidden=true;document.body.style.overflow='';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  render();ui();
+}
 
-$('#play').onclick=play;$('#again').onclick=()=>{start()};
-$('#redraw').onclick=()=>{stop();strokes=[];pts={};mode='draw';save();render();ui()};
-$('#edit').onclick=stop;
+$('#play').onclick=()=>{play();goFull()};
+$('#again').onclick=start;
+$('#redraw').onclick=stop;$('#edit').onclick=stop;
+function goFull(){const el=$('#gameView');if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
+if(!document.fullscreenEnabled)$('#fs').hidden=true;
+$('#fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else goFull()};
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'⛶ Venster':'⛶ Volledig scherm';if(running)fit()});
 
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
 addEventListener('keydown',e=>{if(!running)return;const k=KM[e.code];
   if(k){e.preventDefault();if(k==='jump'&&!keys.jump)jumpBuf=8;keys[k]=true}
-  if(e.code==='KeyR')start()});
+  if(e.code==='KeyR')start();
+  if(e.code==='Escape'&&!document.fullscreenElement)stop()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
 addEventListener('blur',()=>keys={});
 for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(k==='jump'&&!keys.jump)jumpBuf=8;keys[k]=true});
   const off=()=>keys[k]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
 
-if(ORDER.every(k=>pts[k])&&strokes.length)mode='mark';
+mode=complete('hero')?'mark':'draw';
 render();ui();
 document.fonts&&document.fonts.ready.then(render);
 }
