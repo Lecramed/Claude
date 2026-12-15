@@ -137,7 +137,7 @@ dc.addEventListener('pointermove',e=>{
   if(mode==='draw'&&cur){const l=cur[cur.length-1];if(len(sub(p,l))>2.5){cur.push(p);render()}}
   else if(drag){pts[drag]=p;render()}
 });
-const up=()=>{if(cur||drag)save();cur=null;drag=null};
+const up=()=>{if(cur||drag)save();cur=null;drag=null;ui()};
 dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up);
 
 function render(){
