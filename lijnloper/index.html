@@ -39,6 +39,17 @@ button.go{background:var(--acc);border-color:var(--acc);color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .hint{font-size:14px;opacity:.8;margin:0}
+.tools{display:grid;gap:10px;margin:14px 0 4px;padding:12px;border:2px solid var(--soft);border-radius:10px;background:var(--card)}
+.tools .row{margin:0;align-items:center}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--soft)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw input{width:40px;height:36px;padding:0;border:2px solid var(--soft);border-radius:8px;background:none;cursor:pointer}
+.size{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.size input{flex:1;accent-color:var(--acc);height:28px}
+.size i{display:block;border-radius:50%;background:var(--ink);flex:none}
+#msg{color:var(--acc);font-weight:600;min-height:1.4em}
 .playbar{margin-top:18px;padding-top:16px;border-top:2px solid var(--soft)}
 .playbar .go{font:700 22px "Pixelify Sans",monospace;min-height:56px;padding:0 28px}
 
@@ -78,6 +89,12 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
     <h2 id="phaseTitle"></h2>
     <p id="phaseText" class="hint"></p>
     <ol class="steps" id="steps" hidden></ol>
+    <div class="tools" id="tools">
+      <div class="row"><button id="tPen" aria-pressed="true">✎ Pen</button><button id="tFill" aria-pressed="false">◧ Vullen</button></div>
+      <div class="sw" id="swatches" role="group" aria-label="Kleur"></div>
+      <label class="size">Dikte <input type="range" id="size" min="2" max="40" step="1"> <i id="sizeDot"></i></label>
+      <div class="hint" id="msg"></div>
+    </div>
     <div class="row" id="drawBtns">
       <button id="undo">Ongedaan</button>
       <button id="clear">Wissen</button>
@@ -92,6 +109,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
     <div class="playbar">
       <button id="play" class="go" disabled>Speel!</button>
       <p class="hint" id="playHint" style="margin-top:8px"></p>
+      <p class="hint" id="saved"></p>
     </div>
   </div>
 </section>
@@ -141,20 +159,40 @@ const CFG={
     text:['Teken een vijand, bijvoorbeeld een blob, slak of drol. Hij schuift over de grond en wiebelt als pudding.','Voet: blijft op de grond. Midden: zwiept heen en weer. Top: veert op en neer en slingert na bij het omdraaien.']}
 };
 const ORD=w=>CFG[w].groups.flatMap(g=>g[1]);
-let S={hero:{strokes:[],pts:{}},enemy:{strokes:[],pts:{}}}, who='hero', mode='draw', cur=null, drag=null;
+const DEF={hero:'#1d1b22',enemy:'#2456c8'};
+const COLORS=['#1d1b22','#ffffff','#ff4f2e','#ff9f1c','#ffd84a','#2fa84f','#2456c8','#8ec5ff','#8a4fd1','#ff7eb6','#8b5a2b','#9a9488'];
+let S={hero:{strokes:[],pts:{}},enemy:{strokes:[],pts:{}},opts:{c:'#1d1b22',w:6,tool:'pen'},best:null,who:'hero'}, mode='draw', cur=null, drag=null;
+const hist={hero:[],enemy:[]};
+const fixObj=(o,w)=>{o=o||{};o.strokes=(o.strokes||[]).map(s=>Array.isArray(s)?{p:s,c:DEF[w],w:5,f:null}:s).filter(s=>s.p&&s.p.length);o.pts=o.pts||{};return o};
+let storeOk=true;
+try{const s=JSON.parse(localStorage.getItem('lijnloper')||'null');
+  if(s&&s.hero)Object.assign(S,s);else if(s&&Array.isArray(s.strokes))S.hero={strokes:s.strokes,pts:s.pts||{}}}catch(e){storeOk=false}
+S.hero=fixObj(S.hero,'hero');S.enemy=fixObj(S.enemy,'enemy');S.opts=Object.assign({c:'#1d1b22',w:6,tool:'pen'},S.opts);
+let who=S.who==='enemy'?'enemy':'hero';
 const O=()=>S[who];
 const complete=w=>S[w].strokes.length&&ORD(w).every(k=>S[w].pts[k]);
-
-try{const s=JSON.parse(localStorage.getItem('lijnloper')||'null');
-  if(s&&s.hero)S=s;else if(s&&Array.isArray(s.strokes))S.hero={strokes:s.strokes,pts:s.pts||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem('lijnloper',JSON.stringify(S))}catch(e){}};
+function save(){
+  S.who=who;
+  try{localStorage.setItem('lijnloper',JSON.stringify(S));storeOk=true}catch(e){storeOk=false}
+  $('#saved').textContent=storeOk?'✓ Alles wordt automatisch bewaard in deze browser, ook voor een volgende keer.':'Opslaan lukt niet in deze browser (privémodus?). Je tekening verdwijnt als je de pagina sluit.';
+}
 
 const pos=e=>{const r=dc.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height}};
 const nextKey=()=>ORD(who).find(k=>!O().pts[k]);
+const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i].y>p.y)!==(P[j].y>p.y)&&p.x<(P[j].x-P[i].x)*(p.y-P[i].y)/(P[j].y-P[i].y)+P[i].x)c=!c;return c};
+const area=P=>{let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j].x+P[i].x)*(P[j].y-P[i].y);return Math.abs(a/2)};
+let msgT;const flash=t=>{$('#msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('#msg').textContent='',2500)};
+function bucket(p){
+  const o=O();let best=-1,ba=1e18;
+  o.strokes.forEach((s,i)=>{if(s.p.length>2&&inPoly(p,s.p)){const a=area(s.p);if(a<ba){ba=a;best=i}}});
+  if(best<0)return flash('Klik binnen een (bijna) gesloten vorm om die te vullen.');
+  const s=o.strokes[best];hist[who].push({i:best,prev:s.f});s.f=s.f===S.opts.c?null:S.opts.c;save();
+}
 
 dc.addEventListener('pointerdown',e=>{
   dc.setPointerCapture(e.pointerId); const p=pos(e), o=O();
-  if(mode==='draw'){cur=[p];o.strokes.push(cur)}
+  if(mode==='draw'&&S.opts.tool==='fill'){bucket(p)}
+  else if(mode==='draw'){cur={p:[p],c:S.opts.c,w:S.opts.w,f:null};o.strokes.push(cur);hist[who].push({})}
   else{
     drag=Object.keys(o.pts).find(k=>len(sub(o.pts[k],p))<22);
     if(!drag){const k=nextKey(); if(k){o.pts[k]=p;drag=k}}
@@ -164,14 +202,14 @@ dc.addEventListener('pointerdown',e=>{
 });
 dc.addEventListener('pointermove',e=>{
   const p=pos(e);
-  if(mode==='draw'&&cur){const l=cur[cur.length-1];if(len(sub(p,l))>2.5){cur.push(p);render()}}
+  if(mode==='draw'&&cur){const l=cur.p[cur.p.length-1];if(len(sub(p,l))>2.5){cur.p.push(p);render()}}
   else if(drag){O().pts[drag]=p;render()}
 });
 const up=()=>{if(cur||drag)save();cur=null;drag=null;ui()};
 dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up);
 
 function render(){
-  const o=O(), ink=who==='hero'?'#1d1b22':'#2456c8';
+  const o=O();
   dx.fillStyle='#fbfaf6';dx.fillRect(0,0,600,600);
   dx.fillStyle='#e6e1d3';for(let x=15;x<600;x+=30)for(let y=15;y<600;y+=30)dx.fillRect(x-1,y-1,2,2);
   dx.lineCap=dx.lineJoin='round';
@@ -185,8 +223,9 @@ function render(){
     }
     dx.stroke();
   }
-  dx.strokeStyle=ink;dx.lineWidth=5;
-  for(const s of o.strokes){dx.beginPath();dx.moveTo(s[0].x,s[0].y);if(s.length===1)dx.lineTo(s[0].x+.1,s[0].y);for(const p of s)dx.lineTo(p.x,p.y);dx.stroke()}
+  for(const s of o.strokes){const P=s.p;dx.beginPath();dx.moveTo(P[0].x,P[0].y);if(P.length===1)dx.lineTo(P[0].x+.1,P[0].y);for(const p of P)dx.lineTo(p.x,p.y);
+    if(s.f&&P.length>2){dx.fillStyle=s.f;dx.fill()}
+    dx.strokeStyle=s.c;dx.lineWidth=s.w;dx.stroke()}
   if(mode==='mark'){
     if(complete(who)){ // skelet-preview
       dx.strokeStyle='#ff4f2e99';dx.lineWidth=4;dx.beginPath();
@@ -209,7 +248,12 @@ function ui(){
   const m=mode==='mark',c=CFG[who],o=O();
   $('#tabHero').setAttribute('aria-pressed',who==='hero');$('#tabEnemy').setAttribute('aria-pressed',who==='enemy');
   $('#stHero').textContent=complete('hero')?'✓':'';$('#stEnemy').textContent=complete('enemy')?'✓':'';
-  $('#drawBtns').hidden=m;$('#markBtns').hidden=!m;$('#steps').hidden=!m;$('#markHint').hidden=!m;
+  $('#drawBtns').hidden=m;$('#tools').hidden=m;$('#markBtns').hidden=!m;
+  $('#tPen').setAttribute('aria-pressed',S.opts.tool==='pen');$('#tFill').setAttribute('aria-pressed',S.opts.tool==='fill');
+  dc.style.cursor=S.opts.tool==='fill'&&!m?'cell':'crosshair';
+  for(const b of $('#swatches').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===S.opts.c);
+  $('#cPick').value=S.opts.c;$('#size').value=S.opts.w;
+  const d=$('#sizeDot');d.style.width=d.style.height=Math.max(4,S.opts.w*.8)+'px';d.style.background=S.opts.c;$('#steps').hidden=!m;$('#markHint').hidden=!m;
   $('#phaseTitle').textContent=c.title[+m];$('#phaseText').textContent=c.text[+m];
   const nk=nextKey();
   $('#steps').innerHTML=c.groups.map((g,i)=>{const done=g[1].every(k=>o.pts[k]);const on=g[1].includes(nk);
@@ -217,30 +261,41 @@ function ui(){
   $('#toMark').disabled=!o.strokes.length;
   $('#play').disabled=!complete('hero');
   $('#playHint').textContent=!complete('hero')?'Teken eerst je held en wijs zijn 5 punten aan.':
-    complete('enemy')?'Held en vijand zijn klaar.':'Nog geen vijand? Dan gebruiken we een standaard-blob.';
+    (complete('enemy')?'Held en vijand zijn klaar.':'Nog geen vijand? Dan gebruiken we een standaard-blob.')+
+    (S.best?` Record: ${S.best.coins} munten, ${S.best.deaths}× opnieuw.`:'');
 }
-const setWho=w=>{who=w;mode=complete(w)?'mark':'draw';render();ui()};
+const setWho=w=>{who=w;mode=complete(w)?'mark':'draw';save();render();ui()};
 $('#tabHero').onclick=()=>setWho('hero');$('#tabEnemy').onclick=()=>setWho('enemy');
-$('#undo').onclick=()=>{O().strokes.pop();save();render();ui()};
-$('#clear').onclick=()=>{S[who]={strokes:[],pts:{}};save();render();ui()};
+$('#swatches').innerHTML=COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Kleur ${c}"></button>`).join('')+'<input type="color" id="cPick" aria-label="Eigen kleur">';
+const setOpt=(k,v)=>{S.opts[k]=v;save();ui()};
+$('#swatches').onclick=e=>{const c=e.target.dataset.c;if(c)setOpt('c',c)};
+$('#cPick').oninput=e=>setOpt('c',e.target.value);
+$('#size').oninput=e=>setOpt('w',+e.target.value);
+$('#tPen').onclick=()=>setOpt('tool','pen');
+$('#tFill').onclick=()=>{setOpt('tool','fill');flash('Klik in een gesloten vorm. Nog eens klikken met dezelfde kleur haalt de vulling weg.')};
+$('#undo').onclick=()=>{const h=hist[who].pop(),o=O();
+  if(h&&h.i!==undefined){if(o.strokes[h.i])o.strokes[h.i].f=h.prev}else o.strokes.pop();save();render();ui()};
+$('#clear').onclick=()=>{S[who]={strokes:[],pts:{}};hist[who]=[];save();render();ui()};
 $('#toMark').onclick=()=>{mode='mark';render();ui()};
 $('#back').onclick=()=>{mode='draw';render();ui()};
 $('#resetPts').onclick=()=>{O().pts={};save();render();ui()};
 
-const demoHero=()=>({strokes:[circ(300,112,44),[{x:284,y:104},{x:285,y:112}],[{x:314,y:104},{x:315,y:112}],[{x:286,y:128},{x:300,y:136},{x:314,y:128}],
-    [{x:300,y:156},{x:298,y:240},{x:300,y:330}],[{x:160,y:196},{x:230,y:198},{x:300,y:194},{x:370,y:198},{x:440,y:196}],
-    circ(147,196,13,14),circ(453,196,13,14),
-    [{x:300,y:330},{x:262,y:425},{x:248,y:520},{x:222,y:524}],[{x:300,y:330},{x:338,y:425},{x:352,y:520},{x:378,y:524}],
-    [{x:262,y:168},{x:300,y:178},{x:338,y:168},{x:350,y:186}]],
+const st_=(p,c,w,f=null)=>({p,c,w,f});
+const demoHero=()=>({strokes:[st_(circ(300,112,44),'#1d1b22',10,'#ffd84a'),st_([{x:284,y:104},{x:285,y:112}],'#1d1b22',10),st_([{x:314,y:104},{x:315,y:112}],'#1d1b22',10),st_([{x:286,y:128},{x:300,y:136},{x:314,y:128}],'#1d1b22',8),
+    st_([{x:300,y:156},{x:298,y:240},{x:300,y:330}],'#1d1b22',12),st_([{x:160,y:196},{x:230,y:198},{x:300,y:194},{x:370,y:198},{x:440,y:196}],'#1d1b22',10),
+    st_(circ(147,196,13,14),'#1d1b22',8,'#ff7eb6'),st_(circ(453,196,13,14),'#1d1b22',8,'#ff7eb6'),
+    st_([{x:300,y:330},{x:262,y:425},{x:248,y:520},{x:222,y:524}],'#1d1b22',12),st_([{x:300,y:330},{x:338,y:425},{x:352,y:520},{x:378,y:524}],'#1d1b22',12),
+    st_([{x:262,y:168},{x:300,y:178},{x:338,y:168},{x:350,y:186}],'#ff4f2e',16)],
   pts:{chin:{x:300,y:156},wristL:{x:160,y:196},elbowL:{x:230,y:198},elbowR:{x:370,y:198},wristR:{x:440,y:196},groin:{x:300,y:330},kneeL:{x:262,y:425},kneeR:{x:338,y:425}}});
 const demoBlob=()=>{
   const body=[];for(let i=0;i<=48;i++){const a=PI+i/48*PI;body.push({x:300+Math.cos(a)*150,y:470+Math.sin(a)*(200+12*Math.sin(i*.9))})}
   for(let i=0;i<=12;i++)body.push({x:450-i*25,y:470+(i%2?10:0)});
-  return{strokes:[body,circ(255,350,22,16),circ(345,350,22,16),[{x:260,y:345},{x:262,y:356}],[{x:340,y:345},{x:342,y:356}],
-    [{x:250,y:410},{x:275,y:400},{x:300,y:412},{x:325,y:400},{x:350,y:410}],[{x:290,y:270},{x:300,y:240},{x:315,y:262}]],
+  const B='#2456c8';
+  return{strokes:[st_(body,B,12,'#8ec5ff'),st_(circ(255,350,22,16),B,8,'#ffffff'),st_(circ(345,350,22,16),B,8,'#ffffff'),st_([{x:260,y:345},{x:262,y:356}],B,12),st_([{x:340,y:345},{x:342,y:356}],B,12),
+    st_([{x:250,y:410},{x:275,y:400},{x:300,y:412},{x:325,y:400},{x:350,y:410}],B,8),st_([{x:290,y:270},{x:300,y:240},{x:315,y:262}],B,8)],
     pts:{foot:{x:300,y:470},mid:{x:300,y:370},top:{x:300,y:270}}};
 };
-$('#demo').onclick=()=>{S[who]=who==='hero'?demoHero():demoBlob();save();mode='mark';render();ui()};
+$('#demo').onclick=()=>{S[who]=who==='hero'?demoHero():demoBlob();hist[who]=[];save();mode='mark';render();ui()};
 
 /* ================= HELD-RIG ================= */
 function buildRig(){
@@ -270,17 +325,18 @@ function resample(s,step){
     while(d>0&&acc+d>=step){const t=(step-acc)/d;a=lerp(a,b,t);out.push(a);d=len(sub(b,a));acc=0}acc+=d}
   out.push(s[s.length-1]);return out;
 }
-const bbox=strokes=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const p of s){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x0,y0,x1,y1}};
+const bbox=strokes=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const p of s.p){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x0,y0,x1,y1}};
 
+const style=(s,scale,ln)=>{ln.c=col(s.c||'#1d1b22');ln.t=clamp(Math.round((s.w||5)*scale),1,6);ln.f=s.f&&s.p.length>2?col(s.f):0;return ln};
 const HERO_H=42;
 function makeHero(){
   const r=buildRig(),bb=bbox(S.hero.strokes);
   const scale=HERO_H/Math.max(40,bb.y1-bb.y0), step=.8/scale, sig=r.tl*.07;
-  const lines=S.hero.strokes.map(s=>resample(s,step).map(p=>{
+  const lines=S.hero.strokes.map(s=>style(s,scale,resample(s.p,step).map(p=>{
     const ds=r.bones.map((b,i)=>[segD(p,b.a,b.b),i]).sort((u,v)=>u[0]-v[0]);
     const w2=Math.exp(-(ds[1][0]-ds[0][0])/sig),t=1+w2;
     return{x:p.x-r.g.x,y:p.y-r.g.y,b1:ds[0][1],w1:1/t,b2:ds[1][1],w2:w2/t};
-  }));
+  })));
   const bones=r.bones.map(b=>({p:b.p,ax:b.a.x-r.g.x,ay:b.a.y-r.g.y,rest:b.rest}));
   return{lines,bones,scale,ang:bones.map(b=>b.rest),tf:bones.map(()=>({c:1,s:0,x:0,y:0,ax:0,ay:0}))};
 }
@@ -293,12 +349,12 @@ function makeEnemy(){
   const H=['foot','mid','top'].map(k=>({x:(E.pts[k].x-f.x)*scale,y:(E.pts[k].y-f.y)*scale}));
   const eps=(EN_H*.12)**2;
   let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-  const lines=E.strokes.map(s=>resample(s,.8/scale).map(p=>{
+  const lines=E.strokes.map(s=>style(s,scale,resample(s.p,.8/scale).map(p=>{
     const v={x:(p.x-f.x)*scale,y:(p.y-f.y)*scale};
     minX=Math.min(minX,v.x);maxX=Math.max(maxX,v.x);minY=Math.min(minY,v.y);maxY=Math.max(maxY,v.y);
     const w=H.map(h=>1/((v.x-h.x)**2+(v.y-h.y)**2+eps)),t=w[0]+w[1]+w[2];
     v.w=w.map(q=>q/t);return v;
-  }));
+  })));
   return{lines,minX,maxX,minY,maxY,h:maxY-minY,cx:(minX+maxX)/2,hw:Math.max(5,(maxX-minX)*.4)};
 }
 
@@ -358,10 +414,20 @@ addEventListener('resize',()=>{if(running)fit()});
 const col=h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0};
 const PAPER=col('#fbfaf6'),RULE=col('#ece6d6'),FAINT=col('#d6cfbd'),INK=col('#1d1b22'),HATCH=col('#b9b09a'),RED=col('#ff4f2e'),GOLD=col('#e8a400'),YEL=col('#ffd84a'),PEN=col('#2456c8'),PENL=col('#8ea8e6');
 const px=(x,y,c)=>{x=x|0;y=y|0;if(x>=0&&y>=0&&x<VW&&y<VH)buf[y*VW+x]=c};
-function line(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+const dot=(x,y,c,t)=>{if(t<2)return px(x,y,c);const o=(t-1)>>1;for(let j=0;j<t;j++)for(let i=0;i<t;i++)if(t<3||!((i===0||i===t-1)&&(j===0||j===t-1)))px(x-o+i,y-o+j,c)};
+function line(x0,y0,x1,y1,c,t=1){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
   const ddx=Math.abs(x1-x0),ddy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=ddx+ddy,n=0;
-  while(n++<2000){px(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=ddy){e+=ddy;x0+=sx}if(e2<=ddx){e+=ddx;y0+=sy}}}
+  while(n++<2000){dot(x0,y0,c,t);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=ddy){e+=ddy;x0+=sx}if(e2<=ddx){e+=ddx;y0+=sy}}}
 function ellipse(cx,cy,rx,ry,c){const n=Math.max(12,(rx+ry)*4|0);let px0=cx+rx,py0=cy;for(let i=1;i<=n;i++){const a=i/n*TAU,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;line(px0,py0,x,y,c);px0=x;py0=y}}
+
+function polyFill(a,c){const n=a.length/2;if(n<3)return;let y0=1e9,y1=-1e9;
+  for(let i=1;i<a.length;i+=2){if(a[i]<y0)y0=a[i];if(a[i]>y1)y1=a[i]}
+  y0=Math.max(0,Math.ceil(y0-.5));y1=Math.min(VH-1,Math.floor(y1-.5));const xs=[];
+  for(let y=y0;y<=y1;y++){const sy=y+.5;xs.length=0;
+    for(let i=0,j=n-1;i<n;j=i++){const ay=a[i*2+1],by=a[j*2+1];if((ay>sy)!==(by>sy)){const ax=a[i*2];xs.push(ax+(sy-ay)/(by-ay)*(a[j*2]-ax))}}
+    xs.sort((p,q)=>p-q);
+    for(let k=0;k+1<xs.length;k+=2){const xa=Math.max(0,Math.round(xs[k])),xb=Math.min(VW-1,Math.round(xs[k+1])-1);for(let x=xa;x<=xb;x++)buf[y*VW+x]=c}}}
+function drawShape(a,ln){if(ln.f)polyFill(a,ln.f);if(a.length===2)dot(a[0],a[1],ln.c,ln.t);for(let i=2;i<a.length;i+=2)line(a[i-2],a[i-1],a[i],a[i+1],ln.c,ln.t)}
 
 /* ================= LEVEL ================= */
 const LW=150,LH=15;
@@ -446,7 +512,9 @@ function step(){
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const c=at(tx,ty);
     if(c==='o'){grid[ty][tx]=' ';coinCount++;hud();for(let i=0;i<8;i++){const a=i/8*TAU;parts.push({x:tx*T+7,y:ty*T+7,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,l:16,c:GOLD})}}
     if(c==='^'&&pl.y+HERO_H>ty*T+8)return die();
-    if(c==='F'&&!won){won=true;$('#winText').textContent=`${coinCount} van de ${coinTotal} munten · ${stomps} vijanden geplet · ${deaths}× opnieuw begonnen`;$('#win').hidden=false}
+    if(c==='F'&&!won){won=true;const B=S.best,rec=!B||coinCount>B.coins||(coinCount===B.coins&&deaths<B.deaths);
+      if(rec){S.best={coins:coinCount,deaths,stomps};save()}
+      $('#winText').textContent=`${coinCount} van de ${coinTotal} munten · ${stomps} vijanden geplet · ${deaths}× opnieuw begonnen`+(rec?' · Nieuw record!':` · Record: ${B.coins} munten, ${B.deaths}× opnieuw`);$('#win').hidden=false}
   }
   if(pl.y>LH*T+40)return die();
   for(const e of foes)stepFoe(e);
@@ -460,11 +528,11 @@ function drawFoe(e,cx){
   const X=e.x-cx;if(X<-60||X>VW+60)return;
   const sq=e.dead?Math.max(.12,1-e.dead/8):1,wide=e.dead?1+(1-sq)*.6:1;
   const S_=e.sp,base=e.y-1-enemy.maxY;
-  for(const ln of enemy.lines){let lx=null,ly=0;
+  for(const ln of enemy.lines){const a=[];
     for(const v of ln){
       const ddx=v.w[0]*S_[0].dx+v.w[1]*S_[1].dx+v.w[2]*S_[2].dx,ddy=v.w[0]*S_[0].dy+v.w[1]*S_[1].dy+v.w[2]*S_[2].dy;
       const x=X+(v.x*e.dir+ddx)*wide,y=e.y-1-(e.y-1-(base+v.y+ddy))*sq;
-      if(lx===null)px(x,y,PEN);else line(lx,ly,x,y,PEN);lx=x;ly=y}}
+      a.push(x,y)}drawShape(a,ln)}
   if(!e.dead){const sh=Math.round(enemy.hw*1.1);for(let k=-sh;k<=sh;k+=2)px(X+enemy.cx*e.dir+k,e.y,PENL)}
 }
 
@@ -495,13 +563,13 @@ function draw(){
   if(pl.land>0)st.type='land';else if(!pl.on)st.type=pl.vy<0?'jump':'fall';else if(Math.abs(pl.vx)>.15)st.type='walk';
   deform(hero,pose(hero,st,time),st.type==='walk'?.45:.25);
   const s=hero.scale,f=pl.face,hp=[];let maxY=-1e9;
-  for(const ln of hero.lines){const a=[];for(const v of ln){
+  for(const ln of hero.lines){const a=[];a.ln=ln;for(const v of ln){
     const p1=tp(hero.tf[v.b1],v),p2=tp(hero.tf[v.b2],v);
     const x=(p1[0]*v.w1+p2[0]*v.w2)*s*f,y=(p1[1]*v.w1+p2[1]*v.w2)*s;a.push(x,y);if(y>maxY)maxY=y}hp.push(a)}
   const target=pl.on?pl.y+HERO_H-1-maxY:pl.y+HERO_H-1-hero.restFoot;
   pl.off=pl.off===null?target:pl.off+(target-pl.off)*(pl.on?.7:.3);
   const ox=pl.x+W/2-cx,oy=pl.off;
-  if(!(pl.inv&&(pl.inv>>2)%2))for(const a of hp){if(a.length===2)px(ox+a[0],oy+a[1],INK);for(let i=2;i<a.length;i+=2)line(ox+a[i-2],oy+a[i-1],ox+a[i],oy+a[i+1],INK)}
+  if(!(pl.inv&&(pl.inv>>2)%2))for(const a of hp){for(let i=0;i<a.length;i+=2){a[i]+=ox;a[i+1]+=oy}drawShape(a,a.ln)}
   for(const p of parts)px(p.x-cx,p.y,p.c);
   gx.putImageData(img,0,0);
 }
@@ -547,8 +615,8 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(k==='jump'&&!keys.jump)jumpBuf=8;keys[k]=true});
   const off=()=>keys[k]=false;b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
 
-mode=complete('hero')?'mark':'draw';
-render();ui();
+mode=complete(who)?'mark':'draw';
+save();render();ui();
 document.fonts&&document.fonts.ready.then(render);
 }
 </script>
